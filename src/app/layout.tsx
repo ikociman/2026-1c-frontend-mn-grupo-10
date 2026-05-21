@@ -8,8 +8,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Frontend MN Grupo 10",
-  description: "Design system foundation for the project",
+  title: "Sweet Medical",
+  description: "Sweet Medical",
 };
 
 export default function RootLayout({
