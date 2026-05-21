@@ -31,7 +31,7 @@
 }
 
 .primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-primary) 90%, black);
+  background: var(--primary-hover);
 }
 
 .secondary {
@@ -41,5 +41,5 @@
 }
 
 .secondary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-surface) 92%, var(--color-primary));
+  background: var(--secondary-hover);
 }

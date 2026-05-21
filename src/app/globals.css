@@ -8,6 +8,8 @@
   --color-on-surface: #1c1b1b;
 	--color-border: #d1d5db;
 	--radius-sm: 0.125rem;
+  --primary-hover: color-mix(in srgb, var(--color-primary) 90%, black);
+  --secondary-hover: color-mix(in srgb, var(--color-surface) 92%, var(--color-primary));
 }
 
 * {
