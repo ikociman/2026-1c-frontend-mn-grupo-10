@@ -1,6 +1,7 @@
 .header {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
+  color: var(--color-on-surface);   
 }
 
 .inner {
