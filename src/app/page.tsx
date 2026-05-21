@@ -1,10 +1,11 @@
 import styles from "./page.module.css";
 import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 
 export default function Home() {
   return (
     <main className={styles.main}>
-      <section className={styles.card}>
+      <Card>
         <p className={styles.label}>Button preview</p>
         <h1 className={styles.title}>Base theme and components</h1>
         <p className={styles.description}>
@@ -15,7 +16,7 @@ export default function Home() {
           <Button variant="primary" >Primary button</Button>
           <Button variant="secondary">Secondary button</Button>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }
