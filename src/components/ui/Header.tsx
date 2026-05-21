@@ -12,6 +12,12 @@ export default function Header() {
                     Sweet Medical
                 </Link>
             </div>
+            <div>
+                <p>Center</p>
+            </div>
+            <div>
+                <p>Right</p>
+            </div>
         </div>
       </Container>
     </header>

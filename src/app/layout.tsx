@@ -23,7 +23,9 @@ export default function RootLayout({
     <html lang="en" className={inter.variable}>
       <body>
         <Header />
+        <div id="page-content">
         {children}
+        </div>
         <Footer />
       </body>
     </html>

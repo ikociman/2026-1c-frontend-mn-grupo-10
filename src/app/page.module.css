@@ -1,8 +1,8 @@
 .main {
-	min-height: 100vh;
-	display: grid;
+  flex-grow: 1;
+  display: grid;
 	place-items: center;
-	padding: 2rem;
+	padding: 0;
 }
 
 .card {
@@ -10,25 +10,6 @@
 	box-shadow: 0 8px 24px rgba(18, 18, 18, 0.04);
 }
 
-.label {
-	margin: 0 0 0.5rem;
-	color: var(--color-primary);
-	font-size: 0.875rem;
-	font-weight: 400;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
-}
-
-.title {
-	margin: 0;
-	font-size: 2rem;
-	line-height: 1.1;
-}
-
-.description {
-	margin: 1rem 0 0;
-	max-width: 36rem;
-}
 
 .actions {
 	display: flex;
