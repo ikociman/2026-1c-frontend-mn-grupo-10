@@ -1,0 +1,28 @@
+.input {
+    appearance: none;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-primary);
+    padding: 0.75rem 1rem;
+    font: inherit;
+    font-weight: 400;
+    line-height: 24px;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.input:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background-color: var(--color-surface);
+}
+
+.input::placeholder {
+    color: var(--color-text-secondary);
+}
