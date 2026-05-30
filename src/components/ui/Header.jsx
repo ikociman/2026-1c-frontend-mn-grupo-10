@@ -1,6 +1,6 @@
-import Container from "@/components/ui/Container";
+import {Link} from "react-router-dom"
+import Container from "./Container";
 import styles from "./Header.module.css";
-import Link from "next/link";
 
 export default function Header() {
   return (
@@ -8,7 +8,7 @@ export default function Header() {
       <Container>
         <div className={styles.inner}>
             <div>
-                <Link href={"/"} className={styles.brand}>
+              <Link to={"/pepe"} className={styles.brand}>
                     Sweet Medical
                 </Link>
             </div>
