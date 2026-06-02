@@ -31,9 +31,6 @@ export default function Header() {
           </div>
 
           <div className={styles.rightSide}>
-            <button type="button" className={styles.switchRole}>
-              Switch to Patient
-            </button>
 
             <button type="button" className={styles.iconButton} aria-label="Notificaciones">
               <span aria-hidden="true">🔔</span>

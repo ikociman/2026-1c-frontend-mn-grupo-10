@@ -1,5 +1,5 @@
-import { Routes, Route } from "react-router-dom";
-import { Header, Footer } from "./components/ui";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Footer, Header } from "./components/ui";
 import SchedulerPage from "./components/scheduler/SchedulerPage";
 import "./App.css";
 
@@ -8,7 +8,7 @@ function App() {
     <>
       <Header />
       <Routes>
-        <Route path="/" element={<div style={{ padding: "2rem" }}><h1>Home</h1></div>} />
+        <Route path="/" element={<Navigate to="/scheduler" replace />} />
         <Route path="/scheduler" element={<SchedulerPage />} />
       </Routes>
       <Footer />
