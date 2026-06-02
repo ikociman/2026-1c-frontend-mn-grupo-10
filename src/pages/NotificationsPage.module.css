@@ -111,3 +111,18 @@
   background-color: var(--color-surface);
   margin-bottom: 2.5rem;
 }
+
+/* Cards */
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+/* En pantallas grandes, la azul ocupa 2 fracciones y la blanca 1 */
+@media (min-width: 768px) {
+  .cardsGrid {
+    grid-template-columns: 2fr 1fr; 
+  }
+}

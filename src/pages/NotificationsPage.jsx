@@ -4,9 +4,8 @@ import Header from '../components/ui/Header';
 import Container from '../components/ui/Container';
 import NotificationItem from '../components/ui/NotificationItem';
 import NotificationItemSkeleton from '../components/ui/NotificationItemSkeleton';
-
-//import TelemedicineCard from '../components/ui/TelemedicineCard';
-//import CheckupCard from '../components/ui/CheckupCard';
+import TelemedicineCard from '../components/ui/TelemedicineCard';
+import CheckupCard from '../components/ui/CheckupCard';
 import Footer from '../components/ui/Footer';
 import styles from './NotificationsPage.module.css'; // Importamos el CSS
 
@@ -153,8 +152,12 @@ const NotificationsPage = () => {
               </div>
             )}
           </div>
-
+          <div className={styles.cardsGrid}>
+            <TelemedicineCard />
+            <CheckupCard />
+          </div>
       </main>
+
 </Container>
       <Footer />
     </div>
@@ -162,11 +165,3 @@ const NotificationsPage = () => {
 };
 
 export default NotificationsPage;
-
-/*
-        <div className="cards-grid">
-          <TelemedicineCard />
-          <CheckupCard />
-        </div>
-
-*/
