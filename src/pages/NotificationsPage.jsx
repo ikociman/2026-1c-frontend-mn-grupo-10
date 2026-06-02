@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCheck, Calendar, Briefcase, BellRing } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Container from '../components/ui/Container';
 import NotificationItem from '../components/ui/NotificationItem';
+import NotificationItemSkeleton from '../components/ui/NotificationItemSkeleton';
+
 //import TelemedicineCard from '../components/ui/TelemedicineCard';
 //import CheckupCard from '../components/ui/CheckupCard';
 import Footer from '../components/ui/Footer';
 import styles from './NotificationsPage.module.css'; // Importamos el CSS
 
-const NotificationsPage = () => {
-const [activeTab, setActiveTab] = useState('unread');
 
-  const notifications = [
+//TODO: borrar esto cuando se realice la request
+const initialNotifications = [
     {
       id: 1,
       icon: <Calendar size={20} color="white" />,
@@ -41,6 +42,60 @@ const [activeTab, setActiveTab] = useState('unread');
     },
   ];
 
+const NotificationsPage = () => {
+  
+  // state para cambiar entre las tabs
+  const [activeTab, setActiveTab] = useState('unread');
+
+  // agrego las notificaciones al use state para poder volver a renderizarlas en runtime
+  const [notifications, setNotifications] = useState(initialNotifications);
+
+  //state para renderizar los skeletons
+  const [isLoading, setIsLoading] = useState(true);
+
+  //TODO: terminar useEffect para que haga la request, la request solo debe pedir las notificaciones sin usar query params, que react se encargue de la logica de leidas / no leidas
+  
+  // Simulacion de carga
+  useEffect(() => {
+    const fetchNotificaciones = async () => {
+      setIsLoading(true);
+      
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      setNotifications(initialNotifications);
+      setIsLoading(false);
+    };
+  fetchNotificaciones();
+  }, []);
+
+
+  // Marcar todas como leidas
+  const handleMarkAllAsRead = () => {
+    const updatedNotifications = notifications.map(notif => ({
+      ...notif,
+      isUnread: false
+    }));
+    
+    setNotifications(updatedNotifications);
+    setActiveTab('read')
+
+    // TODO: hacer la request
+  };
+  
+
+  const filteredNotifications = notifications.filter((notif) => {
+    if (activeTab === 'unread') {
+      return notif.isUnread === true;
+    } else {
+      return notif.isUnread === false;
+    }
+  });
+
+  const unreadCount = notifications.filter(n => n.isUnread).length;
+
+  // esto es para crear los skeletons
+  const fakeSkeletons = [1, 2, 3, 4];
+
   return (
     <div className={styles.appContainer}>
       <Header />
@@ -52,10 +107,16 @@ const [activeTab, setActiveTab] = useState('unread');
             <h2>Notificaciones</h2>
             <p>Gestiona tus recordatorios, confirmaciones de citas y actualizaciones de tu historial médico.</p>
           </div>
-          <button className={styles.markReadBtn}>
-            <CheckCheck size={16} />
-            Marcar todas como leídas
-          </button>
+            <button 
+              type="button" 
+              className={styles.markReadBtn}
+              onClick={handleMarkAllAsRead}
+              disabled={unreadCount === 0}
+              style={{ opacity: unreadCount === 0 ? 0.5 : 1, cursor: unreadCount === 0 ? 'default' : 'pointer' }}
+              >
+              <CheckCheck size={16} />
+              Marcar todas como leídas
+            </button>
         </div>
 
         <div className={styles.tabsContainer}>
@@ -63,7 +124,7 @@ const [activeTab, setActiveTab] = useState('unread');
               type="button" 
               className={`${styles.tab} ${activeTab === 'unread' ? styles.activeTab : ''}`}
               onClick={() => setActiveTab('unread')}>
-              No leídas (3)
+              No leídas ({unreadCount})
             </button>
           <button 
               type="button" 
@@ -73,16 +134,25 @@ const [activeTab, setActiveTab] = useState('unread');
             </button>
         </div>
 
-        <div className={styles.notificationsList}>
-          {notifications.map((notif, index) => (
-            <NotificationItem 
-              key={notif.id}
-              {...notif}
-              isLast={index === notifications.length - 1}
-            />
-          ))}
-        </div>
-
+     <div className={styles.notificationsList}>
+            {isLoading ? (
+              fakeSkeletons.map((num, index) => (
+                <NotificationItemSkeleton key={num} isLast={index === fakeSkeletons.length - 1} />
+              ))
+            ) : filteredNotifications.length > 0 ? (
+              filteredNotifications.map((notif, index) => (
+                <NotificationItem 
+                  key={notif.id}
+                  {...notif}
+                  isLast={index === filteredNotifications.length - 1}
+                />
+              ))
+            ) : (
+              <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
+                No tienes notificaciones en esta bandeja.
+              </div>
+            )}
+          </div>
 
       </main>
 </Container>
