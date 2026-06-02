@@ -63,6 +63,7 @@
 }
 
 .tab {
+  appearance: none;
   flex: 1;
   padding: 1rem;
   background: transparent;
@@ -72,12 +73,34 @@
   font-weight: 500;
   color: var(--color-text-muted);
   cursor: pointer;
+  position: relative; /* para que no desplace el boton de leido / no leido */
+  transition: color 0.3s ease, background-color 0.3s ease; /* Transición suave de colores */
 }
 
-.tab.active {
+.tab:hover {
+  background-color: #f8fafc;
+}
+
+.tab::after {
+  content: '';
+  position: absolute; /* para que no desplace el boton de leido / no leido */
+  bottom: -1px; /* para ocultar la linea azul */
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-primary);
+  transform: scaleX(0); /* escala a 0 la barra azul del efecto */
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* transicion para el efecto de seleccion */
+}
+
+.activeTab {
   color: var(--color-primary);
-  border-bottom: 2px solid var(--color-primary);
   font-weight: 600;
+  background-color: var(--color-surface);
+}
+
+.activeTab::after {
+  transform: scaleX(1);  /* escala a 1 la barra azul del efecto */
 }
 
 .notificationsList {

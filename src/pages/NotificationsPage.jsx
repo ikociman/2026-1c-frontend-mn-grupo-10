@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CheckCheck, Calendar, Briefcase, BellRing } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Container from '../components/ui/Container';
@@ -8,6 +9,8 @@ import Footer from '../components/ui/Footer';
 import styles from './NotificationsPage.module.css'; // Importamos el CSS
 
 const NotificationsPage = () => {
+const [activeTab, setActiveTab] = useState('unread');
+
   const notifications = [
     {
       id: 1,
@@ -56,8 +59,18 @@ const NotificationsPage = () => {
         </div>
 
         <div className={styles.tabsContainer}>
-          <button className={`${styles.tab} ${styles.activeTab}`}>No leídas (3)</button>
-          <button className={styles.tab}>Leídas</button>
+          <button 
+              type="button" 
+              className={`${styles.tab} ${activeTab === 'unread' ? styles.activeTab : ''}`}
+              onClick={() => setActiveTab('unread')}>
+              No leídas (3)
+            </button>
+          <button 
+              type="button" 
+              className={`${styles.tab} ${activeTab === 'read' ? styles.activeTab : ''}`}
+              onClick={() => setActiveTab('read')}>
+              Leídas
+            </button>
         </div>
 
         <div className={styles.notificationsList}>
