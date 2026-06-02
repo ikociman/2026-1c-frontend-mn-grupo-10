@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Button from "../../components/ui/Button.jsx";
 import Container from "../../components/ui/Container.jsx";
+import Modal from "../../components/modals/Modal.jsx";
 import { initialAvailability } from "./availability.mock.js";
 import styles from "./AvailabilityPage.module.css";
 
@@ -9,6 +10,8 @@ export default function AvailabilityPage() {
     const [draftSearch, setDraftSearch] = useState("");
     const [appliedSearch, setAppliedSearch] = useState("");
     const [viewMode, setViewMode] = useState("lista");
+
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
     const filteredAvailability = useMemo(() => {
         const search = appliedSearch.trim().toLowerCase();
@@ -62,9 +65,10 @@ export default function AvailabilityPage() {
                             Configura y administra tus horarios de atención para consultas presenciales y virtuales.
                         </p>
                     </div>
+                    {}
                     <Button
                         className={styles.addMainButton}
-                        onClick={() => handleActionStub("AGREGAR_DISPONIBILIDAD_GENERAL", {})}
+                        onClick={() => setIsAddModalOpen(true)}
                     >
                         <span className={styles.plusIcon}>+</span> Agregar Disponibilidad
                     </Button>
@@ -186,8 +190,47 @@ export default function AvailabilityPage() {
                         );
                     })}
                 </section>
+
+                {}
+                <Modal
+                    isOpen={isAddModalOpen}
+                    onClose={() => setIsAddModalOpen(false)}
+                    title="Nueva Disponibilidad"
+                >
+                    {/* Usamos los mismos estilos del formulario base adaptado de tus features */}
+                    <form onSubmit={(e) => { e.preventDefault(); setIsAddModalOpen(false); }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
+                            <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Clínica / Consultorio</span>
+                            <input
+                                type="text"
+                                placeholder="Ej: Clínica Central - Consultorio 104"
+                                className={styles.searchInput} // Reutiliza tus inputs estilizados
+                                style={{ width: "100%" }}
+                            />
+                        </div>
+
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
+                            <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Rango Horario</span>
+                            <input
+                                type="text"
+                                placeholder="Ej: 08:00 - 13:00"
+                                className={styles.searchInput}
+                                style={{ width: "100%" }}
+                            />
+                        </div>
+
+                        {}
+                        <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end", marginTop: "2rem" }}>
+                            <Button type="button" variant="secondary" onClick={() => setIsAddModalOpen(false)}>
+                                Cancelar
+                            </Button>
+                            <Button type="submit">
+                                Guardar disponibilidad
+                            </Button>
+                        </div>
+                    </form>
+                </Modal>
             </Container>
         </main>
     );
 }
-
