@@ -46,6 +46,41 @@ export default function AvailabilityPage() {
         return Math.round(totalMinutes / 60);
     }, [availability]);
 
+    const handleCreateAvailability = async (nuevoBloque) => {
+        try {
+            const response = await fetch("https://api.tu-servidor.com/v1/disponibilidades", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(nuevoBloque),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error en el servidor: ${response.status}`);
+            }
+
+            const bloqueCreado = await response.json();
+
+            setAvailability((currentAvailability) =>
+                currentAvailability.map((dayGroup) => {
+                    if (dayGroup.dia.toLowerCase() === nuevoBloque.dia.toLowerCase()) {
+                        return {
+                            ...dayGroup,
+                            bloques: [...dayGroup.bloques, bloqueCreado],
+                        };
+                    }
+                    return dayGroup;
+                })
+            );
+            setIsAddModalOpen(false);
+
+        } catch (error) {
+            console.error("Hubo un problema al guardar:", error);
+            alert("No se pudo guardar la disponibilidad. Revisá la consola.");
+        }
+    };
+
     const handleApplyFilters = (e) => {
         e.preventDefault();
         setAppliedSearch(draftSearch);
@@ -197,14 +232,38 @@ export default function AvailabilityPage() {
                     onClose={() => setIsAddModalOpen(false)}
                     title="Nueva Disponibilidad"
                 >
-                    {/* Usamos los mismos estilos del formulario base adaptado de tus features */}
-                    <form onSubmit={(e) => { e.preventDefault(); setIsAddModalOpen(false); }}>
+                    <form onSubmit={(e) => {
+                        e.preventDefault();
+
+                        const payload = {
+                            dia: e.target.elements.dia.value,
+                            lugar: e.target.elements.lugar.value,
+                            hora: e.target.elements.hora.value,
+                            tipo: e.target.elements.tipo.value,
+                        };
+
+                        handleCreateAvailability(payload);
+                    }}>
+                        {}
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
+                            <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Día de la semana</span>
+                            <select name="dia" className={styles.searchInput} style={{ width: "100%", minHeight: "2.6rem" }}>
+                                <option value="Lunes">Lunes</option>
+                                <option value="Martes">Martes</option>
+                                <option value="Miércoles">Miércoles</option>
+                                <option value="Jueves">Jueves</option>
+                                <option value="Viernes">Viernes</option>
+                            </select>
+                        </div>
+
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
                             <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Clínica / Consultorio</span>
                             <input
+                                name="lugar"
                                 type="text"
+                                required
                                 placeholder="Ej: Clínica Central - Consultorio 104"
-                                className={styles.searchInput} // Reutiliza tus inputs estilizados
+                                className={styles.searchInput}
                                 style={{ width: "100%" }}
                             />
                         </div>
@@ -212,14 +271,23 @@ export default function AvailabilityPage() {
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
                             <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Rango Horario</span>
                             <input
+                                name="hora"
                                 type="text"
+                                required
                                 placeholder="Ej: 08:00 - 13:00"
                                 className={styles.searchInput}
                                 style={{ width: "100%" }}
                             />
                         </div>
 
-                        {}
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
+                            <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Modalidad</span>
+                            <select name="tipo" className={styles.searchInput} style={{ width: "100%", minHeight: "2.6rem" }}>
+                                <option value="Presencial">Presencial</option>
+                                <option value="Virtual">Virtual</option>
+                            </select>
+                        </div>
+
                         <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end", marginTop: "2rem" }}>
                             <Button type="button" variant="secondary" onClick={() => setIsAddModalOpen(false)}>
                                 Cancelar
