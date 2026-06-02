@@ -1,6 +1,6 @@
-import Button from "../components/ui/Button";
-import Card from "../components/ui/Card";
-import Container from "../components/ui/Container";
+import Button from "../../components/ui/Button.jsx";
+import Card from "../../components/ui/Card.jsx";
+import Container from "../../components/ui/Container.jsx";
 import styles from "./HomePage.module.css";
 
 export default function HomePage() {

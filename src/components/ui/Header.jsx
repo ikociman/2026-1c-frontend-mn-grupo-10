@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import Container from "./Container";
 import styles from "./Header.module.css";
 
@@ -13,10 +13,23 @@ export default function Header() {
             </Link>
           </div>
           <div>
-            <p>Center</p>
+            <nav className={styles.nav} aria-label="Navegación principal">
+              <NavLink to="/" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}>
+                Home
+              </NavLink>
+              <NavLink to="/availabilities" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}>
+                Disponibilidades
+              </NavLink>
+            </nav>
           </div>
-          <div>
-            <p>Right</p>
+          <div className={styles.rightSide}>
+            <button type="button" className={styles.iconButton} aria-label="Notificaciones">
+              <span aria-hidden="true">🔔</span>
+            </button>
+
+            <button type="button" className={styles.iconButton} aria-label="Perfil">
+              <span aria-hidden="true">👤</span>
+            </button>
           </div>
         </div>
       </Container>
