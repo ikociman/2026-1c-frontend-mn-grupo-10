@@ -3,5 +3,5 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-on-surface);
-  padding: 2rem;
+  box-shadow: var(--shadow-card);
 }
