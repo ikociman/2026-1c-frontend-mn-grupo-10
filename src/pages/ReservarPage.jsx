@@ -4,6 +4,7 @@ import styles from './ReservarPage.module.css';
 import SedeList from "../components/ui/SedeList.jsx";
 import SedeListSkeleton from "../components/ui/SedeListSkeleton.jsx";
 import ProcedureSearch from "../components/ui/ProcedureSearch.jsx";
+import DatePicker from "../components/ui/DatePicker.jsx";
 
 const sedes = [
     { id: 1, nombre: 'Sede Centro' },
@@ -30,6 +31,8 @@ const ReservarPage = () => {
     const [suggestions, setSuggestions] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
     const isManualSelectionRef = useRef(false);
+    const [procedimientoSeleccionado, setProcedimientoSeleccionado] = useState(null);
+    const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
 
     useEffect(() => {
         const fetchSedes = async () => {
@@ -73,6 +76,7 @@ const ReservarPage = () => {
         isManualSelectionRef.current = true;
         setSearchTerm(procedure.nombre);
         setSuggestions([]);
+        setProcedimientoSeleccionado(procedure);
         // TODO: manejar selección de procedimiento
     };
 
@@ -98,6 +102,12 @@ const ReservarPage = () => {
                                     suggestions={suggestions}
                                     isLoading={isSearching}
                                     onSelectProcedure={handleSelectProcedure}
+                                />
+                            )}
+                            {procedimientoSeleccionado && (
+                                <DatePicker 
+                                    value={fechaSeleccionada}
+                                    onChange={setFechaSeleccionada}
                                 />
                             )}
                         </>
