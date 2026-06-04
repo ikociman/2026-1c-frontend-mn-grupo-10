@@ -17,6 +17,7 @@ export default function Header() {
             <nav className={styles.nav}>
               <Link to="/search">Search Appointments</Link>
               <Link to="/appointments">My Appointments</Link>
+              <Link to="/reservar">Resrevar Turno</Link>
             </nav>
           </div>
 
