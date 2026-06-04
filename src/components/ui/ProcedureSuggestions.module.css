@@ -10,17 +10,44 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  max-height: 240px;
+  max-height: 280px;
   overflow-y: auto;
   z-index: 10;
 }
 
 .item {
-  padding: 0.75rem 1rem;
+  padding: 0;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 .item:hover {
   background-color: #f8fafc;
+}
+
+.itemContent {
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.itemName {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-on-surface);
+}
+
+.itemMeta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.metaItem {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
 }

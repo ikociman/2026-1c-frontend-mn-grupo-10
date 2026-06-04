@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MapPin, Stethoscope, Calendar, CheckCircle2 } from 'lucide-react';
 import {Footer, Header, Container} from "../components/ui/index.jsx";
 import styles from './ReservarPage.module.css';
 import SedeList from "../components/ui/SedeList.jsx";
@@ -143,35 +144,103 @@ const ReservarPage = () => {
 
     const sedeNombre = sedesData.find(s => s.id === Number(sedeSeleccionada))?.nombre || '';
 
+    const getPasoActivo = () => {
+        if (!sedeSeleccionada) return 1;
+        if (!procedimientoSeleccionado) return 2;
+        return 3;
+    };
+
+    const pasoActivo = getPasoActivo();
+
     return (
         <div className={styles.appContainer}>
             <Header />
             <Container>
                 <main className={styles.content}>
-                    <h2>Reservar</h2>
+                    <div className={styles.pageHeader}>
+                        <div>
+                            <h2 className={styles.pageTitle}>Reservar turno</h2>
+                            <p className={styles.pageDescription}>
+                                Seleccioná una sede, un procedimiento y elegí el horario que más te convenga.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className={styles.stepper}>
+                        <div className={`${styles.step} ${pasoActivo >= 1 ? styles.stepActive : ''}`}>
+                            <div className={styles.stepIcon}>
+                                {pasoActivo > 1 ? <CheckCircle2 size={18} /> : <MapPin size={18} />}
+                            </div>
+                            <span className={styles.stepLabel}>Sede</span>
+                        </div>
+                        <div className={styles.stepLine}></div>
+                        <div className={`${styles.step} ${pasoActivo >= 2 ? styles.stepActive : ''}`}>
+                            <div className={styles.stepIcon}>
+                                {pasoActivo > 2 ? <CheckCircle2 size={18} /> : <Stethoscope size={18} />}
+                            </div>
+                            <span className={styles.stepLabel}>Procedimiento</span>
+                        </div>
+                        <div className={styles.stepLine}></div>
+                        <div className={`${styles.step} ${pasoActivo >= 3 ? styles.stepActive : ''}`}>
+                            <div className={styles.stepIcon}>
+                                <Calendar size={18} />
+                            </div>
+                            <span className={styles.stepLabel}>Fecha y hora</span>
+                        </div>
+                    </div>
+
                     {isLoading ? (
                         <SedeListSkeleton />
                     ) : (
                         <>
-                            <SedeList 
-                                sedes={sedesData} 
-                                value={sedeSeleccionada}
-                                onChange={(e) => setSedeSeleccionada(e.target.value)}
-                            />
+                            <div className={styles.section}>
+                                <div className={styles.sectionHeader}>
+                                    <MapPin size={18} className={styles.sectionIcon} />
+                                    <h3 className={styles.sectionTitle}>1. Seleccioná una sede</h3>
+                                </div>
+                                <p className={styles.sectionDescription}>
+                                    Elegí el centro médico donde querés atender-te.
+                                </p>
+                                <SedeList 
+                                    sedes={sedesData} 
+                                    value={sedeSeleccionada}
+                                    onChange={(e) => setSedeSeleccionada(e.target.value)}
+                                />
+                            </div>
+
                             {sedeSeleccionada && (
-                                <ProcedureSearch 
-                                    searchTerm={searchTerm}
-                                    onSearchChange={setSearchTerm}
-                                    suggestions={suggestions}
-                                    isLoading={isSearching}
-                                    onSelectProcedure={handleSelectProcedure}
-                                />
+                                <div className={styles.section}>
+                                    <div className={styles.sectionHeader}>
+                                        <Stethoscope size={18} className={styles.sectionIcon} />
+                                        <h3 className={styles.sectionTitle}>2. Buscá un procedimiento</h3>
+                                    </div>
+                                    <p className={styles.sectionDescription}>
+                                        Escribí el nombre del procedimiento o consulta que necesitás.
+                                    </p>
+                                    <ProcedureSearch 
+                                        searchTerm={searchTerm}
+                                        onSearchChange={setSearchTerm}
+                                        suggestions={suggestions}
+                                        isLoading={isSearching}
+                                        onSelectProcedure={handleSelectProcedure}
+                                    />
+                                </div>
                             )}
+
                             {procedimientoSeleccionado && (
-                                <DatePicker 
-                                    value={fechaSeleccionada}
-                                    onChange={handleDateChange}
-                                />
+                                <div className={styles.section}>
+                                    <div className={styles.sectionHeader}>
+                                        <Calendar size={18} className={styles.sectionIcon} />
+                                        <h3 className={styles.sectionTitle}>3. Elegí fecha y horario</h3>
+                                    </div>
+                                    <p className={styles.sectionDescription}>
+                                        Seleccioná un día disponible y elegí el turno con el médico.
+                                    </p>
+                                    <DatePicker 
+                                        value={fechaSeleccionada}
+                                        onChange={handleDateChange}
+                                    />
+                                </div>
                             )}
                         </>
                     )}

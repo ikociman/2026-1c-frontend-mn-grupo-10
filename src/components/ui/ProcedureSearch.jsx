@@ -10,7 +10,7 @@ export default function ProcedureSearch({ searchTerm, onSearchChange, suggestion
         <input
           type="text"
           className={styles.input}
-          placeholder="Buscar procedimiento..."
+          placeholder="Ej: Cardiología, Análisis de sangre..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
         />

@@ -25,6 +25,10 @@ export default function TimeSlotsModal({
     day: 'numeric'
   });
 
+  const fechaCapitalizada = fechaFormateada 
+    ? fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1)
+    : '';
+
   const showSummary = slot !== null;
 
   // Agrupar slots por doctor
@@ -71,7 +75,7 @@ export default function TimeSlotsModal({
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Fecha</span>
-                <span className={styles.summaryValue}>{fechaFormateada}</span>
+                <span className={styles.summaryValue}>{fechaCapitalizada}</span>
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Hora</span>
@@ -92,7 +96,7 @@ export default function TimeSlotsModal({
           </>
         ) : (
           <>
-            <p className={styles.fecha}>{fechaFormateada}</p>
+            <p className={styles.fecha}>{fechaCapitalizada}</p>
             <div className={styles.content}>
               {isLoading ? (
                 <TimeSlotsSkeleton />
