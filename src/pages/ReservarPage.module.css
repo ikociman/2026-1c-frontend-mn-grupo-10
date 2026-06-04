@@ -1,0 +1,13 @@
+.appContainer {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.content {
+    width: 100%;
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 2.5rem 1rem;
+    flex: 1;
+}
