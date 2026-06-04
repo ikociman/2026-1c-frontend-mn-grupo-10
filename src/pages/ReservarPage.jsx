@@ -125,6 +125,23 @@ const ReservarPage = () => {
         setIsModalOpen(false);
     };
 
+    const handleReset = () => {
+        setSedeSeleccionada('');
+        setSearchTerm('');
+        setSuggestions([]);
+        setProcedimientoSeleccionado(null);
+        setFechaSeleccionada(null);
+        setSlotSeleccionado(null);
+        setIsModalOpen(false);
+    };
+
+    const handleContinue = () => {
+        // TODO: navegar a la siguiente pantalla o confirmar reserva
+        setIsModalOpen(false);
+    };
+
+    const sedeNombre = sedesData.find(s => s.id === Number(sedeSeleccionada))?.nombre || '';
+
     return (
         <div className={styles.appContainer}>
             <Header />
@@ -167,6 +184,11 @@ const ReservarPage = () => {
                 slots={timeSlots}
                 isLoading={isLoadingSlots}
                 onSelectSlot={handleSelectSlot}
+                sede={sedeNombre}
+                procedimiento={procedimientoSeleccionado?.nombre}
+                slot={slotSeleccionado}
+                onReset={handleReset}
+                onContinue={handleContinue}
             />
         </div>
     );
