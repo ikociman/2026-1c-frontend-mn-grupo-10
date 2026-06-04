@@ -5,6 +5,7 @@ import SedeList from "../components/ui/SedeList.jsx";
 import SedeListSkeleton from "../components/ui/SedeListSkeleton.jsx";
 import ProcedureSearch from "../components/ui/ProcedureSearch.jsx";
 import DatePicker from "../components/ui/DatePicker.jsx";
+import TimeSlotsModal from "../components/ui/TimeSlotsModal.jsx";
 
 const sedes = [
     { id: 1, nombre: 'Sede Centro' },
@@ -23,6 +24,24 @@ const procedimientos = [
     { id: 8, nombre: 'Tomografía Computada' },
 ];
 
+const mockTimeSlots = [
+    { id: 1, hora: '08:00' },
+    { id: 2, hora: '08:30' },
+    { id: 3, hora: '09:00' },
+    { id: 4, hora: '09:30' },
+    { id: 5, hora: '10:00' },
+    { id: 6, hora: '10:30' },
+    { id: 7, hora: '11:00' },
+    { id: 8, hora: '11:30' },
+    { id: 9, hora: '14:00' },
+    { id: 10, hora: '14:30' },
+    { id: 11, hora: '15:00' },
+    { id: 12, hora: '15:30' },
+    { id: 13, hora: '16:00' },
+    { id: 14, hora: '16:30' },
+    { id: 15, hora: '17:00' },
+];
+
 const ReservarPage = () => {
     const [sedesData, setSedesData] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -33,13 +52,17 @@ const ReservarPage = () => {
     const isManualSelectionRef = useRef(false);
     const [procedimientoSeleccionado, setProcedimientoSeleccionado] = useState(null);
     const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [timeSlots, setTimeSlots] = useState([]);
+    const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+    const [slotSeleccionado, setSlotSeleccionado] = useState(null);
 
     useEffect(() => {
         const fetchSedes = async () => {
             setIsLoading(true);
             
             // TODO: reemplazar con axios.get('/api/sedes')
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            await new Promise(resolve => setTimeout(resolve, 500));
             
             setSedesData(sedes);
             setIsLoading(false);
@@ -67,7 +90,7 @@ const ReservarPage = () => {
             );
             setSuggestions(filtered);
             setIsSearching(false);
-        }, 2000);
+        }, 500);
 
         return () => clearTimeout(timer);
     }, [searchTerm, sedeSeleccionada]);
@@ -78,6 +101,28 @@ const ReservarPage = () => {
         setSuggestions([]);
         setProcedimientoSeleccionado(procedure);
         // TODO: manejar selección de procedimiento
+    };
+
+    const handleDateChange = (date) => {
+        setFechaSeleccionada(date);
+        setIsModalOpen(true);
+        setIsLoadingSlots(true);
+        setSlotSeleccionado(null);
+
+        // TODO: reemplazar con axios.get('/api/slots?sedeId=' + sedeSeleccionada + '&procedimientoId=' + procedimientoSeleccionado.id + '&fecha=' + date.toISOString())
+        setTimeout(() => {
+            setTimeSlots(mockTimeSlots);
+            setIsLoadingSlots(false);
+        }, 500);
+    };
+
+    const handleSelectSlot = (slot) => {
+        setSlotSeleccionado(slot);
+        // TODO: manejar selección de slot
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
     };
 
     return (
@@ -107,7 +152,7 @@ const ReservarPage = () => {
                             {procedimientoSeleccionado && (
                                 <DatePicker 
                                     value={fechaSeleccionada}
-                                    onChange={setFechaSeleccionada}
+                                    onChange={handleDateChange}
                                 />
                             )}
                         </>
@@ -115,6 +160,14 @@ const ReservarPage = () => {
                 </main>
             </Container>
             <Footer />
+            <TimeSlotsModal 
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                fecha={fechaSeleccionada}
+                slots={timeSlots}
+                isLoading={isLoadingSlots}
+                onSelectSlot={handleSelectSlot}
+            />
         </div>
     );
 };
