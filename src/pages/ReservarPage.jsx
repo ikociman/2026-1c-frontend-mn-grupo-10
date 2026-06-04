@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {Footer, Header, Container} from "../components/ui/index.jsx";
 import styles from './ReservarPage.module.css';
 import SedeList from "../components/ui/SedeList.jsx";
@@ -6,43 +7,10 @@ import SedeListSkeleton from "../components/ui/SedeListSkeleton.jsx";
 import ProcedureSearch from "../components/ui/ProcedureSearch.jsx";
 import DatePicker from "../components/ui/DatePicker.jsx";
 import TimeSlotsModal from "../components/ui/TimeSlotsModal.jsx";
-
-const sedes = [
-    { id: 1, nombre: 'Sede Centro' },
-    { id: 2, nombre: 'Sede Palermo' },
-    { id: 3, nombre: 'Sede Belgrano' },
-];
-
-const procedimientos = [
-    { id: 1, nombre: 'Consulta Cardiológica' },
-    { id: 2, nombre: 'Consulta Dermatológica' },
-    { id: 3, nombre: 'Ecografía Abdominal' },
-    { id: 4, nombre: 'Electrocardiograma' },
-    { id: 5, nombre: 'Análisis de Sangre' },
-    { id: 6, nombre: 'Radiografía de Tórax' },
-    { id: 7, nombre: 'Resonancia Magnética' },
-    { id: 8, nombre: 'Tomografía Computada' },
-];
-
-const mockTimeSlots = [
-    { id: 1, hora: '08:00' },
-    { id: 2, hora: '08:30' },
-    { id: 3, hora: '09:00' },
-    { id: 4, hora: '09:30' },
-    { id: 5, hora: '10:00' },
-    { id: 6, hora: '10:30' },
-    { id: 7, hora: '11:00' },
-    { id: 8, hora: '11:30' },
-    { id: 9, hora: '14:00' },
-    { id: 10, hora: '14:30' },
-    { id: 11, hora: '15:00' },
-    { id: 12, hora: '15:30' },
-    { id: 13, hora: '16:00' },
-    { id: 14, hora: '16:30' },
-    { id: 15, hora: '17:00' },
-];
+import { sedes, procedimientos, mockTimeSlots } from "../mocks/reservaData.js";
 
 const ReservarPage = () => {
+    const navigate = useNavigate();
     const [sedesData, setSedesData] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [sedeSeleccionada, setSedeSeleccionada] = useState('');
@@ -70,6 +38,25 @@ const ReservarPage = () => {
         fetchSedes();
     }, []);
 
+    // Resetear campos siguientes cuando cambia la sede
+    useEffect(() => {
+        if (sedeSeleccionada) {
+            setSearchTerm('');
+            setSuggestions([]);
+            setProcedimientoSeleccionado(null);
+            setFechaSeleccionada(null);
+            setSlotSeleccionado(null);
+        }
+    }, [sedeSeleccionada]);
+
+    // Resetear fecha y slot cuando cambia el procedimiento
+    useEffect(() => {
+        if (procedimientoSeleccionado) {
+            setFechaSeleccionada(null);
+            setSlotSeleccionado(null);
+        }
+    }, [procedimientoSeleccionado]);
+
     useEffect(() => {
         if (isManualSelectionRef.current) {
             isManualSelectionRef.current = false;
@@ -86,7 +73,7 @@ const ReservarPage = () => {
         // TODO: reemplazar con axios.get('/api/procedimientos?search=' + searchTerm + '&sedeId=' + sedeSeleccionada)
         const timer = setTimeout(() => {
             const filtered = procedimientos.filter(proc =>
-                proc.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+                proc.name.toLowerCase().includes(searchTerm.toLowerCase())
             );
             setSuggestions(filtered);
             setIsSearching(false);
@@ -97,7 +84,7 @@ const ReservarPage = () => {
 
     const handleSelectProcedure = (procedure) => {
         isManualSelectionRef.current = true;
-        setSearchTerm(procedure.nombre);
+        setSearchTerm(procedure.name);
         setSuggestions([]);
         setProcedimientoSeleccionado(procedure);
         // TODO: manejar selección de procedimiento
@@ -111,7 +98,13 @@ const ReservarPage = () => {
 
         // TODO: reemplazar con axios.get('/api/slots?sedeId=' + sedeSeleccionada + '&procedimientoId=' + procedimientoSeleccionado.id + '&fecha=' + date.toISOString())
         setTimeout(() => {
-            setTimeSlots(mockTimeSlots);
+            // Filtrar slots por sede seleccionada
+            const sedeNombre = sedesData.find(s => s.id === Number(sedeSeleccionada))?.nombre;
+            const filteredSlots = mockTimeSlots.filter(slot => 
+                slot.headquarter.name === sedeNombre &&
+                slot.procedure.id === procedimientoSeleccionado.id
+            );
+            setTimeSlots(filteredSlots);
             setIsLoadingSlots(false);
         }, 500);
     };
@@ -126,6 +119,10 @@ const ReservarPage = () => {
     };
 
     const handleReset = () => {
+        const reservasGuardadas = JSON.parse(localStorage.getItem('reservas') || '[]');
+        reservasGuardadas.push(slotSeleccionado);
+        localStorage.setItem('reservas', JSON.stringify(reservasGuardadas));
+
         setSedeSeleccionada('');
         setSearchTerm('');
         setSuggestions([]);
@@ -136,8 +133,12 @@ const ReservarPage = () => {
     };
 
     const handleContinue = () => {
-        // TODO: navegar a la siguiente pantalla o confirmar reserva
+        const reservasGuardadas = JSON.parse(localStorage.getItem('reservas') || '[]');
+        reservasGuardadas.push(slotSeleccionado);
+        localStorage.setItem('reservas', JSON.stringify(reservasGuardadas));
+
         setIsModalOpen(false);
+        navigate('/cart');
     };
 
     const sedeNombre = sedesData.find(s => s.id === Number(sedeSeleccionada))?.nombre || '';
@@ -185,7 +186,7 @@ const ReservarPage = () => {
                 isLoading={isLoadingSlots}
                 onSelectSlot={handleSelectSlot}
                 sede={sedeNombre}
-                procedimiento={procedimientoSeleccionado?.nombre}
+                procedimiento={procedimientoSeleccionado?.name}
                 slot={slotSeleccionado}
                 onReset={handleReset}
                 onContinue={handleContinue}

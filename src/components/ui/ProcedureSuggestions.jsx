@@ -9,7 +9,7 @@ export default function ProcedureSuggestions({ suggestions, onSelect }) {
           className={styles.item}
           onMouseDown={() => onSelect(procedure)}
         >
-          {procedure.nombre}
+          {procedure.name}
         </li>
       ))}
     </ul>

@@ -1,5 +1,5 @@
 import { X, Check } from 'lucide-react';
-import TimeSlotsGrid from './TimeSlotsGrid';
+import DoctorSlotsList from './DoctorSlotsList';
 import TimeSlotsSkeleton from './TimeSlotsSkeleton';
 import styles from './TimeSlotsModal.module.css';
 
@@ -27,6 +27,21 @@ export default function TimeSlotsModal({
 
   const showSummary = slot !== null;
 
+  // Agrupar slots por doctor
+  const slotsByDoctor = slots.reduce((acc, slot) => {
+    const doctorId = slot.doctor.id;
+    if (!acc[doctorId]) {
+      acc[doctorId] = {
+        doctor: slot.doctor,
+        slots: []
+      };
+    }
+    acc[doctorId].slots.push(slot);
+    return acc;
+  }, {});
+
+  const doctorsList = Object.values(slotsByDoctor);
+
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -51,12 +66,18 @@ export default function TimeSlotsModal({
                 <span className={styles.summaryValue}>{procedimiento}</span>
               </div>
               <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Doctor</span>
+                <span className={styles.summaryValue}>{slot.doctor.name}</span>
+              </div>
+              <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Fecha</span>
                 <span className={styles.summaryValue}>{fechaFormateada}</span>
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Hora</span>
-                <span className={styles.summaryValue}>{slot.hora}</span>
+                <span className={styles.summaryValue}>
+                  {new Date(slot.dateHour).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
               </div>
             </div>
             <div className={styles.actions}>
@@ -65,7 +86,7 @@ export default function TimeSlotsModal({
               </button>
               <button className={styles.btnPrimary} onClick={onContinue}>
                 <Check size={18} />
-                Continuar
+                Confirmar
               </button>
             </div>
           </>
@@ -75,8 +96,10 @@ export default function TimeSlotsModal({
             <div className={styles.content}>
               {isLoading ? (
                 <TimeSlotsSkeleton />
+              ) : doctorsList.length > 0 ? (
+                <DoctorSlotsList doctors={doctorsList} onSelect={onSelectSlot} />
               ) : (
-                <TimeSlotsGrid slots={slots} onSelect={onSelectSlot} />
+                <p className={styles.empty}>No hay horarios disponibles para esta fecha.</p>
               )}
             </div>
           </>
