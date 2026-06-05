@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import NotificationsPage from './pages/NotificationsPage';
+import ConsultationPage from './pages/ConsultationPage';
 
 function App() {
   return (
@@ -7,7 +8,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         {/* Aquí puedes agregar más rutas en el futuro */}
-        <Route path="/" element={<NotificationsPage />} />
+        <Route path="/notification" element={<NotificationsPage />} />
+        <Route path="/consultation" element={<ConsultationPage />} />
       </Routes>
     </BrowserRouter>
   );

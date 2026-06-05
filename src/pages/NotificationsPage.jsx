@@ -11,6 +11,8 @@ import styles from './NotificationsPage.module.css'; // Importamos el CSS
 
 
 //TODO: borrar esto cuando se realice la request
+
+//TODO: agregar un switch para que segun el tipo de notificacion eliga un icono
 const initialNotifications = [
     {
       id: 1,
