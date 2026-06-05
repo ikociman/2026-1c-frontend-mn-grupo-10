@@ -104,3 +104,23 @@
 @media (min-width: 768px) {
   .bottomGrid { grid-template-columns: 1fr 1fr; }
 }
+
+/* === MODIFICADORES DE ESTADO === */
+
+.badgeConfirmed { color: #166534; }
+.dotConfirmed { background-color: #22c55e; }
+
+.badgeCanceled { color: #991b1b; }
+.dotCanceled { background-color: #ef4444; }
+
+.badgeAwaiting { color: #9a3412; }
+.dotAwaiting { background-color: #f97316; }
+
+.badgeReserved { color: #1e40af; }
+.dotReserved { background-color: #3b82f6; }
+
+.badgeDone { color: #475569; }
+.dotDone { background-color: #94a3b8; }
+
+.badgeDefault { color: #374151; }
+.dotDefault { background-color: #d1d5db; }

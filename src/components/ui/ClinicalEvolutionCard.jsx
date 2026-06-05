@@ -109,7 +109,7 @@ export default function ClinicalEvolutionCard({obs = ""}) {
       <div className={styles.lastVisitSection}>
         <h4 className={styles.lastVisitTitle}>INFORMACIÓN DE LA ÚLTIMA VISITA</h4>
         <blockquote className={styles.lastVisitQuote}>
-          "Acá apareceria las observaciones del ultimo turno de este paciente."
+          "Acá aparecerian las observaciones del ultimo turno de este paciente."
         </blockquote>
       </div>
     </div>

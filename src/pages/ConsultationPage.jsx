@@ -10,7 +10,6 @@ import StudiesCard from '../components/ui/StudiesCard';
 import { PatientProfileSkeleton, AppointmentDetailsSkeleton, ClinicalEvolutionSkeleton,
   PrescriptionsSkeleton, StudiesSkeleton } from '../components/ui/ConsultationSkeletons';
 
-
 import styles from './ConsultationPage.module.css';
 
 const ConsultationPage = () => {
@@ -40,7 +39,7 @@ const mockDbResponse = {
           date: "24 de Octubre, 2023",
           time: "14:30 hs",
           type: "Presencial",
-          state: "En Consulta",
+          state: "APPOINTMENT_STATE_RESERVED",
           reason: "Dolor abdominal agudo en el cuadrante superior derecho, acompañado de náuseas. Evolución de 48 horas."
         },
         clinical_obs: "lorem ipsum dolor sit amet",
@@ -57,7 +56,25 @@ const mockDbResponse = {
     fetchConsultationData();
   }, []);
 
+const getAppointmentStatusInfo = (state) => {
+    switch (state) {
+      case 'APPOINTMENT_STATE_RESERVED':
+        return { label: 'Reservado', badgeClass: styles.badgeReserved, dotClass: styles.dotReserved };
+      case 'APPOINTMENT_STATE_CONFIRMED':
+        return { label: 'Confirmado', badgeClass: styles.badgeConfirmed, dotClass: styles.dotConfirmed };
+      case 'APPOINTMENT_STATE_CANCELED':
+        return { label: 'Cancelado', badgeClass: styles.badgeCanceled, dotClass: styles.dotCanceled };
+      case 'APPOINTMENT_STATE_DONE':
+        return { label: 'Finalizado', badgeClass: styles.badgeDone, dotClass: styles.dotDone };
+      case 'APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION':
+        return { label: 'Esperando Confirmación', badgeClass: styles.badgeAwaiting, dotClass: styles.dotAwaiting };
+      default:
+        // Estado por defecto (por si llega "En Consulta" u otro no mapeado)
+        return { label: state || 'Cargando...', badgeClass: styles.badgeDefault, dotClass: styles.dotDefault };
+    }
+  };
 
+  const statusInfo = getAppointmentStatusInfo(consultationData?.appointment?.state);
 
  return (
     <div className={styles.appContainer}>
@@ -71,9 +88,9 @@ const mockDbResponse = {
           </button>
           <div className={styles.statusContainer}>
             <span className={styles.statusLabel}>ESTADO DEL TURNO</span>
-            <div className={styles.statusBadge}>
-              <span className={styles.dot}></span>
-              {consultationData?.appointment?.state || "Cargando..."}
+            <div className={`${styles.statusBadge} ${statusInfo.badgeClass}`}>
+              <span className={`${styles.dot} ${statusInfo.dotClass}`}></span>
+              {isLoading ? "Cargando..." : statusInfo.label}
             </div>
           </div>
         </div>
