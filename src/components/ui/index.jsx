@@ -13,5 +13,4 @@ export { default as AppointmentDetailsCard } from './AppointmentDetailsCard';
 export { default as ClinicalEvolutionCard } from './ClinicalEvolutionCard';
 export { default as PrescriptionsCard } from './PrescriptionsCard';
 export { default as StudiesCard } from './StudiesCard';
-
-
+export { PatientProfileSkeleton, AppointmentDetailsSkeleton, ClinicalEvolutionSkeleton, PrescriptionsSkeleton, StudiesSkeleton } from './ConsultationSkeletons';

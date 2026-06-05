@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Footer from '../components/ui/Footer';
@@ -6,10 +7,32 @@ import AppointmentDetailsCard from '../components/ui/AppointmentDetailsCard';
 import ClinicalEvolutionCard from '../components/ui/ClinicalEvolutionCard';
 import PrescriptionsCard from '../components/ui/PrescriptionsCard';
 import StudiesCard from '../components/ui/StudiesCard';
+import { PatientProfileSkeleton, AppointmentDetailsSkeleton, ClinicalEvolutionSkeleton,
+  PrescriptionsSkeleton, StudiesSkeleton } from '../components/ui/ConsultationSkeletons';
+
+
 import styles from './ConsultationPage.module.css';
 
 const ConsultationPage = () => {
-  return (
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchConsultationData = async () => {
+      setIsLoading(true);
+      
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Aquí guardarías los datos del paciente en su respectivo estado
+      // setPatientData(data);
+      
+      setIsLoading(false);
+    };
+
+    fetchConsultationData();
+  }, []);
+
+ return (
     <div className={styles.appContainer}>
       <Header />
       
@@ -31,16 +54,17 @@ const ConsultationPage = () => {
         <div className={styles.gridContainer}>
 
           <div className={styles.leftColumn}>
-            <PatientProfileCard />
-            <AppointmentDetailsCard />
+            {/* 3. Condicionales: Si carga muestra el skeleton, sino la tarjeta */}
+            {isLoading ? <PatientProfileSkeleton /> : <PatientProfileCard />}
+            {isLoading ? <AppointmentDetailsSkeleton /> : <AppointmentDetailsCard />}
           </div>
 
           <div className={styles.rightColumn}>
-            <ClinicalEvolutionCard />
+            {isLoading ? <ClinicalEvolutionSkeleton /> : <ClinicalEvolutionCard />}
             
             <div className={styles.bottomGrid}>
-              <PrescriptionsCard />
-              <StudiesCard />
+              {isLoading ? <PrescriptionsSkeleton /> : <PrescriptionsCard />}
+              {isLoading ? <StudiesSkeleton /> : <StudiesCard />}
             </div>
           </div>
           
