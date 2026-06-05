@@ -97,6 +97,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 150ms;
+  text-decoration: none; 
 }
 
 .historyBtn:hover {

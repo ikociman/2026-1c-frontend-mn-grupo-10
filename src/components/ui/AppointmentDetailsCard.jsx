@@ -1,7 +1,7 @@
 import { Calendar, Stethoscope } from 'lucide-react';
 import styles from './AppointmentDetailsCard.module.css';
 
-export default function AppointmentDetailsCard() {
+export default function AppointmentDetailsCard({appointment}) {
   return (
     <div className={styles.card}>
       <h3 className={styles.sectionSubtitle}>DETALLES DEL TURNO ACTUAL</h3>
@@ -9,8 +9,8 @@ export default function AppointmentDetailsCard() {
       <div className={styles.turnInfoGroup}>
         <Calendar size={18} className={styles.iconMuted} />
         <div>
-          <p className={styles.infoTitle}>24 de Octubre, 2023</p>
-          <p className={styles.infoDesc}>14:30 hs • Presencial</p>
+          <p className={styles.infoTitle}>{appointment.date}</p>
+          <p className={styles.infoDesc}>{appointment.time} • {appointment.type}</p>
         </div>
       </div>
       
@@ -19,7 +19,7 @@ export default function AppointmentDetailsCard() {
         <div>
           <p className={styles.infoTitle}>Motivo de Consulta</p>
           <p className={styles.infoDesc}>
-            Dolor abdominal agudo en el cuadrante superior derecho, acompañado de náuseas. Evolución de 48 horas.
+            {appointment.reason}
           </p>
         </div>
       </div>

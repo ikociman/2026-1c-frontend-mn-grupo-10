@@ -85,3 +85,38 @@
   gap: 0.25rem;
   flex-shrink: 0;
 }
+
+/* Feedback visual al arrastrar */
+.dragActive {
+  border: 2px dashed var(--color-primary) !important;
+  background-color: #eff6ff !important; /* Un azul muy clarito */
+  transition: all 0.2s ease;
+}
+
+/* Opcional: Que el basurero se ponga rojo al hacer hover */
+.iconBtnTrash {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all 150ms ease;
+}
+
+.iconBtnTrash:hover {
+  background-color: #fee2e2; /* Fondo rojito */
+  color: #ef4444; /* Rojo peligro */
+}
+
+.emptyStateText {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  padding: 2rem 0;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+}

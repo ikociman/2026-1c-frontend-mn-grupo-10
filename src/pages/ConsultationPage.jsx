@@ -16,7 +16,7 @@ import styles from './ConsultationPage.module.css';
 const ConsultationPage = () => {
 
   const [isLoading, setIsLoading] = useState(true);
-
+const [consultationData, setConsultationData] = useState(null);
   useEffect(() => {
     const fetchConsultationData = async () => {
       setIsLoading(true);
@@ -26,11 +26,38 @@ const ConsultationPage = () => {
       // Aquí guardarías los datos del paciente en su respectivo estado
       // setPatientData(data);
       
+const mockDbResponse = {
+        patient: {
+          initials: "ML",
+          name: "María López",
+          age: 42,
+          gender: "Femenino",
+          dni: "34.567.890",
+          insurance: "OSDE 310",
+          affiliateNumber: "042398124-01"
+        },
+        appointment: {
+          date: "24 de Octubre, 2023",
+          time: "14:30 hs",
+          type: "Presencial",
+          state: "En Consulta",
+          reason: "Dolor abdominal agudo en el cuadrante superior derecho, acompañado de náuseas. Evolución de 48 horas."
+        },
+        clinical_obs: "lorem ipsum dolor sit amet",
+        studies: [
+          { id: '1', name: 'Orden_Ecografia_Abdominal.pdf' },
+          { id: '2', name: 'Laboratorio_Rutina.pdf' }
+        ]
+      };
+      
+      setConsultationData(mockDbResponse);
       setIsLoading(false);
     };
 
     fetchConsultationData();
   }, []);
+
+
 
  return (
     <div className={styles.appContainer}>
@@ -46,7 +73,7 @@ const ConsultationPage = () => {
             <span className={styles.statusLabel}>ESTADO DEL TURNO</span>
             <div className={styles.statusBadge}>
               <span className={styles.dot}></span>
-              En Consulta
+              {consultationData?.appointment?.state || "Cargando..."}
             </div>
           </div>
         </div>
@@ -54,17 +81,16 @@ const ConsultationPage = () => {
         <div className={styles.gridContainer}>
 
           <div className={styles.leftColumn}>
-            {/* 3. Condicionales: Si carga muestra el skeleton, sino la tarjeta */}
-            {isLoading ? <PatientProfileSkeleton /> : <PatientProfileCard />}
-            {isLoading ? <AppointmentDetailsSkeleton /> : <AppointmentDetailsCard />}
+            {isLoading ? <PatientProfileSkeleton /> : <PatientProfileCard patient={consultationData.patient}/>}
+            {isLoading ? <AppointmentDetailsSkeleton /> : <AppointmentDetailsCard appointment={consultationData.appointment}/>}
           </div>
 
           <div className={styles.rightColumn}>
-            {isLoading ? <ClinicalEvolutionSkeleton /> : <ClinicalEvolutionCard />}
+            {isLoading ? <ClinicalEvolutionSkeleton /> : <ClinicalEvolutionCard obs={consultationData.clinical_obs} />}
             
             <div className={styles.bottomGrid}>
               {isLoading ? <PrescriptionsSkeleton /> : <PrescriptionsCard />}
-              {isLoading ? <StudiesSkeleton /> : <StudiesCard />}
+              {isLoading ? <StudiesSkeleton /> : <StudiesCard initialFiles={consultationData.studies}/>}
             </div>
           </div>
           
