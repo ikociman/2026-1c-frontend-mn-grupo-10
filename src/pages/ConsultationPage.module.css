@@ -1,4 +1,3 @@
-/* Layout Principal */
 .appContainer {
   display: flex;
   flex-direction: column;
@@ -9,22 +8,16 @@
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  /* Padding más pequeño para aprovechar la pantalla en celulares */
   padding: 1rem; 
   flex: 1;
 }
 
 @media (min-width: 768px) {
-  .mainContent {
-    /* Padding más amplio en tablets y desktop */
-    padding: 2rem; 
-  }
+  .mainContent { padding: 2rem; }
 }
 
-/* Barra Superior */
 .topBar {
   display: flex;
-  /* En celulares, apilamos el botón y el estado */
   flex-direction: column; 
   align-items: flex-start;
   gap: 1rem;
@@ -35,15 +28,11 @@
 
 @media (min-width: 640px) {
   .topBar {
-    /* En pantallas un poco más grandes, los ponemos lado a lado */
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
   }
-  
-  .statusContainer {
-    align-items: flex-end;
-  }
+  .statusContainer { align-items: flex-end; }
 }
 
 .backBtn {
@@ -89,20 +78,15 @@
   border-radius: 50%;
 }
 
-/* Sistema de Grillas Principal */
 .gridContainer {
   display: grid;
-  /* Por defecto (móvil): todo en una sola columna */
   grid-template-columns: 1fr; 
   gap: 1.5rem;
   align-items: start;
 }
 
 @media (min-width: 1024px) {
-  .gridContainer {
-    /* En Desktop: Columna izquierda fija en 320px, derecha toma el resto */
-    grid-template-columns: 320px 1fr; 
-  }
+  .gridContainer { grid-template-columns: 320px 1fr; }
 }
 
 .leftColumn, .rightColumn {
@@ -111,7 +95,6 @@
   gap: 1.5rem;
 }
 
-/* Sub-grilla inferior (Recetas y Estudios) */
 .bottomGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -119,359 +102,5 @@
 }
 
 @media (min-width: 768px) {
-  .bottomGrid {
-    /* En tablet en adelante, se dividen 50/50 */
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Tarjetas Base */
-.card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem; /* Un poco menos de padding interno para móviles */
-  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
-}
-
-@media (min-width: 768px) {
-  .card {
-    padding: 1.5rem;
-  }
-}
-
-.cardHeader {
-  margin-bottom: 1rem;
-}
-
-.cardHeaderSpaceBetween {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.cardTitle {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-on-surface);
-  margin: 0;
-}
-
-/* Utilidades de Iconos */
-.iconPrimary { color: var(--color-primary); }
-.iconMuted { color: var(--color-text-muted); }
-
-.iconBtn {
-  background: transparent;
-  border: none;
-  color: var(--color-primary);
-  cursor: pointer;
-  padding: 0.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-}
-
-.iconBtn:hover {
-  background-color: #f1f5f9;
-}
-
-/* === COLUMNA IZQUIERDA === */
-.patientHeader {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--color-border);
-  flex-wrap: wrap; /* Si el nombre es muy largo, permite que baje de línea */
-}
-
-.avatar {
-  width: 3rem;
-  height: 3rem;
-  background-color: #eff6ff;
-  color: var(--color-primary);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1.125rem;
-  flex-shrink: 0; /* Evita que el avatar se aplaste */
-}
-
-.patientTitles h2 {
-  margin: 0 0 0.25rem 0;
-  font-size: 1.25rem;
-}
-
-.patientTitles p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-}
-
-.patientDetails {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.detailRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.875rem;
-  gap: 1rem; /* Espacio mínimo si los textos son largos */
-}
-
-.detailLabel {
-  color: var(--color-text-muted);
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-.detailValue {
-  font-weight: 600;
-  color: var(--color-on-surface);
-  text-align: right;
-  word-break: break-word; /* Rompe el texto si el número es muy largo */
-}
-
-.healthInsuranceBadge {
-  background-color: #dcfce7;
-  color: #166534;
-  padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-align: right;
-}
-
-.historyBtn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background-color: white;
-  border: 1px solid var(--color-primary);
-  color: var(--color-primary);
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 150ms;
-}
-
-.historyBtn:hover {
-  background-color: #eff6ff;
-}
-
-.sectionSubtitle {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  margin: 0 0 1rem 0;
-  letter-spacing: 0.05em;
-}
-
-.turnInfoGroup {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.turnInfoGroup:last-child {
-  margin-bottom: 0;
-}
-
-.turnInfoGroup > svg {
-  flex-shrink: 0; /* Evita que el ícono se achique si el texto es largo */
-}
-
-.infoTitle {
-  font-weight: 600;
-  font-size: 0.875rem;
-  margin: 0 0 0.25rem 0;
-}
-
-.infoDesc {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* === COLUMNA DERECHA === */
-.evolutionTextarea {
-  width: 100%;
-  min-height: 120px; /* Un poco más pequeño en celular */
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 1rem;
-  font-family: inherit;
-  font-size: 0.875rem;
-  resize: vertical;
-  margin-bottom: 1rem;
-  outline: none;
-}
-
-@media (min-width: 768px) {
-  .evolutionTextarea {
-    min-height: 150px; /* Tamaño normal en pantallas más grandes */
-  }
-}
-
-.evolutionTextarea:focus {
-  border-color: var(--color-primary);
-}
-
-.editorToolbar {
-  display: flex;
-  flex-direction: column; /* Apilado en celulares chicos */
-  gap: 1rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--color-border);
-  margin-bottom: 1.5rem;
-}
-
-@media (min-width: 480px) {
-  .editorToolbar {
-    flex-direction: row; /* Lado a lado si entra */
-    justify-content: space-between;
-    align-items: center;
-  }
-}
-
-.editorIcons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.saveBtn {
-  background-color: var(--color-primary);
-  color: white;
-  border: none;
-  padding: 0.6rem 1.25rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.875rem;
-  cursor: pointer;
-  width: 100%; /* Botón ancho en celular */
-}
-
-@media (min-width: 480px) {
-  .saveBtn {
-    width: auto; /* Ancho automático en desktop */
-  }
-}
-
-.lastVisitTitle {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  margin: 0 0 0.75rem 0;
-}
-
-.lastVisitQuote {
-  margin: 0;
-  background-color: #f8fafc;
-  padding: 1rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  font-style: italic;
-  line-height: 1.5;
-}
-
-/* Archivos y Recetas */
-.emptyStateDashed {
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 2rem 1rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.75rem;
-}
-
-.emptyStateDashed p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  max-width: 200px;
-}
-
-.emptyStateIcon {
-  width: 2.5rem;
-  height: 2.5rem;
-  background-color: #f1f5f9;
-  color: var(--color-text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-}
-
-.createTextBtn {
-  background: transparent;
-  border: none;
-  color: var(--color-primary);
-  font-weight: 600;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.createTextBtn:hover {
-  text-decoration: underline;
-}
-
-.fileList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.fileItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  gap: 0.5rem; /* Previene que los botones y el texto colisionen */
-}
-
-.fileName {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  overflow: hidden; /* Clave para nombres de archivo muy largos */
-}
-
-.fileName span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis; /* Agrega "..." si el nombre es muy largo para la pantalla */
-}
-
-.fileName > svg {
-  flex-shrink: 0;
-}
-
-.fileActions {
-  display: flex;
-  gap: 0.25rem;
-  flex-shrink: 0;
+  .bottomGrid { grid-template-columns: 1fr 1fr; }
 }

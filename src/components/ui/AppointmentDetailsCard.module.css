@@ -1,0 +1,48 @@
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+}
+
+@media (min-width: 768px) {
+  .card { padding: 1.5rem; }
+}
+
+.sectionSubtitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  margin: 0 0 1rem 0;
+  letter-spacing: 0.05em;
+}
+
+.turnInfoGroup {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.turnInfoGroup:last-child {
+  margin-bottom: 0;
+}
+
+.turnInfoGroup > svg {
+  flex-shrink: 0; 
+}
+
+.iconMuted { color: var(--color-text-muted); }
+
+.infoTitle {
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin: 0 0 0.25rem 0;
+}
+
+.infoDesc {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
