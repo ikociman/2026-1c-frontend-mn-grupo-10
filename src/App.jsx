@@ -9,7 +9,7 @@ function App() {
       <Routes>
         {/* Aquí puedes agregar más rutas en el futuro */}
         <Route path="/notification" element={<NotificationsPage />} />
-        <Route path="/consultation" element={<ConsultationPage />} />
+        <Route path="/consultation/:id" element={<ConsultationPage />} />
       </Routes>
     </BrowserRouter>
   );

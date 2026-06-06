@@ -12,23 +12,23 @@ export default function PatientProfileCard({ patient }) {
       <div className={styles.patientHeader}>
         <div className={styles.avatar}>{patient.initials}</div>
         <div className={styles.patientTitles}>
-          <h2>{patient.name}</h2>
-          <p>{patient.age} años • {patient.gender}</p>
+          <h2>{patient?.name}</h2>
+          <p>{patient?.age} años • {patient?.gender}</p>
         </div>
       </div>
       
       <div className={styles.patientDetails}>
         <div className={styles.detailRow}>
           <span className={styles.detailLabel}>DNI</span>
-          <span className={styles.detailValue}>{patient.dni}</span>
+          <span className={styles.detailValue}>{patient?.dni}</span>
         </div>
         <div className={styles.detailRow}>
           <span className={styles.detailLabel}>Cobertura</span>
-          <span className={styles.healthInsuranceBadge}>{patient.insurance}</span>
+          <span className={styles.healthInsuranceBadge}>{patient?.insurance}</span>
         </div>
         <div className={styles.detailRow}>
           <span className={styles.detailLabel}>Nro. Afiliado</span>
-          <span className={styles.detailValue}>{patient.affiliateNumber}</span>
+          <span className={styles.detailValue}>{patient?.affiliateNumber}</span>
         </div>
       </div>
       <Link className={styles.historyBtn} to={"/" /*TODO completar ruta para redirigir */ }>

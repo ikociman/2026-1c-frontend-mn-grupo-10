@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import {useParams} from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Footer from '../components/ui/Footer';
@@ -11,20 +12,31 @@ import { PatientProfileSkeleton, AppointmentDetailsSkeleton, ClinicalEvolutionSk
   PrescriptionsSkeleton, StudiesSkeleton } from '../components/ui/ConsultationSkeletons';
 
 import styles from './ConsultationPage.module.css';
+import axios from 'axios';
 
 const ConsultationPage = () => {
 
+  const { id } = useParams();
+
   const [isLoading, setIsLoading] = useState(true);
-const [consultationData, setConsultationData] = useState(null);
+  const [consultationData, setConsultationData] = useState(null);
+  
   useEffect(() => {
     const fetchConsultationData = async () => {
+      if (!id) return;
       setIsLoading(true);
       
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Aquí guardarías los datos del paciente en su respectivo estado
-      // setPatientData(data);
-      
+      try {
+        const response = await axios.get(`http://localhost:3000/appointments/${id}`);
+                setConsultationData(response.data);
+                console.log(response.data);
+        
+      } catch (err) {
+        console.error("Error al cargar la consulta:", err);
+    } finally {
+        setIsLoading(false);
+      }
+   /*   
 const mockDbResponse = {
         patient: {
           initials: "ML",
@@ -52,29 +64,36 @@ const mockDbResponse = {
       setConsultationData(mockDbResponse);
       setIsLoading(false);
     };
-
+    */
+    };
     fetchConsultationData();
-  }, []);
+  }, [id]);
+
+  const clinical_obs ="lorem ipsum dolor sit amet";
+
+  const  studies = [
+          { id: '1', name: 'Orden_Ecografia_Abdominal.pdf' },
+          { id: '2', name: 'Laboratorio_Rutina.pdf' }
+        ]
 
 const getAppointmentStatusInfo = (state) => {
     switch (state) {
-      case 'APPOINTMENT_STATE_RESERVED':
+      case 'RESERVED':
         return { label: 'Reservado', badgeClass: styles.badgeReserved, dotClass: styles.dotReserved };
-      case 'APPOINTMENT_STATE_CONFIRMED':
+      case 'CONFIRMED':
         return { label: 'Confirmado', badgeClass: styles.badgeConfirmed, dotClass: styles.dotConfirmed };
-      case 'APPOINTMENT_STATE_CANCELED':
+      case 'CANCELED':
         return { label: 'Cancelado', badgeClass: styles.badgeCanceled, dotClass: styles.dotCanceled };
-      case 'APPOINTMENT_STATE_DONE':
+      case 'DONE':
         return { label: 'Finalizado', badgeClass: styles.badgeDone, dotClass: styles.dotDone };
-      case 'APPOINTMENT_STATE_AWAITING_PATIENT_CONFIRMATION':
+      case 'AWAITING_PATIENT_CONFIRMATION':
         return { label: 'Esperando Confirmación', badgeClass: styles.badgeAwaiting, dotClass: styles.dotAwaiting };
       default:
-        // Estado por defecto (por si llega "En Consulta" u otro no mapeado)
         return { label: state || 'Cargando...', badgeClass: styles.badgeDefault, dotClass: styles.dotDefault };
     }
   };
 
-  const statusInfo = getAppointmentStatusInfo(consultationData?.appointment?.state);
+  const statusInfo = getAppointmentStatusInfo(consultationData?.state);
 
  return (
     <div className={styles.appContainer}>
@@ -98,16 +117,16 @@ const getAppointmentStatusInfo = (state) => {
         <div className={styles.gridContainer}>
 
           <div className={styles.leftColumn}>
-            {isLoading ? <PatientProfileSkeleton /> : <PatientProfileCard patient={consultationData.patient}/>}
-            {isLoading ? <AppointmentDetailsSkeleton /> : <AppointmentDetailsCard appointment={consultationData.appointment}/>}
+            {isLoading ? <PatientProfileSkeleton /> : <PatientProfileCard patient={consultationData?.patient}/>}
+            {isLoading ? <AppointmentDetailsSkeleton /> : <AppointmentDetailsCard appointment={consultationData?.appointment}/>}
           </div>
 
           <div className={styles.rightColumn}>
-            {isLoading ? <ClinicalEvolutionSkeleton /> : <ClinicalEvolutionCard obs={consultationData.clinical_obs} />}
+            {isLoading ? <ClinicalEvolutionSkeleton /> : <ClinicalEvolutionCard obs={clinical_obs} />}
             
             <div className={styles.bottomGrid}>
               {isLoading ? <PrescriptionsSkeleton /> : <PrescriptionsCard />}
-              {isLoading ? <StudiesSkeleton /> : <StudiesCard initialFiles={consultationData.studies}/>}
+              {isLoading ? <StudiesSkeleton /> : <StudiesCard initialFiles={studies}/>}
             </div>
           </div>
           

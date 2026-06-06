@@ -9,8 +9,8 @@ export default function AppointmentDetailsCard({appointment}) {
       <div className={styles.turnInfoGroup}>
         <Calendar size={18} className={styles.iconMuted} />
         <div>
-          <p className={styles.infoTitle}>{appointment.date}</p>
-          <p className={styles.infoDesc}>{appointment.time} • {appointment.type}</p>
+          <p className={styles.infoTitle}>{appointment?.date}</p>
+          <p className={styles.infoDesc}>{appointment?.time} • {appointment?.type}</p>
         </div>
       </div>
       
@@ -19,7 +19,7 @@ export default function AppointmentDetailsCard({appointment}) {
         <div>
           <p className={styles.infoTitle}>Motivo de Consulta</p>
           <p className={styles.infoDesc}>
-            {appointment.reason}
+            {appointment?.reason}
           </p>
         </div>
       </div>
