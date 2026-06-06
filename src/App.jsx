@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Footer, Header } from "./components/ui";
-import SchedulerPage from "./components/scheduler/SchedulerPage";
+import SchedulerPage from "./pages/scheduler/SchedulerPage";
 import "./App.css";
 
 function App() {
