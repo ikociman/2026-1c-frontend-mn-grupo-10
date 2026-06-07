@@ -118,12 +118,14 @@ const AppointmentsHistoryPage = () => {
         <main className={styles.content}>
           <AppointmentsHistoryHeader />
           <AppointmentsTabs activeTab={activeTab} onTabChange={setActiveTab} />
-          <AppointmentsList
-            isLoading={isLoading}
-            appointments={filteredAppointments}
-            activeTab={activeTab}
-            onReviewClick={(apt) => setReviewApt(apt)}
-          />
+          <div role="tabpanel" aria-live="polite" aria-label={activeTab === 'upcoming' ? 'Citas próximas' : 'Citas pasadas'}>
+            <AppointmentsList
+              isLoading={isLoading}
+              appointments={filteredAppointments}
+              activeTab={activeTab}
+              onReviewClick={(apt) => setReviewApt(apt)}
+            />
+          </div>
         </main>
         
         {reviewApt && (

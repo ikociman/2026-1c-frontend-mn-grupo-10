@@ -1,4 +1,4 @@
-import { Clock, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import styles from './AppointmentItem.module.css';
 
 export default function AppointmentItem({ 
@@ -29,7 +29,7 @@ export default function AppointmentItem({
   return (
     <div className={`${styles.item} ${isLast ? styles.lastItem : ''}`}>
       <div className={styles.dateBox}>
-        <span className={styles.dateFull}>{month} {day}, {year}</span>
+        <span className={styles.dateFull}>{day} {month}, {year}</span>
         <span className={styles.dateTime}>{time}</span>
       </div>
       
@@ -37,7 +37,7 @@ export default function AppointmentItem({
         <h3 className={styles.doctorName}>{doctor}</h3>
         <p className={styles.specialty}>{specialty} • {type}</p>
         <p className={styles.timeLocation}>
-          <MapPin size={14} /> {location}
+          <MapPin size={14} aria-hidden={true} /> {location}
         </p>
       </div>
 

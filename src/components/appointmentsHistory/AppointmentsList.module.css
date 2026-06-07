@@ -5,6 +5,9 @@
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   background-color: var(--color-surface);
   margin-bottom: 2.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.5rem 0;
 }
 
 .emptyState {

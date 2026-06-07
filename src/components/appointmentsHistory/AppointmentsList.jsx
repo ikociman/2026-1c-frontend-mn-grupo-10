@@ -32,7 +32,7 @@ const mapStatus = (state) => {
 const AppointmentsList = ({ isLoading, appointments, activeTab, onReviewClick }) => {
   if (isLoading) {
     return (
-      <div className={styles.listContainer}>
+      <div className={styles.listContainer} role="region" aria-label="Cargando citas" aria-busy={true}>
         {fakeSkeletons.map((num, index) => (
           <AppointmentItemSkeleton key={num} isLast={index === fakeSkeletons.length - 1} />
         ))}
@@ -44,7 +44,7 @@ const AppointmentsList = ({ isLoading, appointments, activeTab, onReviewClick })
     return (
       <div className={styles.listContainer}>
         <div className={styles.emptyState}>
-          <CalendarX size={48} className={styles.emptyIcon} />
+          <CalendarX size={48} className={styles.emptyIcon} aria-hidden={true} />
           <p>No tienes citas {activeTab === 'upcoming' ? 'programadas' : 'en tu historial'}.</p>
         </div>
       </div>
@@ -52,27 +52,28 @@ const AppointmentsList = ({ isLoading, appointments, activeTab, onReviewClick })
   }
 
   return (
-    <div className={styles.listContainer}>
+    <ul className={styles.listContainer} role="list">
       {appointments.map((apt, index) => {
         const dateInfo = formatDateInfo(apt.dateHour);
         return (
-          <AppointmentItem
-            key={apt.id}
-            doctor={apt.doctor.name}
-            specialty={apt.procedure.description}
-            type={apt.headquarter.name.toLowerCase().includes('virtual') ? 'Telemedicina' : 'Presencial'}
-            day={dateInfo.day}
-            month={dateInfo.month}
-            year={dateInfo.year}
-            time={dateInfo.time}
-            location={`${apt.headquarter.name} - ${apt.headquarter.address}`}
-            status={mapStatus(apt.state)}
-            isLast={index === appointments.length - 1}
-            onReviewClick={() => onReviewClick(apt)}
-          />
+          <li key={apt.id}>
+            <AppointmentItem
+              doctor={apt.doctor.name}
+              specialty={apt.procedure.description}
+              type={apt.headquarter.name.toLowerCase().includes('virtual') ? 'Telemedicina' : 'Presencial'}
+              day={dateInfo.day}
+              month={dateInfo.month}
+              year={dateInfo.year}
+              time={dateInfo.time}
+              location={`${apt.headquarter.name} - ${apt.headquarter.address}`}
+              status={mapStatus(apt.state)}
+              isLast={index === appointments.length - 1}
+              onReviewClick={() => onReviewClick(apt)}
+            />
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 };
 
