@@ -1,5 +1,5 @@
 import { Calendar, Clock, MapPin, Trash2 } from 'lucide-react';
-import styles from './CheckoutItem.module.css';
+import styles from './AppointmentConfirmationItem.module.css';
 
 const dateFmt = new Intl.DateTimeFormat('es-AR', {
   weekday: 'long',
@@ -30,7 +30,7 @@ function getCoverage(cost, procedureCost) {
   return 'none';
 }
 
-export default function CheckoutItem({ appointment, onRemove }) {
+export default function AppointmentConfirmationItem({ appointment, onRemove }) {
   const { doctor, dateHour, duration, headquarter, procedure, cost } = appointment;
 
   const start = new Date(dateHour);
