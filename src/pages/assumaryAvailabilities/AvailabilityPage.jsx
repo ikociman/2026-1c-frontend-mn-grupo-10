@@ -5,6 +5,14 @@ import Modal from "../../components/modals/Modal.jsx";
 import { initialAvailability } from "./availability.mock.js";
 import styles from "./AvailabilityPage.module.css";
 
+// Lista de sedes.
+const SEDES_VALIDAS = [
+    { id: "s1", nombre: "Clínica Central - Consultorio 104" },
+    { id: "s2", nombre: "Centro Médico Norte - Sala B" },
+    { id: "s3", nombre: "Consultorio Palermo - Piso 2" },
+    { id: "s4", nombre: "Telemedicina" }
+];
+
 export default function AvailabilityPage() {
     const [availability, setAvailability] = useState(initialAvailability);
     const [draftSearch, setDraftSearch] = useState("");
@@ -100,7 +108,6 @@ export default function AvailabilityPage() {
                             Configura y administra tus horarios de atención para consultas presenciales y virtuales.
                         </p>
                     </div>
-                    {}
                     <Button
                         className={styles.addMainButton}
                         onClick={() => setIsAddModalOpen(true)}
@@ -226,7 +233,6 @@ export default function AvailabilityPage() {
                     })}
                 </section>
 
-                {}
                 <Modal
                     isOpen={isAddModalOpen}
                     onClose={() => setIsAddModalOpen(false)}
@@ -235,16 +241,27 @@ export default function AvailabilityPage() {
                     <form onSubmit={(e) => {
                         e.preventDefault();
 
+                        const elements = e.target.elements;
+                        const horaInicio = elements.horaInicio.value;
+                        const horaFin = elements.horaFin.value;
+
+                        // Validación básica por si acaso
+                        if (horaInicio >= horaFin) {
+                            alert("La hora de inicio debe ser anterior a la hora de fin.");
+                            return;
+                        }
+
+                        // Mapeamos y estructuramos el payload formateando el rango como "HH:MM - HH:MM"
                         const payload = {
-                            dia: e.target.elements.dia.value,
-                            lugar: e.target.elements.lugar.value,
-                            hora: e.target.elements.hora.value,
-                            tipo: e.target.elements.tipo.value,
+                            dia: elements.dia.value,
+                            lugar: elements.lugar.value,
+                            hora: `${horaInicio} - ${horaFin}`,
+                            tipo: elements.tipo.value,
                         };
 
                         handleCreateAvailability(payload);
                     }}>
-                        {}
+                        {/* Selector de Día */}
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
                             <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Día de la semana</span>
                             <select name="dia" className={styles.searchInput} style={{ width: "100%", minHeight: "2.6rem" }}>
@@ -256,30 +273,57 @@ export default function AvailabilityPage() {
                             </select>
                         </div>
 
+                        {/* Selector de Sede Institucional Cerrado */}
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
                             <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Clínica / Consultorio</span>
-                            <input
+                            <select
                                 name="lugar"
-                                type="text"
                                 required
-                                placeholder="Ej: Clínica Central - Consultorio 104"
                                 className={styles.searchInput}
-                                style={{ width: "100%" }}
-                            />
+                                style={{ width: "100%", minHeight: "2.6rem" }}
+                            >
+                                <option value="">Seleccione una sede...</option>
+                                {SEDES_VALIDAS.map((sede) => (
+                                    <option key={sede.id} value={sede.nombre}>
+                                        {sede.nombre}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
 
-                        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
-                            <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Rango Horario</span>
-                            <input
-                                name="hora"
-                                type="text"
-                                required
-                                placeholder="Ej: 08:00 - 13:00"
-                                className={styles.searchInput}
-                                style={{ width: "100%" }}
-                            />
+                        {/* Rango Horario Optimizando con Inputs Nativos de tipo 'time' */}
+                        <div style={{ marginBottom: "1.2rem" }}>
+                            <span style={{ fontWeight: "600", fontSize: "0.9rem", display: "block", marginBottom: "0.5rem" }}>
+                                Rango Horario
+                            </span>
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                <div style={{ flex: 1 }}>
+                                    <label htmlFor="horaInicio" style={{ fontSize: "0.75rem", color: "#64748b", display: "block", marginBottom: "0.2rem" }}>Desde</label>
+                                    <input
+                                        id="horaInicio"
+                                        name="horaInicio"
+                                        type="time"
+                                        required
+                                        className={styles.searchInput}
+                                        style={{ width: "100%", minHeight: "2.6rem" }}
+                                    />
+                                </div>
+                                <span style={{ marginTop: "1.2rem", color: "#64748b", fontWeight: "600" }}>–</span>
+                                <div style={{ flex: 1 }}>
+                                    <label htmlFor="horaFin" style={{ fontSize: "0.75rem", color: "#64748b", display: "block", marginBottom: "0.2rem" }}>Hasta</label>
+                                    <input
+                                        id="horaFin"
+                                        name="horaFin"
+                                        type="time"
+                                        required
+                                        className={styles.searchInput}
+                                        style={{ width: "100%", minHeight: "2.6rem" }}
+                                    />
+                                </div>
+                            </div>
                         </div>
 
+                        {/* Selector de Modalidad */}
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.2rem" }}>
                             <span style={{ fontWeight: "600", fontSize: "0.9rem" }}>Modalidad</span>
                             <select name="tipo" className={styles.searchInput} style={{ width: "100%", minHeight: "2.6rem" }}>
@@ -288,6 +332,7 @@ export default function AvailabilityPage() {
                             </select>
                         </div>
 
+                        {/* Botones de acción */}
                         <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end", marginTop: "2rem" }}>
                             <Button type="button" variant="secondary" onClick={() => setIsAddModalOpen(false)}>
                                 Cancelar
