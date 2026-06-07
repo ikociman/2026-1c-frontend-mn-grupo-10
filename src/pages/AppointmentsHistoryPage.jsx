@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { CalendarX } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Container from '../components/ui/Container';
 import Footer from '../components/ui/Footer';
-import AppointmentItem from '../components/ui/AppointmentItem';
-import AppointmentItemSkeleton from '../components/ui/AppointmentItemSkeleton';
+import AppointmentsHistoryHeader from '../components/appointmentsHistory/AppointmentsHistoryHeader';
+import AppointmentsTabs from '../components/appointmentsHistory/AppointmentsTabs';
+import AppointmentsList from '../components/appointmentsHistory/AppointmentsList';
+import RescheduleReviewModal from '../components/appointmentsHistory/RescheduleReviewModal';
 import styles from './AppointmentsHistoryPage.module.css';
 
 const mockAppointments = [
@@ -109,114 +110,28 @@ const AppointmentsHistoryPage = () => {
     return activeTab === 'upcoming' ? !isPast : isPast;
   });
 
-  const formatDateInfo = (isoDateString) => {
-    const date = new Date(isoDateString);
-    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return {
-      day: date.getDate().toString().padStart(2, '0'),
-      month: months[date.getMonth()],
-      year: date.getFullYear().toString(),
-      time: date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-    };
-  };
-
-  const mapStatus = (state) => {
-    switch (state) {
-      case 'RESERVED':
-      case 'CONFIRMED':
-        return 'upcoming';
-      case 'AWAITING': 
-        return 'awaiting';
-      case 'DONE': return 'completed';
-      case 'CANCELED': return 'cancelled';
-      default: return 'upcoming';
-    }
-  };
-
-  const fakeSkeletons = [1, 2, 3];
-
   return (
     <div className={styles.appContainer}>
       <Header />
       
       <Container>
         <main className={styles.content}>
-          <div className={styles.pageHeader}>
-            <div>
-              <h2>Historial de Citas</h2>
-              <p>Revisa tus citas médicas programadas y el historial de tus visitas anteriores.</p>
-            </div>
-          </div>
-
-          <div className={styles.tabsContainer}>
-            <button 
-              type="button" 
-              className={`${styles.tab} ${activeTab === 'upcoming' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('upcoming')}>
-              Próximas
-            </button>
-            <button 
-              type="button" 
-              className={`${styles.tab} ${activeTab === 'past' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('past')}>
-              Pasadas
-            </button>
-          </div>
-
-          <div className={styles.listContainer}>
-            {isLoading ? (
-              fakeSkeletons.map((num, index) => (
-                <AppointmentItemSkeleton key={num} isLast={index === fakeSkeletons.length - 1} />
-              ))
-            ) : filteredAppointments.length > 0 ? (
-              filteredAppointments.map((apt, index) => {
-                const dateInfo = formatDateInfo(apt.dateHour);
-                return (
-                  <AppointmentItem 
-                    key={apt.id}
-                    doctor={apt.doctor.name}
-                    specialty={apt.procedure.description}
-                    type={apt.headquarter.name.toLowerCase().includes('virtual') ? 'Telemedicina' : 'Presencial'}
-                    day={dateInfo.day}
-                    month={dateInfo.month}
-                    year={dateInfo.year}
-                    time={dateInfo.time}
-                    location={`${apt.headquarter.name} - ${apt.headquarter.address}`}
-                    status={mapStatus(apt.state)}
-                    isLast={index === filteredAppointments.length - 1}
-                    onReviewClick={() => setReviewApt(apt)}
-                  />
-                );
-              })
-            ) : (
-              <div className={styles.emptyState}>
-                <CalendarX size={48} className={styles.emptyIcon} />
-                <p>No tienes citas {activeTab === 'upcoming' ? 'programadas' : 'en tu historial'}.</p>
-              </div>
-            )}
-          </div>
+          <AppointmentsHistoryHeader />
+          <AppointmentsTabs activeTab={activeTab} onTabChange={setActiveTab} />
+          <AppointmentsList
+            isLoading={isLoading}
+            appointments={filteredAppointments}
+            activeTab={activeTab}
+            onReviewClick={(apt) => setReviewApt(apt)}
+          />
         </main>
         
         {reviewApt && (
-          <div className={styles.modalOverlay}>
-            <div className={styles.modalContent}>
-              <h3>Revisar reprogramacion de turno</h3>
-              <p>El medico ha tenido que reprogramar su turno.</p>
-              <p>
-                <strong>Razón:</strong> {reviewApt.historicalState && reviewApt.historicalState.length > 0 
-                  ? reviewApt.historicalState[reviewApt.historicalState.length - 1].reason 
-                  : "Cambio de horario propuesto por el profesional."}
-              </p>
-              <div className={styles.modalActions}>
-                <button className={styles.btnReject} onClick={handleReject}>
-                  Rechazar
-                </button>
-                <button className={styles.btnAccept} onClick={handleAccept}>
-                  Aceptar
-                </button>
-              </div>
-            </div>
-          </div>
+          <RescheduleReviewModal
+            appointment={reviewApt}
+            onAccept={handleAccept}
+            onReject={handleReject}
+          />
         )}
       </Container>
       
