@@ -27,6 +27,14 @@ const initialFilters = {
   date: "",
 };
 
+// Función auxiliar para formatear la fecha de AAAA-MM-DD a DD/MM/AAAA
+const formatDate = (dateStr) => {
+  if (!dateStr) return "";
+  const parts = dateStr.split("-");
+  if (parts.length !== 3) return dateStr;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+};
+
 export default function SchedulerPage() {
   const [appointmentsList, setAppointmentsList] = useState(initialAppointments);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
@@ -259,7 +267,7 @@ export default function SchedulerPage() {
                   </th>
                   <th aria-sort={ariaSortByKey("patient")}>
                     <button type="button" className={styles.sortHeaderButton} onClick={() => handleSort("patient")}>
-                      PACIENTE / DNI{sortIcon("patient")}
+                      PACIENTE / FECHA / DNI{sortIcon("patient")}
                     </button>
                   </th>
                   <th aria-sort={ariaSortByKey("insurance")}>
@@ -287,7 +295,10 @@ export default function SchedulerPage() {
                           <td className={styles.time}>{appointment.time}</td>
                           <td>
                             <p className={styles.patientName}>{appointment.patient}</p>
-                            <p className={styles.patientDni}>{appointment.dni}</p>
+                            {/* Agregada la fecha formateada en formato legible abajo del nombre */}
+                            <p className={styles.patientDni}>
+                              Fecha: {formatDate(appointment.date)} · {appointment.dni}
+                            </p>
                           </td>
                           <td>{appointment.insurance}</td>
                           <td>
@@ -321,15 +332,18 @@ export default function SchedulerPage() {
                                 )}
                               </div>
 
-                              <button
-                                  type="button"
-                                  className={styles.rowMenuAction}
-                                  aria-label="Reagendar turno"
-                                  title="Reagendar turno"
-                                  onClick={() => setSelectedAppointment(appointment)}
-                              >
-                                <span aria-hidden="true">•••</span>
-                              </button>
+                              {/* El botón de reagendar no se muestra si el estado es Cancelado o Realizado */}
+                              {appointment.status !== "Cancelado" && appointment.status !== "Realizado" && (
+                                  <button
+                                      type="button"
+                                      className={styles.rowMenuAction}
+                                      aria-label="Reagendar turno"
+                                      title="Reagendar turno"
+                                      onClick={() => setSelectedAppointment(appointment)}
+                                  >
+                                    <span aria-hidden="true">•••</span>
+                                  </button>
+                              )}
                             </div>
                           </td>
                         </tr>
