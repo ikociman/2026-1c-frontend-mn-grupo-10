@@ -1,38 +1,21 @@
-import { Link } from 'react-router-dom';
-import Container from './Container';
-import styles from './Footer.module.css';
-
-const FOOTER_LINKS = [
-  { to: '/privacy', label: 'Privacy Policy' },
-  { to: '/terms', label: 'Terms of Service' },
-  { to: '/help', label: 'Help Center' },
-  { to: '/contact', label: 'Contact Us' },
-];
+import Container from "./Container";
+import styles from "./Footer.module.css";
 
 export default function Footer() {
   return (
     <footer className={styles.footer}>
       <Container>
         <div className={styles.inner}>
-          <div className={styles.brandBlock}>
-            <span className={styles.brand}>Sweet Medical</span>
-            <p className={styles.copyright}>© 2024 Sweet Medical</p>
-            <p className={styles.tagline}>
-              Cuidamos de tu salud con excelencia y calidez humana.
-            </p>
+          <div className={styles.info}>
+            <h5>Sweet Medical</h5>
+            <p>© 2024 Sweet Medical. All rights reserved.</p>
           </div>
-
-          <nav className={styles.links} aria-label="Legal">
-            <ul className={styles.linkList}>
-              {FOOTER_LINKS.map(({ to, label }) => (
-                <li key={to}>
-                  <Link to={to} className={styles.link}>
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className={styles.links}>
+            <a href="#contact">Contact Info</a>
+            <a href="#accessibility">Accessibility Statement</a>
+            <a href="#terms">Terms of Service</a>
+            <a href="#privacy">Privacy Policy</a>
+          </div>
         </div>
       </Container>
     </footer>

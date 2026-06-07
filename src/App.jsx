@@ -1,16 +1,17 @@
-import { Route, Routes } from 'react-router-dom';
-import { Footer, Header } from './components/ui';
-import Home from './pages/Home';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import NotificationsPage from './pages/NotificationsPage';
 
 function App() {
+  const [count, setCount] = useState(0)
+
   return (
-    <>
-      <Header />
+    // BrowserRouter es obligatorio porque usamos <Link> en el Header
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* Aquí puedes agregar más rutas en el futuro */}
+        <Route path="/" element={<NotificationsPage />} />
       </Routes>
-      <Footer />
-    </>
+    </BrowserRouter>
   );
 }
 

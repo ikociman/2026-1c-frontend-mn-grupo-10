@@ -1,45 +1,25 @@
-@import './styles/variables.css';
+/* src/index.css */
+:root {
+  --color-primary: #1e3a8a; /* blue-900 */
+  --primary-hover: #1e40af;
+  --color-surface: #ffffff;
+  --color-on-surface: #0f172a;
+  --color-border: #e2e8f0;
+  --color-background: #fdfdfd;
+  --color-text-muted: #64748b;
 
-*,
-*::before,
-*::after {
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+}
+
+* {
   box-sizing: border-box;
 }
 
 body {
+  background-color: var(--color-background);
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.5;
+  font-family: system-ui, -apple-system, sans-serif;
   color: var(--color-on-surface);
-  background: var(--color-surface);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-#root {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-a {
-  color: inherit;
-}
-
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-
-button {
-  font-family: inherit;
 }

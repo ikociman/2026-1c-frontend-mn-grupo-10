@@ -1,0 +1,28 @@
+/* --- Variables y Reseteo Base --- */
+:root {
+  --primary-blue: #1e3a8a; /* blue-900 */
+  --light-blue: #eff6ff; /* blue-50 */
+  --text-dark: #0f172a; /* slate-900 */
+  --text-gray: #64748b; /* slate-500 */
+  --border-color: #e2e8f0; /* slate-200 */
+  --bg-main: #fdfdfd;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+}
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
