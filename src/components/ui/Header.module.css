@@ -65,6 +65,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  text-decoration: none;
   transition: background-color 150ms ease;
 }
 

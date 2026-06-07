@@ -1,15 +1,22 @@
+import Header from '../components/ui/Header';
+import Footer from '../components/ui/Footer';
 import {
   DashboardSummary,
   Hero,
   SpecialtiesGrid,
 } from '../components/home';
+import styles from './Home.module.css';
 
 export default function Home() {
   return (
-    <main>
-      <Hero />
-      <DashboardSummary />
-      <SpecialtiesGrid />
-    </main>
+    <div className={styles.appContainer}>
+      <Header />
+      <main className={styles.content}>
+        <Hero />
+        <DashboardSummary />
+        <SpecialtiesGrid />
+      </main>
+      <Footer />
+    </div>
   );
 }

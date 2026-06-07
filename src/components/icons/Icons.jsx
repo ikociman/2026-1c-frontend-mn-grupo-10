@@ -47,15 +47,6 @@ export function DocumentIcon(props) {
   );
 }
 
-export function VideoIcon(props) {
-  return (
-    <svg {...iconProps} {...props}>
-      <path d="M23 7l-7 5 7 5V7z" />
-      <rect x="1" y="5" width="15" height="14" rx="2" />
-    </svg>
-  );
-}
-
 export function CheckIcon(props) {
   return (
     <svg {...iconProps} {...props}>
@@ -85,7 +76,6 @@ export function InfoIcon(props) {
 const QUICK_ACTION_ICONS = {
   bag: MedicalBagIcon,
   document: DocumentIcon,
-  video: VideoIcon,
 };
 
 export function QuickActionIcon({ name, ...props }) {

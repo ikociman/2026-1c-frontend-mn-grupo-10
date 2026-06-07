@@ -16,7 +16,7 @@
 .title {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--color-heading);
+  color: var(--color-on-surface);
 }
 
 .body {
@@ -33,9 +33,9 @@
   justify-content: center;
   width: 3.5rem;
   padding: 0.5rem;
-  background: var(--color-date-badge);
+  background: var(--color-primary);
   color: #fff;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   text-align: center;
 }
 
@@ -61,18 +61,18 @@
 .main {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-heading);
+  color: var(--color-on-surface);
 }
 
 .meta {
   font-size: 0.8125rem;
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .link {
   margin-top: 0.35rem;
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-primary);
   text-decoration: none;
 }

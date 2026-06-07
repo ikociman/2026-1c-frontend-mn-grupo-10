@@ -1,45 +1,17 @@
 import { useState, useEffect } from 'react';
-import { CheckCheck, Calendar, Briefcase, BellRing } from 'lucide-react';
+import { CheckCheck } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Container from '../components/ui/Container';
 import NotificationItem from '../components/ui/NotificationItem';
 import NotificationItemSkeleton from '../components/ui/NotificationItemSkeleton';
-import TelemedicineCard from '../components/ui/TelemedicineCard';
 import CheckupCard from '../components/ui/CheckupCard';
 import Footer from '../components/ui/Footer';
-import styles from './NotificationsPage.module.css'; // Importamos el CSS
-
-
-//TODO: borrar esto cuando se realice la request
-const initialNotifications = [
-    {
-      id: 1,
-      icon: <Calendar size={20} color="white" />,
-      iconClass: 'bg-blue',
-      title: 'Cita confirmada',
-      description: 'Tu cita con el Dr. Alejandro Torres para Cardiología ha sido confirmada para el 12 de Octubre a las 10:00 AM.',
-      time: 'Hace 10 min',
-      isUnread: true,
-    },
-    {
-      id: 2,
-      icon: <Briefcase size={20} color="white" />,
-      iconClass: 'bg-brown',
-      title: 'Resultados disponibles',
-      description: 'Tus análisis de laboratorio del día 05/10 ya están disponibles en tu portal de paciente.',
-      time: 'Hace 2 horas',
-      isUnread: true,
-    },
-    {
-      id: 3,
-      icon: <BellRing size={20} color="white" />,
-      iconClass: 'bg-yellow',
-      title: 'Recordatorio de Medicación',
-      description: 'Es momento de tomar tu dosis de Enalapril 10mg. No olvides registrarla.',
-      time: 'Hace 5 horas',
-      isUnread: true,
-    },
-  ];
+import {
+  NOTIFICATIONS_LIST,
+  getUnreadCount,
+} from '../constants/notifications';
+import { getNotificationIcon } from '../utils/notificationIcons';
+import styles from './NotificationsPage.module.css';
 
 const NotificationsPage = () => {
   
@@ -47,7 +19,7 @@ const NotificationsPage = () => {
   const [activeTab, setActiveTab] = useState('unread');
 
   // agrego las notificaciones al use state para poder volver a renderizarlas en runtime
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const [notifications, setNotifications] = useState(NOTIFICATIONS_LIST);
 
   //state para renderizar los skeletons
   const [isLoading, setIsLoading] = useState(true);
@@ -61,7 +33,7 @@ const NotificationsPage = () => {
       
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      setNotifications(initialNotifications);
+      setNotifications(NOTIFICATIONS_LIST);
       setIsLoading(false);
     };
   fetchNotificaciones();
@@ -90,7 +62,7 @@ const NotificationsPage = () => {
     }
   });
 
-  const unreadCount = notifications.filter(n => n.isUnread).length;
+  const unreadCount = getUnreadCount(notifications);
 
   // esto es para crear los skeletons
   const fakeSkeletons = [1, 2, 3, 4];
@@ -140,9 +112,14 @@ const NotificationsPage = () => {
               ))
             ) : filteredNotifications.length > 0 ? (
               filteredNotifications.map((notif, index) => (
-                <NotificationItem 
+                <NotificationItem
                   key={notif.id}
-                  {...notif}
+                  icon={getNotificationIcon(notif.iconType)}
+                  iconClass={notif.iconClass}
+                  title={notif.title}
+                  description={notif.description}
+                  time={notif.time}
+                  isUnread={notif.isUnread}
                   isLast={index === filteredNotifications.length - 1}
                 />
               ))
@@ -153,7 +130,6 @@ const NotificationsPage = () => {
             )}
           </div>
           <div className={styles.cardsGrid}>
-            <TelemedicineCard />
             <CheckupCard />
           </div>
       </main>

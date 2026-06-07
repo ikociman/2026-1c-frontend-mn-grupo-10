@@ -8,7 +8,7 @@
 }
 
 .card:hover {
-  box-shadow: var(--shadow-hero);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   transform: translateY(-2px);
 }
 
@@ -32,12 +32,12 @@
 .name {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--color-heading);
+  color: var(--color-on-surface);
   margin-bottom: 0.35rem;
 }
 
 .description {
   font-size: 0.8125rem;
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   line-height: 1.45;
 }

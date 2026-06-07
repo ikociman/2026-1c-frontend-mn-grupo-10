@@ -22,10 +22,10 @@ export default function Header() {
 
           {/* Lado Derecho */}
           <div className={styles.rightSide}>
-            <button className={styles.iconButton} aria-label="Notifications">
+            <Link to="/notifications" className={styles.iconButton} aria-label="Notifications">
               <Bell size={20} />
               <span className={styles.badge}></span>
-            </button>
+            </Link>
             <button className={styles.iconButton} aria-label="Profile">
               <User size={20} />
             </button>

@@ -1,29 +1,44 @@
+import { Link } from 'react-router-dom';
 import {
-  NEW_NOTIFICATIONS_COUNT,
-  NOTIFICATIONS,
+  NOTIFICATIONS_LIST,
+  getUnreadCount,
 } from '../../constants/notifications';
-import { NotificationIcon } from '../icons/Icons';
-import { Card } from '../ui';
+import { getNotificationIcon } from '../../utils/notificationIcons';
+import NotificationItem from '../ui/NotificationItem';
 import styles from './Notifications.module.css';
 
-export default function Notifications() {
-  return (
-    <Card className={styles.card}>
-      <header className={styles.header}>
-        <h2 className={styles.title}>Notificaciones</h2>
-        <span className={styles.badge}>{NEW_NOTIFICATIONS_COUNT} Nuevas</span>
-      </header>
+const PREVIEW_LIMIT = 3;
 
-      <ul className={styles.list}>
-        {NOTIFICATIONS.map(({ id, type, text }) => (
-          <li key={id} className={styles.item}>
-            <span className={`${styles.iconWrap} ${styles[type]}`}>
-              <NotificationIcon type={type} width={16} height={16} />
-            </span>
-            <p className={styles.text}>{text}</p>
-          </li>
-        ))}
-      </ul>
-    </Card>
+export default function Notifications() {
+  const unreadNotifications = NOTIFICATIONS_LIST.filter((n) => n.isUnread).slice(
+    0,
+    PREVIEW_LIMIT,
+  );
+  const unreadCount = getUnreadCount(NOTIFICATIONS_LIST);
+
+  return (
+    <Link to="/notifications" className={styles.link} aria-label="Ver todas las notificaciones">
+      <article className={styles.card}>
+        <header className={styles.header}>
+          <h2 className={styles.title}>Notificaciones</h2>
+          <span className={styles.badge}>{unreadCount} Nuevas</span>
+        </header>
+
+        <div className={styles.list}>
+          {unreadNotifications.map((notif, index) => (
+            <NotificationItem
+              key={notif.id}
+              icon={getNotificationIcon(notif.iconType)}
+              iconClass={notif.iconClass}
+              title={notif.title}
+              description={notif.description}
+              time={notif.time}
+              isUnread={notif.isUnread}
+              isLast={index === unreadNotifications.length - 1}
+            />
+          ))}
+        </div>
+      </article>
+    </Link>
   );
 }

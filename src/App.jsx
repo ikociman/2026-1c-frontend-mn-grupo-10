@@ -1,15 +1,13 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import NotificationsPage from './pages/NotificationsPage';
+import Home from './pages/Home.jsx';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    // BrowserRouter es obligatorio porque usamos <Link> en el Header
     <BrowserRouter>
       <Routes>
-        {/* Aquí puedes agregar más rutas en el futuro */}
-        <Route path="/" element={<NotificationsPage />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
       </Routes>
     </BrowserRouter>
   );

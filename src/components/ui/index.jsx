@@ -6,6 +6,5 @@ export { default as Header } from './Header';
 export { default as Footer } from './Footer';
 export { default as NotificationItem } from './NotificationItem';
 export { default as NotificationItemSkeleton } from './NotificationItemSkeleton';
-export { default as TelemedicineCard } from './TelemedicineCard';
 export { default as CheckupCard } from './CheckupCard';
 
