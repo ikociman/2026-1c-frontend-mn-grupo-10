@@ -16,15 +16,16 @@ const AppointmentConfirmationList = ({ appointments, onRemove }) => {
   }
 
   return (
-    <div className={styles.list}>
+    <ul className={styles.list} role="list">
       {appointments.map((appointment) => (
-        <AppointmentConfirmationItem
-          key={getAppointmentKey(appointment)}
-          appointment={appointment}
-          onRemove={onRemove}
-        />
+        <li key={getAppointmentKey(appointment)}>
+          <AppointmentConfirmationItem
+            appointment={appointment}
+            onRemove={onRemove}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };
 

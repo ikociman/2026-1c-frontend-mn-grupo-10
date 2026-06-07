@@ -75,13 +75,13 @@ export default function AppointmentConfirmationItem({ appointment, onRemove }) {
           <h3 className={styles.doctorName}>{doctor.name}</h3>
           <p className={styles.procedure}>{procedure.description}</p>
           <div className={styles.metaRow}>
-            <span className={styles.metaIcon}>
+            <span className={styles.metaIcon} aria-hidden={true}>
               <Calendar size={18} />
             </span>
             <span>{capitalize(dateFmt.format(start))}</span>
           </div>
           <div className={styles.metaRow}>
-            <span className={styles.metaIcon}>
+            <span className={styles.metaIcon} aria-hidden={true}>
               <Clock size={18} />
             </span>
             <span>
@@ -89,7 +89,7 @@ export default function AppointmentConfirmationItem({ appointment, onRemove }) {
             </span>
           </div>
           <div className={styles.metaRow}>
-            <span className={styles.metaIcon}>
+            <span className={styles.metaIcon} aria-hidden={true}>
               <MapPin size={18} />
             </span>
             <span>
@@ -114,7 +114,7 @@ export default function AppointmentConfirmationItem({ appointment, onRemove }) {
           onClick={handleRemove}
           aria-label={`Quitar turno con ${doctor.name}`}
         >
-          <Trash2 size={16} />
+          <Trash2 size={16} aria-hidden={true} />
           Quitar
         </button>
       </div>

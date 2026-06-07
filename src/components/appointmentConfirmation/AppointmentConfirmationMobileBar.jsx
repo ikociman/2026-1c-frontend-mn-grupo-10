@@ -2,7 +2,7 @@ import styles from './AppointmentConfirmationMobileBar.module.css';
 
 const AppointmentConfirmationMobileBar = ({ total, onConfirm, isEmpty }) => {
   return (
-    <div className={styles.mobileBar}>
+    <div className={styles.mobileBar} aria-hidden={true}>
       <div className={styles.mobileTotal}>
         <span>Total</span>
         <span>{total}</span>
