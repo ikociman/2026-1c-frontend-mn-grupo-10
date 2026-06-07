@@ -10,7 +10,7 @@ export default function SpecialtiesGrid() {
         <h2 id="specialties-heading" className={styles.heading}>
           Especialidades Médicas
         </h2>
-        <div className={styles.grid}>
+        <div className={styles.grid} role="list" aria-label="Lista de especialidades médicas">
           {SPECIALTIES.map((specialty) => (
             <SpecialtyCard key={specialty.id} {...specialty} />
           ))}

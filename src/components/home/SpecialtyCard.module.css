@@ -7,6 +7,11 @@
   transition: box-shadow 200ms ease, transform 200ms ease;
 }
 
+.card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .card:hover {
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   transform: translateY(-2px);

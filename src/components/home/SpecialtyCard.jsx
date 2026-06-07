@@ -3,8 +3,8 @@ import styles from './SpecialtyCard.module.css';
 
 export default function SpecialtyCard({ name, description, image, imageAlt }) {
   return (
-    <article>
-      <Card className={styles.card}>
+    <article role="listitem">
+      <Card className={styles.card} tabIndex={0} aria-label={`Especialidad: ${name}`}>
         <div className={styles.imageWrap}>
           <img src={image} alt={imageAlt} className={styles.image} loading="lazy" />
         </div>

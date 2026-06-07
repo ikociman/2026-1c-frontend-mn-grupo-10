@@ -6,6 +6,12 @@
   background-color: var(--color-surface);
 }
 
+.item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
 .unread {
   background-color: #eff6ff; /* Azul muy clarito */
 }
@@ -45,7 +51,7 @@
 }
 
 .title {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   margin: 0;
   color: var(--color-on-surface);
@@ -58,7 +64,7 @@
 }
 
 .time {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 
@@ -70,7 +76,8 @@
 }
 
 .description {
-  font-size: 0.875rem;
-  color: #475569;
+  font-size: 1rem;
+  color: #334155;
   margin: 0;
+  line-height: 1.5;
 }

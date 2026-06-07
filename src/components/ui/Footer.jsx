@@ -7,15 +7,15 @@ export default function Footer() {
       <Container>
         <div className={styles.inner}>
           <div className={styles.info}>
-            <h5>Sweet Medical</h5>
-            <p>© 2024 Sweet Medical. All rights reserved.</p>
+            <p className={styles.brand}>Sweet Medical</p>
+            <p>© 2024 Sweet Medical. Todos los derechos reservados.</p>
           </div>
-          <div className={styles.links}>
-            <a href="#contact">Contact Info</a>
-            <a href="#accessibility">Accessibility Statement</a>
-            <a href="#terms">Terms of Service</a>
-            <a href="#privacy">Privacy Policy</a>
-          </div>
+          <nav className={styles.links} aria-label="Enlaces del pie de página">
+            <a href="#contact">Contacto</a>
+            <a href="#accessibility">Accesibilidad</a>
+            <a href="#terms">Términos de servicio</a>
+            <a href="#privacy">Política de privacidad</a>
+          </nav>
         </div>
       </Container>
     </footer>

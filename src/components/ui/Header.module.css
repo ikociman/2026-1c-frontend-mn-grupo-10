@@ -45,8 +45,9 @@
 .nav a {
   color: var(--color-text-muted);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 500;
+  padding: 0.5rem 0.25rem;
   transition: color 150ms ease;
 }
 
@@ -54,11 +55,19 @@
   color: var(--color-primary);
 }
 
+.nav a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
 .iconButton {
   background: none;
   border: none;
   color: var(--color-primary);
   cursor: pointer;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.5rem;
   border-radius: 50%;
   position: relative;
@@ -71,6 +80,11 @@
 
 .iconButton:hover {
   background-color: #f1f5f9;
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .badge {
@@ -86,9 +100,9 @@
 
 .switchBtn {
   display: none;
-  min-height: 2.25rem; /* Botón un poco más pequeño en el header */
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  font-size: 1rem;
 }
 
 .switchBtn:hover{

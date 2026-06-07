@@ -45,12 +45,24 @@
   border: none;
   color: var(--color-primary);
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 1rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  padding: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.markReadBtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.markReadBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .tabsContainer {
@@ -66,15 +78,22 @@
   appearance: none;
   flex: 1;
   padding: 1rem;
+  min-height: 2.75rem;
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--color-border);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--color-text-muted);
   cursor: pointer;
-  position: relative; /* para que no desplace el boton de leido / no leido */
-  transition: color 0.3s ease, background-color 0.3s ease; /* Transición suave de colores */
+  position: relative;
+  transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  z-index: 1;
 }
 
 .tab:hover {
@@ -119,4 +138,12 @@
   grid-template-columns: 1fr;
   gap: 1.5rem;
   max-width: 24rem;
+}
+
+.emptyState {
+  padding: 2rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  margin: 0;
 }

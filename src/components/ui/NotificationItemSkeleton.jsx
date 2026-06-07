@@ -2,7 +2,7 @@ import styles from './NotificationItemSkeleton.module.css';
 
 export default function NotificationItemSkeleton({ isLast }) {
   return (
-    <div className={`${styles.item} ${isLast ? styles.lastItem : ''}`}>
+    <div className={`${styles.item} ${isLast ? styles.lastItem : ''}`} aria-hidden="true">
       <div className={styles.iconWrapper}>
         <div className={`${styles.iconSkeleton} ${styles.pulse}`}></div>
       </div>

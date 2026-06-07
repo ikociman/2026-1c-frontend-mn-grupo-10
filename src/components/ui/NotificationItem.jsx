@@ -1,27 +1,50 @@
 import styles from './NotificationItem.module.css';
 
-export default function NotificationItem({ icon, iconClass, title, description, time, isUnread, isLast }) {
-  const bgClass = iconClass === 'bg-blue' ? styles.bgBlue : 
-                  iconClass === 'bg-brown' ? styles.bgBrown : 
-                  iconClass === 'bg-yellow' ? styles.bgYellow : '';
+export default function NotificationItem({
+  id,
+  icon,
+  iconClass,
+  title,
+  description,
+  time,
+  isUnread,
+  isLast,
+}) {
+  const bgClass =
+    iconClass === 'bg-blue'
+      ? styles.bgBlue
+      : iconClass === 'bg-brown'
+        ? styles.bgBrown
+        : iconClass === 'bg-yellow'
+          ? styles.bgYellow
+          : '';
+
+  const titleId = `notification-title-${id}`;
 
   return (
-    <div className={`${styles.item} ${isUnread ? styles.unread : ''} ${isLast ? styles.lastItem : ''}`}>
-      <div className={styles.iconWrapper}>
-        <div className={`${styles.icon} ${bgClass}`}>
-          {icon}
-        </div>
+    <article
+      className={`${styles.item} ${isUnread ? styles.unread : ''} ${isLast ? styles.lastItem : ''}`}
+      aria-labelledby={titleId}
+      tabIndex={0}
+    >
+      <div className={styles.iconWrapper} aria-hidden="true">
+        <div className={`${styles.icon} ${bgClass}`}>{icon}</div>
       </div>
       <div className={styles.content}>
         <div className={styles.header}>
-          <h4 className={styles.title}>{title}</h4>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
           <div className={styles.meta}>
-            <span className={styles.time}>{time}</span>
-            {isUnread && <span className={styles.unreadDot}></span>}
+            <time className={styles.time}>{time}</time>
+            {isUnread && (
+              <span className={styles.unreadDot} aria-hidden="true" />
+            )}
+            {isUnread && <span className="sr-only">No leída</span>}
           </div>
         </div>
         <p className={styles.description}>{description}</p>
       </div>
-    </div>
+    </article>
   );
 }

@@ -13,8 +13,12 @@ export default function CheckupCard() {
           Tu historial indica que es momento de un chequeo general.
         </p>
       </div>
-      <button type="button" className={styles.button}>
-        Agendar ahora <ArrowRight size={16} />
+      <button
+        type="button"
+        className={styles.button}
+        aria-label="Agendar check-up preventivo ahora"
+      >
+        Agendar ahora <ArrowRight size={18} aria-hidden="true" />
       </button>
     </div>
   );

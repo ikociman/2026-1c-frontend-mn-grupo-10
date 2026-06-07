@@ -71,12 +71,20 @@
 
 .link {
   margin-top: 0.35rem;
-  font-size: 0.8125rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--color-primary);
   text-decoration: none;
+  padding: 0.25rem 0;
+  display: inline-block;
 }
 
 .link:hover {
   text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }

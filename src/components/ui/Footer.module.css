@@ -22,15 +22,16 @@
   }
 }
 
-.info h5 {
+.brand {
   margin: 0 0 0.25rem 0;
-  font-size: 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--color-on-surface);
 }
 
 .info p {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 
@@ -44,10 +45,20 @@
 .links a {
   color: var(--color-text-muted);
   text-decoration: none;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
+  padding: 0.5rem 0.25rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 .links a:hover {
   color: var(--color-on-surface);
+}
+
+.links a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }

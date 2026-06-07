@@ -28,6 +28,7 @@ export default function Notifications() {
           {unreadNotifications.map((notif, index) => (
             <NotificationItem
               key={notif.id}
+              id={notif.id}
               icon={getNotificationIcon(notif.iconType)}
               iconClass={notif.iconClass}
               title={notif.title}

@@ -14,8 +14,6 @@ import { getNotificationIcon } from '../utils/notificationIcons';
 import styles from './NotificationsPage.module.css';
 
 const NotificationsPage = () => {
-  
-  // state para cambiar entre las tabs
   const [activeTab, setActiveTab] = useState('unread');
 
   // agrego las notificaciones al use state para poder volver a renderizarlas en runtime
@@ -72,40 +70,61 @@ const NotificationsPage = () => {
       <Header />
       
       <Container>
-      <main className={styles.content}>
+      <main id="main-content" className={styles.content}>
         <div className={styles.pageHeader}>
           <div>
-            <h2>Notificaciones</h2>
-            <p>Gestiona tus recordatorios, confirmaciones de citas y actualizaciones de tu historial médico.</p>
+            <h1 className={styles.pageTitle}>Notificaciones</h1>
+            <p className={styles.pageDescription}>
+              Gestiona tus recordatorios, confirmaciones de citas y actualizaciones de tu historial médico.
+            </p>
           </div>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={styles.markReadBtn}
               onClick={handleMarkAllAsRead}
               disabled={unreadCount === 0}
-              style={{ opacity: unreadCount === 0 ? 0.5 : 1, cursor: unreadCount === 0 ? 'default' : 'pointer' }}
-              >
-              <CheckCheck size={16} />
+              aria-label="Marcar todas las notificaciones como leídas"
+            >
+              <CheckCheck size={18} aria-hidden="true" />
               Marcar todas como leídas
             </button>
         </div>
 
-        <div className={styles.tabsContainer}>
-          <button 
-              type="button" 
+        <div className={styles.tabsContainer} role="tablist" aria-label="Filtrar notificaciones">
+          <button
+              type="button"
+              role="tab"
+              id="tab-unread"
+              aria-selected={activeTab === 'unread'}
+              aria-controls="notifications-panel"
+              tabIndex={activeTab === 'unread' ? 0 : -1}
               className={`${styles.tab} ${activeTab === 'unread' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('unread')}>
+              onClick={() => setActiveTab('unread')}
+            >
               No leídas ({unreadCount})
             </button>
-          <button 
-              type="button" 
+          <button
+              type="button"
+              role="tab"
+              id="tab-read"
+              aria-selected={activeTab === 'read'}
+              aria-controls="notifications-panel"
+              tabIndex={activeTab === 'read' ? 0 : -1}
               className={`${styles.tab} ${activeTab === 'read' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('read')}>
+              onClick={() => setActiveTab('read')}
+            >
               Leídas
             </button>
         </div>
 
-     <div className={styles.notificationsList}>
+     <div
+          id="notifications-panel"
+          role="tabpanel"
+          aria-labelledby={activeTab === 'unread' ? 'tab-unread' : 'tab-read'}
+          className={styles.notificationsList}
+          aria-busy={isLoading}
+          aria-live="polite"
+        >
             {isLoading ? (
               fakeSkeletons.map((num, index) => (
                 <NotificationItemSkeleton key={num} isLast={index === fakeSkeletons.length - 1} />
@@ -114,6 +133,7 @@ const NotificationsPage = () => {
               filteredNotifications.map((notif, index) => (
                 <NotificationItem
                   key={notif.id}
+                  id={notif.id}
                   icon={getNotificationIcon(notif.iconType)}
                   iconClass={notif.iconClass}
                   title={notif.title}
@@ -124,9 +144,9 @@ const NotificationsPage = () => {
                 />
               ))
             ) : (
-              <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
+              <p className={styles.emptyState} role="status">
                 No tienes notificaciones en esta bandeja.
-              </div>
+              </p>
             )}
           </div>
           <div className={styles.cardsGrid}>

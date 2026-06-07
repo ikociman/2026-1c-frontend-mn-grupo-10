@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <div className={styles.appContainer}>
       <Header />
-      <main className={styles.content}>
+      <main id="main-content" className={styles.content}>
         <Hero />
         <DashboardSummary />
         <SpecialtiesGrid />
