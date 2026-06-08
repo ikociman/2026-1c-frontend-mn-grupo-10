@@ -133,6 +133,7 @@ const AppointmentsHistoryPage = () => {
             appointment={reviewApt}
             onAccept={handleAccept}
             onReject={handleReject}
+            onLater={() => setReviewApt(null)}
           />
         )}
       </Container>
