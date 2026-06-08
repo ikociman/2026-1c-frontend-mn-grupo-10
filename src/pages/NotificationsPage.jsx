@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import { CheckCheck, Calendar, Briefcase, BellRing } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Container from '../components/ui/Container';
-import NotificationItem from '../components/ui/NotificationItem';
-import NotificationItemSkeleton from '../components/ui/NotificationItemSkeleton';
-import TelemedicineCard from '../components/ui/TelemedicineCard';
-import CheckupCard from '../components/ui/CheckupCard';
 import Footer from '../components/ui/Footer';
+
+import NotificationItem from '../components/NotificationPage/NotificationItem';
+import NotificationItemSkeleton from '../components/NotificationPage/NotificationItemSkeleton';
+import TelemedicineCard from '../components/NotificationPage/TelemedicineCard';
+import CheckupCard from '../components/NotificationPage/CheckupCard';
 import styles from './NotificationsPage.module.css'; // Importamos el CSS
 
 
@@ -103,7 +104,7 @@ const NotificationsPage = () => {
       <main className={styles.content}>
         <div className={styles.pageHeader}>
           <div>
-            <h2>Notificaciones</h2>
+            <h1>Notificaciones</h1>
             <p>Gestiona tus recordatorios, confirmaciones de citas y actualizaciones de tu historial médico.</p>
           </div>
             <button 
