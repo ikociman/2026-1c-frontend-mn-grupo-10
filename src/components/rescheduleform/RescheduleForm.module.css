@@ -1,0 +1,47 @@
+.formContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.infoText {
+    margin: 0;
+    color: #475569;
+    font-size: 0.95rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.fieldLabel {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #151922;
+}
+
+.input,
+.select {
+    width: 100%;
+    min-height: 3rem;
+    border: 1px solid #d4dae3;
+    border-radius: 0.25rem;
+    background: #fff;
+    padding: 0.75rem 0.9rem;
+    color: #161b26;
+}
+
+.errorMessage {
+    color: #bf2626;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.actionsWrapper {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}

@@ -1,0 +1,55 @@
+.panel {
+    border: 1px solid #cdd4de;
+    border-radius: 0.35rem;
+    background: #fff;
+    margin-bottom: 1.2rem;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 2.2fr 1.1fr 1fr 1fr auto;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.fieldLabel {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #151922;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    min-height: 3rem;
+    border: 1px solid #d4dae3;
+    border-radius: 0.25rem;
+    background: #fff;
+    padding: 0.75rem 0.9rem;
+    color: #161b26;
+}
+
+.field input::placeholder {
+    color: #7a8497;
+}
+
+.filterButtonWrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    align-items: stretch;
+}
+
+.filterButton,
+.clearButton {
+    width: 100%;
+    min-width: 10.5rem;
+    font-weight: 600;
+}
