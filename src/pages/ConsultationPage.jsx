@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import {useParams} from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Footer from '../components/ui/Footer';
@@ -8,8 +8,10 @@ import AppointmentDetailsCard from '../components/ui/AppointmentDetailsCard';
 import ClinicalEvolutionCard from '../components/ui/ClinicalEvolutionCard';
 import PrescriptionsCard from '../components/ui/PrescriptionsCard';
 import StudiesCard from '../components/ui/StudiesCard';
-import { PatientProfileSkeleton, AppointmentDetailsSkeleton, ClinicalEvolutionSkeleton,
-  PrescriptionsSkeleton, StudiesSkeleton } from '../components/ui/ConsultationSkeletons';
+import { 
+  PatientProfileSkeleton, AppointmentDetailsSkeleton, ClinicalEvolutionSkeleton,
+  PrescriptionsSkeleton, StudiesSkeleton 
+} from '../components/ui/ConsultationSkeletons';
 
 import styles from './ConsultationPage.module.css';
 import axios from 'axios';
@@ -28,55 +30,46 @@ const ConsultationPage = () => {
       
       try {
         const response = await axios.get(`http://localhost:3000/appointments/${id}`);
-                setConsultationData(response.data);
-                console.log(response.data);
+        setConsultationData(response.data);
+        console.log("Datos del backend:", response.data);
         
       } catch (err) {
-        console.error("Error al cargar la consulta:", err);
-    } finally {
+        console.warn("Backend no disponible o error en la petición. Usando datos Mock.", err);
+        
+        const mockDbResponse = {
+          patient: {
+            initials: "ML",
+            name: "María López",
+            age: 42,
+            gender: "Femenino",
+            dni: "34.567.890",
+            insurance: "OSDE 310",
+            affiliateNumber: "042398124-01"
+          },
+          appointment: {
+            date: "24 de Octubre, 2023",
+            time: "14:30 hs",
+            type: "Presencial",
+            state: "RESERVED",
+            reason: "Dolor abdominal agudo en el cuadrante superior derecho, acompañado de náuseas. Evolución de 48 horas."
+          },
+          clinical_obs: "lorem ipsum dolor sit amet",
+          studies: [
+            { id: '1', name: 'Orden_Ecografia_Abdominal.pdf' },
+            { id: '2', name: 'Laboratorio_Rutina.pdf' }
+          ]
+        };
+        
+        setConsultationData(mockDbResponse);
+      } finally {
         setIsLoading(false);
       }
-   /*   
-const mockDbResponse = {
-        patient: {
-          initials: "ML",
-          name: "María López",
-          age: 42,
-          gender: "Femenino",
-          dni: "34.567.890",
-          insurance: "OSDE 310",
-          affiliateNumber: "042398124-01"
-        },
-        appointment: {
-          date: "24 de Octubre, 2023",
-          time: "14:30 hs",
-          type: "Presencial",
-          state: "APPOINTMENT_STATE_RESERVED",
-          reason: "Dolor abdominal agudo en el cuadrante superior derecho, acompañado de náuseas. Evolución de 48 horas."
-        },
-        clinical_obs: "lorem ipsum dolor sit amet",
-        studies: [
-          { id: '1', name: 'Orden_Ecografia_Abdominal.pdf' },
-          { id: '2', name: 'Laboratorio_Rutina.pdf' }
-        ]
-      };
-      
-      setConsultationData(mockDbResponse);
-      setIsLoading(false);
     };
-    */
-    };
+    
     fetchConsultationData();
   }, [id]);
 
-  const clinical_obs ="lorem ipsum dolor sit amet";
-
-  const  studies = [
-          { id: '1', name: 'Orden_Ecografia_Abdominal.pdf' },
-          { id: '2', name: 'Laboratorio_Rutina.pdf' }
-        ]
-
-const getAppointmentStatusInfo = (state) => {
+  const getAppointmentStatusInfo = (state) => {
     switch (state) {
       case 'RESERVED':
         return { label: 'Reservado', badgeClass: styles.badgeReserved, dotClass: styles.dotReserved };
@@ -93,9 +86,9 @@ const getAppointmentStatusInfo = (state) => {
     }
   };
 
-  const statusInfo = getAppointmentStatusInfo(consultationData?.state);
+  const statusInfo = getAppointmentStatusInfo(consultationData?.appointment?.state);
 
- return (
+  return (
     <div className={styles.appContainer}>
       <Header />
       
@@ -122,11 +115,11 @@ const getAppointmentStatusInfo = (state) => {
           </div>
 
           <div className={styles.rightColumn}>
-            {isLoading ? <ClinicalEvolutionSkeleton /> : <ClinicalEvolutionCard obs={clinical_obs} />}
+            {isLoading ? <ClinicalEvolutionSkeleton /> : <ClinicalEvolutionCard obs={consultationData?.clinical_obs} />}
             
             <div className={styles.bottomGrid}>
               {isLoading ? <PrescriptionsSkeleton /> : <PrescriptionsCard />}
-              {isLoading ? <StudiesSkeleton /> : <StudiesCard initialFiles={studies}/>}
+              {isLoading ? <StudiesSkeleton /> : <StudiesCard initialFiles={consultationData?.studies}/>}
             </div>
           </div>
           
