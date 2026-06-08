@@ -6,8 +6,8 @@ import Footer from '../components/ui/Footer';
 
 import NotificationItem from '../components/NotificationPage/NotificationItem';
 import NotificationItemSkeleton from '../components/NotificationPage/NotificationItemSkeleton';
-import TelemedicineCard from '../components/NotificationPage/TelemedicineCard';
-import CheckupCard from '../components/NotificationPage/CheckupCard';
+//import TelemedicineCard from '../components/NotificationPage/TelemedicineCard';
+//import CheckupCard from '../components/NotificationPage/CheckupCard';
 import styles from './NotificationsPage.module.css'; // Importamos el CSS
 
 
@@ -135,6 +135,7 @@ const NotificationsPage = () => {
         </div>
 
      <div className={styles.notificationsList}>
+      {/* TODO: ver de agregar paginacion para las notificaciones*/}
             {isLoading ? (
               fakeSkeletons.map((num, index) => (
                 <NotificationItemSkeleton key={num} isLast={index === fakeSkeletons.length - 1} />
@@ -153,10 +154,6 @@ const NotificationsPage = () => {
               </div>
             )}
           </div>
-          <div className={styles.cardsGrid}>
-            <TelemedicineCard />
-            <CheckupCard />
-          </div>
       </main>
 
 </Container>
@@ -166,3 +163,12 @@ const NotificationsPage = () => {
 };
 
 export default NotificationsPage;
+
+/*
+
+          <div className={styles.cardsGrid}>
+            <TelemedicineCard />
+            <CheckupCard />
+          </div>
+
+*/
