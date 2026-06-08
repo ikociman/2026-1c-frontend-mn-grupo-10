@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import Container from "../../components/ui/Container";
 import Modal from "../../components/modals/Modal";
 
-import SchedulerKpis from "../../components/schedulerkpis/SchedulerKpis";
-import FilterPanel from "../../components/filterpanel/FilterPanel";
-import AppointmentRow from "../../components/appointmentrow/AppointmentRow";
-import RescheduleForm from "../../components/rescheduleform/RescheduleForm";
+import SchedulerKpis from "../../components/schedulerComponents/schedulerkpis/SchedulerKpis";
+import FilterPanel from "../../components/schedulerComponents/filterpanel/FilterPanel";
+import AppointmentRow from "../../components/schedulerComponents/appointmentrow/AppointmentRow";
+import RescheduleForm from "../../components/schedulerComponents/rescheduleform/RescheduleForm";
 
 import { appointments as initialAppointments } from "./scheduler.mock";
 import styles from "./SchedulerPage.module.css";
