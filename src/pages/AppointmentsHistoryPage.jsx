@@ -41,11 +41,11 @@ const mockAppointments = [
     duration: 30,
     headquarter: { id: "h1", name: "Sede Central", address: "Av. Corrientes 3247, CABA" },
     procedure: { id: "pr5", code: "C05", description: "Otorrinolaringología", durationMinutes: 30, cost: 0 },
-    state: "AWAITING",
+    state: "RESERVED",
     historicalState: [
       {
         dateHour: "2026-10-01T09:00:00",
-        state: "AWAITING",
+        state: "RESERVED",
         reason: "El médico tuvo que reprogramar por un congreso médico. ¿Acepta el nuevo horario para las 14:00hs?"
       }
     ],

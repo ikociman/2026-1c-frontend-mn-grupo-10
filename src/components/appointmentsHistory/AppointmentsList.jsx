@@ -18,10 +18,9 @@ const formatDateInfo = (isoDateString) => {
 
 const mapStatus = (state) => {
   switch (state) {
-    case 'RESERVED':
     case 'CONFIRMED':
       return 'upcoming';
-    case 'AWAITING':
+    case 'RESERVED':
       return 'awaiting';
     case 'DONE': return 'completed';
     case 'CANCELED': return 'cancelled';
