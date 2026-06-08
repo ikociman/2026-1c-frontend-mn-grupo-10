@@ -152,6 +152,16 @@
   color: #ba1a1a;
 }
 
+.removeBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.removeBtn:disabled:hover {
+  background-color: transparent;
+  color: #d31027;
+}
+
 .removeBtn:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

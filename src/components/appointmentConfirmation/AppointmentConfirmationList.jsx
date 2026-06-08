@@ -5,7 +5,7 @@ function getAppointmentKey(appointment) {
   return `${appointment.doctor.id}-${appointment.dateHour}-${appointment.procedure.id}`;
 }
 
-const AppointmentConfirmationList = ({ appointments, onRemove }) => {
+const AppointmentConfirmationList = ({ appointments, onRemove, disabled }) => {
   if (appointments.length === 0) {
     return (
       <div className={styles.empty}>
@@ -22,6 +22,7 @@ const AppointmentConfirmationList = ({ appointments, onRemove }) => {
           <AppointmentConfirmationItem
             appointment={appointment}
             onRemove={onRemove}
+            disabled={disabled}
           />
         </li>
       ))}

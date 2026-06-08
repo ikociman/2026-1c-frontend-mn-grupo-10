@@ -26,6 +26,7 @@ function getAppointmentKey(appointment) {
 
 const AppointmentConfirmationPage = () => {
   const navigate = useNavigate();
+  const [isConfirming, setIsConfirming] = useState(false);
   const [appointments, setAppointments] = useState(() => {
     const stored = localStorage.getItem('reservas');
 
@@ -33,6 +34,7 @@ const AppointmentConfirmationPage = () => {
   });
 
   const handleRemove = (appointmentToRemove) => {
+    if (isConfirming) return;
     const key = getAppointmentKey(appointmentToRemove);
     setAppointments((prev) => {
       const updated = prev.filter((a) => getAppointmentKey(a) !== key);
@@ -42,9 +44,13 @@ const AppointmentConfirmationPage = () => {
   };
 
   const handleConfirm = () => {
-    localStorage.removeItem('reservas');
-    setAppointments([]);
-    navigate('/reserva-confirmada');
+    // TODO: reemplazar por llamada real a la API
+    setIsConfirming(true);
+    setTimeout(() => {
+      localStorage.removeItem('reservas');
+      setAppointments([]);
+      navigate('/reserva-confirmada');
+    }, 800);
   };
 
   const subtotal = appointments.reduce((acc, a) => acc + a.procedure.cost, 0);
@@ -79,10 +85,11 @@ const AppointmentConfirmationPage = () => {
               <AppointmentConfirmationList
                 appointments={appointments}
                 onRemove={handleRemove}
+                disabled={isConfirming}
               />
             </section>
 
-            <AppointmentConfirmationSummary
+              <AppointmentConfirmationSummary
               specialtyCount={appointments.length}
               uniqueDoctors={uniqueDoctors}
               uniqueLocations={uniqueLocations}
@@ -92,6 +99,7 @@ const AppointmentConfirmationPage = () => {
               total={currencyFmt.format(total)}
               onConfirm={handleConfirm}
               isEmpty={isEmpty}
+              isConfirming={isConfirming}
             />
           </div>
         </main>
@@ -101,6 +109,7 @@ const AppointmentConfirmationPage = () => {
         total={currencyFmt.format(total)}
         onConfirm={handleConfirm}
         isEmpty={isEmpty}
+        isConfirming={isConfirming}
       />
 
       <Footer />

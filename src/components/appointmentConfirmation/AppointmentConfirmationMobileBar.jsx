@@ -1,6 +1,7 @@
+import { LoaderCircle } from 'lucide-react';
 import styles from './AppointmentConfirmationMobileBar.module.css';
 
-const AppointmentConfirmationMobileBar = ({ total, onConfirm, isEmpty }) => {
+const AppointmentConfirmationMobileBar = ({ total, onConfirm, isEmpty, isConfirming }) => {
   return (
     <div className={styles.mobileBar} aria-hidden={true}>
       <div className={styles.mobileTotal}>
@@ -11,9 +12,16 @@ const AppointmentConfirmationMobileBar = ({ total, onConfirm, isEmpty }) => {
         type="button"
         className={styles.confirmBtn}
         onClick={onConfirm}
-        disabled={isEmpty}
+        disabled={isEmpty || isConfirming}
       >
-        Confirmar turnos
+        {isConfirming ? (
+          <>
+            <LoaderCircle size={18} className={styles.spinner} />
+            Confirmando…
+          </>
+        ) : (
+          'Confirmar turnos'
+        )}
       </button>
     </div>
   );

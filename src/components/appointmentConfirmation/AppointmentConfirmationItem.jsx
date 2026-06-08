@@ -30,7 +30,7 @@ function getCoverage(cost, procedureCost) {
   return 'none';
 }
 
-export default function AppointmentConfirmationItem({ appointment, onRemove }) {
+export default function AppointmentConfirmationItem({ appointment, onRemove, disabled }) {
   const { doctor, dateHour, duration, headquarter, procedure, cost } = appointment;
 
   const start = new Date(dateHour);
@@ -112,6 +112,7 @@ export default function AppointmentConfirmationItem({ appointment, onRemove }) {
           type="button"
           className={styles.removeBtn}
           onClick={handleRemove}
+          disabled={disabled}
           aria-label={`Quitar turno con ${doctor.name}`}
         >
           <Trash2 size={16} aria-hidden={true} />

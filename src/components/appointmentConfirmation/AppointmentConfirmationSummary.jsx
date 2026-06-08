@@ -1,4 +1,4 @@
-import { Stethoscope, User, MapPin, Calendar, Info, Accessibility, HelpCircle } from 'lucide-react';
+import { Stethoscope, User, MapPin, Calendar, Info, Accessibility, HelpCircle, LoaderCircle } from 'lucide-react';
 import styles from './AppointmentConfirmationSummary.module.css';
 
 const AppointmentConfirmationSummary = ({
@@ -10,7 +10,8 @@ const AppointmentConfirmationSummary = ({
   coverage,
   total,
   onConfirm,
-  isEmpty
+  isEmpty,
+  isConfirming
 }) => {
   return (
     <aside className={styles.summary} aria-label="Resumen de la compra">
@@ -71,9 +72,16 @@ const AppointmentConfirmationSummary = ({
         type="button"
         className={styles.confirmBtn}
         onClick={onConfirm}
-        disabled={isEmpty}
+        disabled={isEmpty || isConfirming}
       >
-        Confirmar turnos
+        {isConfirming ? (
+          <>
+            <LoaderCircle size={18} className={styles.spinner} />
+            Confirmando…
+          </>
+        ) : (
+          'Confirmar turnos'
+        )}
       </button>
 
       <div className={styles.footerLinks} role="list">
