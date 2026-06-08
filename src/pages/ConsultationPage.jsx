@@ -3,15 +3,17 @@ import { useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Header from '../components/ui/Header';
 import Footer from '../components/ui/Footer';
-import PatientProfileCard from '../components/ui/PatientProfileCard';
-import AppointmentDetailsCard from '../components/ui/AppointmentDetailsCard';
-import ClinicalEvolutionCard from '../components/ui/ClinicalEvolutionCard';
-import PrescriptionsCard from '../components/ui/PrescriptionsCard';
-import StudiesCard from '../components/ui/StudiesCard';
+
+import AppointmentDetailsCard from '../components/ConsultationPage/AppointmentDetailsCard';
+import ClinicalEvolutionCard from '../components/ConsultationPage/ClinicalEvolutionCard';
+import PatientProfileCard from '../components/ConsultationPage/PatientProfileCard';
+import PrescriptionsCard from '../components/ConsultationPage/PrescriptionsCard';
+import StudiesCard from '../components/ConsultationPage/StudiesCard';
+
 import { 
   PatientProfileSkeleton, AppointmentDetailsSkeleton, ClinicalEvolutionSkeleton,
   PrescriptionsSkeleton, StudiesSkeleton 
-} from '../components/ui/ConsultationSkeletons';
+} from '../components/ConsultationPage/ConsultationSkeletons';
 
 import styles from './ConsultationPage.module.css';
 import axios from 'axios';
