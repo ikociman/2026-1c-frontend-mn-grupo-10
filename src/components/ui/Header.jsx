@@ -41,9 +41,14 @@ export default function Header() {
                 Home
               </NavLink>
               {isPatient && (
-                <NavLink to="/appointments" className={navLinkClass}>
-                  Mis citas
-                </NavLink>
+                <>
+                  <NavLink to="/reservar" className={navLinkClass}>
+                    Reservar turno
+                  </NavLink>
+                  <NavLink to="/appointments" className={navLinkClass}>
+                    Mis citas
+                  </NavLink>
+                </>
               )}
               {isDoctor && (
                 <>
