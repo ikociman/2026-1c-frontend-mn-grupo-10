@@ -23,7 +23,7 @@ export default function Header() {
     <header className={styles.header}>
       <Container>
         <div className={styles.inner}>
-          <div>
+          <div className={styles.leftSide}>
             <Link
               to="/"
               className={styles.brand}
@@ -32,15 +32,16 @@ export default function Header() {
             >
               Sweet Medical
             </Link>
-          </div>
 
-          <div>
             <nav className={styles.nav} aria-label="Navegación principal">
               <NavLink to="/" end className={navLinkClass}>
                 Home
               </NavLink>
               <NavLink to="/availabilities" className={navLinkClass}>
                 Disponibilidades
+              </NavLink>
+              <NavLink to="/scheduler" className={navLinkClass}>
+                Mis turnos
               </NavLink>
             </nav>
           </div>
