@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
 import { CheckCheck } from 'lucide-react';
-import Header from '../components/ui/Header';
+import PageLayout from '../components/layout/PageLayout';
 import Container from '../components/ui/Container';
 import NotificationItem from '../components/ui/NotificationItem';
 import NotificationItemSkeleton from '../components/ui/NotificationItemSkeleton';
 import CheckupCard from '../components/ui/CheckupCard';
-import Footer from '../components/ui/Footer';
 import {
   NOTIFICATIONS_LIST,
   getUnreadCount,
@@ -66,11 +65,9 @@ const NotificationsPage = () => {
   const fakeSkeletons = [1, 2, 3, 4];
 
   return (
-    <div className={styles.appContainer}>
-      <Header />
-      
+    <PageLayout>
       <Container>
-      <main id="main-content" className={styles.content}>
+      <main id="main-content" className={styles.mainContent}>
         <div className={styles.pageHeader}>
           <div>
             <h1 className={styles.pageTitle}>Notificaciones</h1>
@@ -155,8 +152,7 @@ const NotificationsPage = () => {
       </main>
 
 </Container>
-      <Footer />
-    </div>
+    </PageLayout>
   );
 };
 

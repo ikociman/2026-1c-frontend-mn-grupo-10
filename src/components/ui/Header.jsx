@@ -1,8 +1,11 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, User } from "lucide-react";
 import Container from "./Container";
 import Button from "./Button";
 import styles from "./Header.module.css";
+
+const navLinkClass = ({ isActive }) =>
+  `${styles.navLink}${isActive ? ` ${styles.navLinkActive}` : ""}`;
 
 export default function Header() {
   const navigate = useNavigate();
@@ -20,13 +23,25 @@ export default function Header() {
     <header className={styles.header}>
       <Container>
         <div className={styles.inner}>
-          <div className={styles.leftSide}>
-            <Link to="/" className={styles.brand} onClick={goHome} aria-label="Ir al inicio">
+          <div>
+            <Link
+              to="/"
+              className={styles.brand}
+              onClick={goHome}
+              aria-label="Ir al inicio"
+            >
               Sweet Medical
             </Link>
+          </div>
+
+          <div>
             <nav className={styles.nav} aria-label="Navegación principal">
-              <Link to="/search">Buscar turnos</Link>
-              <Link to="/appointments">Mis turnos</Link>
+              <NavLink to="/" end className={navLinkClass}>
+                Home
+              </NavLink>
+              <NavLink to="/availabilities" className={navLinkClass}>
+                Disponibilidades
+              </NavLink>
             </nav>
           </div>
 

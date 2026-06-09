@@ -47,32 +47,6 @@ export function DocumentIcon(props) {
   );
 }
 
-export function CheckIcon(props) {
-  return (
-    <svg {...iconProps} {...props}>
-      <path d="M20 6L9 17l-5-5" />
-    </svg>
-  );
-}
-
-export function AlertIcon(props) {
-  return (
-    <svg {...iconProps} {...props}>
-      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-      <path d="M12 9v4M12 17h.01" />
-    </svg>
-  );
-}
-
-export function InfoIcon(props) {
-  return (
-    <svg {...iconProps} {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4M12 8h.01" />
-    </svg>
-  );
-}
-
 const QUICK_ACTION_ICONS = {
   bag: MedicalBagIcon,
   document: DocumentIcon,
@@ -81,15 +55,4 @@ const QUICK_ACTION_ICONS = {
 export function QuickActionIcon({ name, ...props }) {
   const Icon = QUICK_ACTION_ICONS[name];
   return Icon ? <Icon {...props} /> : null;
-}
-
-const NOTIFICATION_ICONS = {
-  success: CheckIcon,
-  warning: AlertIcon,
-  info: InfoIcon,
-};
-
-export function NotificationIcon({ type, ...props }) {
-  const Icon = NOTIFICATION_ICONS[type] ?? InfoIcon;
-  return <Icon {...props} />;
 }

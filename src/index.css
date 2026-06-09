@@ -2,12 +2,15 @@
 :root {
   --color-primary: #1e3a8a; /* blue-900 */
   --primary-hover: #1e40af;
+  --color-secondary: #007a33;
+  --color-tertiary: #932d00;
+  --color-neutral: #121212;
   --color-surface: #ffffff;
   --color-on-surface: #0f172a;
+  --color-on-background: #434653;
   --color-border: #e2e8f0;
   --color-background: #fdfdfd;
   --color-text-muted: #64748b;
-
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --secondary-hover: #eef2ff;
@@ -17,14 +20,83 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
-  background-color: var(--color-background);
   margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--color-on-surface);
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-on-background);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 24px;
+  display: flex;
+  flex-direction: column;
   -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+h4 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+h5 {
+  margin: 0 0 0.3rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+h6 {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
 }
 
 a:focus-visible,

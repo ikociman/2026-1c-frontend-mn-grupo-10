@@ -1,7 +1,8 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import NotificationsPage from './pages/NotificationsPage';
-import Home from './pages/Home.jsx';
-import { useGlobalArrowNavigation } from './hooks/useGlobalArrowNavigation';
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import Home from "./pages/Home.jsx";
+import NotificationsPage from "./pages/NotificationsPage";
+import AvailabilityPage from "./pages/assumaryAvailabilities/AvailabilityPage";
+import { useGlobalArrowNavigation } from "./hooks/useGlobalArrowNavigation.js";
 
 function App() {
   useGlobalArrowNavigation();
@@ -13,6 +14,7 @@ function App() {
       </a>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/availabilities" element={<AvailabilityPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
       </Routes>
     </BrowserRouter>
