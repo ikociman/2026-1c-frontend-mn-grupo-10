@@ -1,0 +1,114 @@
+import { X, Check } from 'lucide-react';
+import DoctorSlotsList from './DoctorSlotsList';
+import TimeSlotsSkeleton from './TimeSlotsSkeleton';
+import styles from './TimeSlotsModal.module.css';
+
+export default function TimeSlotsModal({ 
+  isOpen, 
+  onClose, 
+  fecha, 
+  slots, 
+  isLoading, 
+  onSelectSlot,
+  sede,
+  procedimiento,
+  slot,
+  onReset,
+  onContinue
+}) {
+  if (!isOpen) return null;
+
+  const fechaFormateada = fecha?.toLocaleDateString('es-AR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  const fechaCapitalizada = fechaFormateada 
+    ? fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1)
+    : '';
+
+  const showSummary = slot !== null;
+
+  // Agrupar slots por doctor
+  const slotsByDoctor = slots.reduce((acc, slot) => {
+    const doctorId = slot.doctor.id;
+    if (!acc[doctorId]) {
+      acc[doctorId] = {
+        doctor: slot.doctor,
+        slots: []
+      };
+    }
+    acc[doctorId].slots.push(slot);
+    return acc;
+  }, {});
+
+  const doctorsList = Object.values(slotsByDoctor);
+
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.header}>
+          <h2 className={styles.title}>
+            {showSummary ? 'Resumen de reserva' : 'Horarios disponibles'}
+          </h2>
+          <button className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
+            <X size={20} />
+          </button>
+        </div>
+
+        {showSummary ? (
+          <>
+            <div className={styles.summary}>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Sede</span>
+                <span className={styles.summaryValue}>{sede}</span>
+              </div>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Procedimiento</span>
+                <span className={styles.summaryValue}>{procedimiento}</span>
+              </div>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Doctor</span>
+                <span className={styles.summaryValue}>{slot.doctor.name}</span>
+              </div>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Fecha</span>
+                <span className={styles.summaryValue}>{fechaCapitalizada}</span>
+              </div>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Hora</span>
+                <span className={styles.summaryValue}>
+                  {new Date(slot.dateHour).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            </div>
+            <div className={styles.actions}>
+              <button className={styles.btnSecondary} onClick={onReset}>
+                Realizar otra reserva
+              </button>
+              <button className={styles.btnPrimary} onClick={onContinue}>
+                <Check size={18} />
+                Confirmar
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className={styles.fecha}>{fechaCapitalizada}</p>
+            <div className={styles.content}>
+              {isLoading ? (
+                <TimeSlotsSkeleton />
+              ) : doctorsList.length > 0 ? (
+                <DoctorSlotsList doctors={doctorsList} onSelect={onSelectSlot} />
+              ) : (
+                <p className={styles.empty}>No hay horarios disponibles para esta fecha.</p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

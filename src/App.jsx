@@ -5,6 +5,9 @@ import ConsultationPage from "./pages/ConsultationPage";
 import AvailabilityPage from "./pages/assumaryAvailabilities/AvailabilityPage";
 import SchedulerPage from "./pages/scheduler/SchedulerPage.jsx";
 import AppointmentsHistoryPage from "./pages/AppointmentsHistoryPage";
+import AppointmentConfirmationPage from "./pages/AppointmentConfirmationPage";
+import ReservaConfirmadaPage from "./pages/ReservaConfirmadaPage";
+import ReservarPage from "./pages/ReservarPage";
 import { UserRoleProvider } from "./contexts/UserRoleContext";
 import RoleRoute from "./components/routing/RoleRoute";
 import { useGlobalArrowNavigation } from "./hooks/useGlobalArrowNavigation.js";
@@ -49,6 +52,30 @@ function AppRoutes() {
           element={
             <RoleRoute allowedRole="patient">
               <AppointmentsHistoryPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/reservar"
+          element={
+            <RoleRoute allowedRole="patient">
+              <ReservarPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/confirmar-reserva"
+          element={
+            <RoleRoute allowedRole="patient">
+              <AppointmentConfirmationPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/reserva-confirmada"
+          element={
+            <RoleRoute allowedRole="patient">
+              <ReservaConfirmadaPage />
             </RoleRoute>
           }
         />

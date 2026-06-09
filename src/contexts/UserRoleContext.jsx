@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 const UserRoleContext = createContext(null);
 
 const DOCTOR_PATHS = ["/availabilities", "/scheduler"];
-const PATIENT_PATHS = ["/appointments"];
+const PATIENT_PATHS = ["/appointments", "/reservar", "/confirmar-reserva", "/reserva-confirmada"];
 
 function isDoctorPath(pathname) {
   return DOCTOR_PATHS.includes(pathname) || pathname.startsWith("/consultation/");

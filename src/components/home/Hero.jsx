@@ -41,7 +41,7 @@ export default function Hero() {
                   presencialmente en nuestros centros.
                 </p>
                 <Link
-                  to="/appointments"
+                  to="/reservar"
                   className={`${buttonStyles.button} ${buttonStyles.primary} ${styles.cta}`}
                 >
                   <CalendarIcon width={18} height={18} />

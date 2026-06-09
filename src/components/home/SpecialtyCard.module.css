@@ -1,3 +1,10 @@
+.link {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
 .card {
   padding: 0;
   overflow: hidden;
@@ -8,6 +15,11 @@
 }
 
 .card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.link:focus-visible .card {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
