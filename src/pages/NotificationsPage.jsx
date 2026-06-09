@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { CheckCheck } from "lucide-react";
 import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
-import NotificationItem from "../components/NotificationPage/NotificationItem";
-import NotificationItemSkeleton from "../components/NotificationPage/NotificationItemSkeleton";
-import CheckupCard from "../components/NotificationPage/CheckupCard";
-import TelemedicineCard from "../components/NotificationPage/TelemedicineCard";
+import {
+  CheckupCard,
+  NotificationItem,
+  NotificationItemSkeleton,
+  TelemedicineCard,
+} from "../components/NotificationPage";
 import {
   NOTIFICATIONS_LIST,
   getUnreadCount,

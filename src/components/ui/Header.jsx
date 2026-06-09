@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, User } from "lucide-react";
+import { useUserRole } from "../../contexts/UserRoleContext";
 import Container from "./Container";
 import Button from "./Button";
 import styles from "./Header.module.css";
@@ -10,6 +11,7 @@ const navLinkClass = ({ isActive }) =>
 export default function Header() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { isDoctor, isPatient, toggleRole } = useUserRole();
 
   const goHome = (event) => {
     event.preventDefault();
@@ -37,12 +39,21 @@ export default function Header() {
               <NavLink to="/" end className={navLinkClass}>
                 Home
               </NavLink>
-              <NavLink to="/availabilities" className={navLinkClass}>
-                Disponibilidades
-              </NavLink>
-              <NavLink to="/scheduler" className={navLinkClass}>
-                Mis turnos
-              </NavLink>
+              {isPatient && (
+                <NavLink to="/appointments" className={navLinkClass}>
+                  Mis citas
+                </NavLink>
+              )}
+              {isDoctor && (
+                <>
+                  <NavLink to="/availabilities" className={navLinkClass}>
+                    Disponibilidades
+                  </NavLink>
+                  <NavLink to="/scheduler" className={navLinkClass}>
+                    Agenda médica
+                  </NavLink>
+                </>
+              )}
             </nav>
           </div>
 
@@ -62,8 +73,12 @@ export default function Header() {
             <button type="button" className={styles.iconButton} aria-label="Perfil">
               <User size={20} aria-hidden="true" />
             </button>
-            <Button variant="secondary" className={styles.switchBtn}>
-              Cambiar a médico
+            <Button
+              variant="secondary"
+              className={styles.switchBtn}
+              onClick={toggleRole}
+            >
+              {isDoctor ? "Cambiar a paciente" : "Cambiar a médico"}
             </Button>
           </div>
         </div>

@@ -1,25 +1,54 @@
-import doctorImage from '../../assets/doctor.png';
-import { CalendarIcon } from '../icons/Icons';
-import { Button, Container } from '../ui';
-import styles from './Hero.module.css';
+import { Link } from "react-router-dom";
+import doctorImage from "../../assets/doctor.png";
+import { useUserRole } from "../../contexts/UserRoleContext";
+import { CalendarIcon } from "../icons/Icons";
+import { Container } from "../ui";
+import buttonStyles from "../ui/Button.module.css";
+import styles from "./Hero.module.css";
 
 export default function Hero() {
+  const { isDoctor } = useUserRole();
+
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
       <Container>
         <div className={styles.inner}>
           <div className={styles.content}>
-            <h1 id="hero-heading" className={styles.title}>
-              Cuidamos de ti con precisión clínica.
-            </h1>
-            <p className={styles.subtitle}>
-              Accede a la mejor atención médica desde la comodidad de tu hogar o
-              presencialmente en nuestros centros.
-            </p>
-            <Button className={styles.cta}>
-              <CalendarIcon width={18} height={18} />
-              Agendar Turno
-            </Button>
+            {isDoctor ? (
+              <>
+                <h1 id="hero-heading" className={styles.title}>
+                  Gestiona tu práctica con eficiencia.
+                </h1>
+                <p className={styles.subtitle}>
+                  Administra tu agenda diaria y configura tus horarios de atención
+                  desde un solo lugar.
+                </p>
+                <Link
+                  to="/scheduler"
+                  className={`${buttonStyles.button} ${buttonStyles.primary} ${styles.cta}`}
+                >
+                  <CalendarIcon width={18} height={18} />
+                  Ir a la agenda
+                </Link>
+              </>
+            ) : (
+              <>
+                <h1 id="hero-heading" className={styles.title}>
+                  Cuidamos de ti con precisión clínica.
+                </h1>
+                <p className={styles.subtitle}>
+                  Accede a la mejor atención médica desde la comodidad de tu hogar o
+                  presencialmente en nuestros centros.
+                </p>
+                <Link
+                  to="/appointments"
+                  className={`${buttonStyles.button} ${buttonStyles.primary} ${styles.cta}`}
+                >
+                  <CalendarIcon width={18} height={18} />
+                  Agendar Turno
+                </Link>
+              </>
+            )}
           </div>
 
           <div className={styles.imageWrap}>

@@ -1,7 +1,7 @@
-import { Container } from '../ui';
-import ActionButtons from './ActionButtons';
-import NextAppointmentCard from '../schedulerComponents/nextAppointmentCard/NextAppointmentCard';
-import Notifications from './Notifications';
+import { Container } from "../ui";
+import { NextAppointmentCard } from "../appointmentsHistory";
+import ActionButtons from "./ActionButtons";
+import Notifications from "./Notifications";
 import styles from './DashboardSummary.module.css';
 
 export default function DashboardSummary() {

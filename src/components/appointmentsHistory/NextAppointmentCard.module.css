@@ -78,6 +78,18 @@
   margin-top: 0.25rem;
 }
 
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #d8dee8;
+  padding: 0.3rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #3d4451;
+  background: #f8fafc;
+}
+
 .link {
   margin-top: 0.35rem;
   font-size: 1rem;

@@ -123,3 +123,9 @@
 
 .badgeDefault { color: #374151; }
 .dotDefault { background-color: #d1d5db; }
+
+.emptyState {
+  margin: 2rem 0;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}

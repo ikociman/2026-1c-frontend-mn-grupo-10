@@ -4,7 +4,7 @@ import {
   getUnreadCount,
 } from '../../constants/notifications';
 import { getNotificationIcon } from '../../utils/notificationIcons';
-import NotificationItem from '../NotificationPage/NotificationItem';
+import NotificationItem from "../NotificationPage/NotificationItem";
 import styles from './Notifications.module.css';
 
 const PREVIEW_LIMIT = 3;

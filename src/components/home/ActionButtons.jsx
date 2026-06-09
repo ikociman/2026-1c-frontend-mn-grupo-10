@@ -5,7 +5,7 @@ import { Card } from "../ui";
 import styles from "./ActionButtons.module.css";
 
 const ACTION_ROUTES = {
-  appointments: "/scheduler",
+  appointments: "/appointments",
 };
 
 export default function ActionButtons() {

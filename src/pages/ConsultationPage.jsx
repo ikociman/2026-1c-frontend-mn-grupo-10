@@ -15,6 +15,11 @@ import {
   PrescriptionsSkeleton,
   StudiesSkeleton,
 } from "../components/ConsultationPage/ConsultationSkeletons";
+import { APPOINTMENTS } from "../constants/appointments";
+import {
+  buildConsultationMockFromAppointment,
+  getAppointmentById,
+} from "../utils/appointments";
 import styles from "./ConsultationPage.module.css";
 
 const ConsultationPage = () => {
@@ -33,30 +38,8 @@ const ConsultationPage = () => {
       } catch (err) {
         console.warn("Backend no disponible o error en la petición. Usando datos Mock.", err);
 
-        setConsultationData({
-          patient: {
-            initials: "ML",
-            name: "María López",
-            age: 42,
-            gender: "Femenino",
-            dni: "34.567.890",
-            insurance: "OSDE 310",
-            affiliateNumber: "042398124-01",
-          },
-          appointment: {
-            date: "24 de Octubre, 2023",
-            time: "14:30 hs",
-            type: "Presencial",
-            state: "RESERVED",
-            reason:
-              "Dolor abdominal agudo en el cuadrante superior derecho, acompañado de náuseas. Evolución de 48 horas.",
-          },
-          clinical_obs: "lorem ipsum dolor sit amet",
-          studies: [
-            { id: "1", name: "Orden_Ecografia_Abdominal.pdf" },
-            { id: "2", name: "Laboratorio_Rutina.pdf" },
-          ],
-        });
+        const appointment = getAppointmentById(APPOINTMENTS, id);
+        setConsultationData(buildConsultationMockFromAppointment(appointment));
       } finally {
         setIsLoading(false);
       }
@@ -125,37 +108,43 @@ const ConsultationPage = () => {
           </div>
         </div>
 
-        <div className={styles.gridContainer}>
-          <div className={styles.leftColumn}>
-            {isLoading ? (
-              <PatientProfileSkeleton />
-            ) : (
-              <PatientProfileCard patient={consultationData?.patient} />
-            )}
-            {isLoading ? (
-              <AppointmentDetailsSkeleton />
-            ) : (
-              <AppointmentDetailsCard appointment={consultationData?.appointment} />
-            )}
-          </div>
-
-          <div className={styles.rightColumn}>
-            {isLoading ? (
-              <ClinicalEvolutionSkeleton />
-            ) : (
-              <ClinicalEvolutionCard obs={consultationData?.clinical_obs} />
-            )}
-
-            <div className={styles.bottomGrid}>
-              {isLoading ? <PrescriptionsSkeleton /> : <PrescriptionsCard />}
+        {!isLoading && !consultationData ? (
+          <p className={styles.emptyState} role="status">
+            No se encontró la consulta solicitada.
+          </p>
+        ) : (
+          <div className={styles.gridContainer}>
+            <div className={styles.leftColumn}>
               {isLoading ? (
-                <StudiesSkeleton />
+                <PatientProfileSkeleton />
               ) : (
-                <StudiesCard initialFiles={consultationData?.studies} />
+                <PatientProfileCard patient={consultationData?.patient} />
+              )}
+              {isLoading ? (
+                <AppointmentDetailsSkeleton />
+              ) : (
+                <AppointmentDetailsCard appointment={consultationData?.appointment} />
               )}
             </div>
+
+            <div className={styles.rightColumn}>
+              {isLoading ? (
+                <ClinicalEvolutionSkeleton />
+              ) : (
+                <ClinicalEvolutionCard obs={consultationData?.clinical_obs} />
+              )}
+
+              <div className={styles.bottomGrid}>
+                {isLoading ? <PrescriptionsSkeleton /> : <PrescriptionsCard />}
+                {isLoading ? (
+                  <StudiesSkeleton />
+                ) : (
+                  <StudiesCard initialFiles={consultationData?.studies} />
+                )}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </main>
     </PageLayout>
   );
