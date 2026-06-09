@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Button from "../../ui/Button.jsx";
+import buttonStyles from "../../ui/Button.module.css";
 import { formatAppointmentDate } from "../../../utils/appointments";
 import AppointmentStatusChip from "../appointmentStatus/AppointmentStatusChip";
 import AppointmentTypeTag from "../appointmentType/AppointmentTypeTag";
@@ -8,6 +9,7 @@ import styles from "./AppointmentRow.module.css";
 export default function AppointmentRow({ appointment, onSelectReschedule, onAtender }) {
   const isReschedulable =
     appointment.status !== "Cancelado" && appointment.status !== "Realizado";
+  const consultationPath = appointment.id ? `/consultation/${appointment.id}` : "/scheduler";
 
   return (
     <tr>
@@ -39,12 +41,15 @@ export default function AppointmentRow({ appointment, onSelectReschedule, onAten
               </Button>
             )}
             {appointment.actionVariant === "secondary" && (
-              <Button variant="secondary" className={styles.rowSecondaryAction}>
+              <Link
+                to={consultationPath}
+                className={`${buttonStyles.button} ${buttonStyles.secondary} ${styles.rowSecondaryAction}`}
+              >
                 {appointment.actionLabel}
-              </Button>
+              </Link>
             )}
             {appointment.actionVariant === "link" && (
-              <Link to={`/resumen/${appointment.dni}`} className={styles.rowLinkAction}>
+              <Link to={consultationPath} className={styles.rowLinkAction}>
                 {appointment.actionLabel}
               </Link>
             )}

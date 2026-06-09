@@ -1,5 +1,6 @@
 export const APPOINTMENTS = [
   {
+    id: "apt-001",
     time: "09:00",
     date: "2024-05-20",
     sede: "Palermo",
@@ -12,6 +13,7 @@ export const APPOINTMENTS = [
     actionVariant: "primary",
   },
   {
+    id: "apt-002",
     time: "09:30",
     date: "2024-05-20",
     sede: "Caballito",
@@ -24,6 +26,7 @@ export const APPOINTMENTS = [
     actionVariant: "secondary",
   },
   {
+    id: "apt-003",
     time: "08:30",
     date: "2024-05-21",
     sede: "Palermo",
@@ -36,6 +39,7 @@ export const APPOINTMENTS = [
     actionVariant: "link",
   },
   {
+    id: "apt-004",
     time: "10:00",
     date: "2024-05-20",
     sede: "Caballito",
@@ -48,6 +52,7 @@ export const APPOINTMENTS = [
     actionVariant: "menu",
   },
   {
+    id: "apt-005",
     time: "10:30",
     date: "2024-05-20",
     sede: "Palermo",

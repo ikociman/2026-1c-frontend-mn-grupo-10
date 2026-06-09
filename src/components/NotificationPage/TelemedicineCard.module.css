@@ -1,0 +1,56 @@
+.card {
+  background: linear-gradient(to right, #1e3a8a, #1e40af);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  color: white;
+  position: relative;
+  overflow: hidden; /* Evita que la decoración sobresalga de la tarjeta */
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  height: 100%;
+}
+
+.decoration {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  background-color: rgba(15, 23, 42, 0.15); 
+  transform: skewX(12deg) translateX(2.5rem);
+}
+
+.content {
+  position: relative;
+  z-index: 10;
+  max-width: 85%;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem 0;
+}
+
+.description {
+  font-size: 0.875rem;
+  color: #dbeafe;
+  margin: 0 0 1.5rem 0;
+  line-height: 1.5;
+}
+
+.button {
+  appearance: none;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.button:hover {
+  background-color: #f1f5f9;
+}
