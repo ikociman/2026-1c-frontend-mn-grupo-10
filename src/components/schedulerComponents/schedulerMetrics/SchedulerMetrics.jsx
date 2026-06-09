@@ -1,7 +1,7 @@
 import React from "react";
-import styles from "./SchedulerKpis.module.css";
+import styles from "./SchedulerMetrics.module.css";
 
-export default function SchedulerKpis({ totalCount, waitingCount }) {
+export default function SchedulerMetrics({ totalCount, waitingCount }) {
     return (
         <div className={styles.kpis}>
             <article className={`${styles.kpiCard} ${styles.kpiCardPrimary}`}>

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import Container from "../../components/ui/Container";
 import Modal from "../../components/modals/Modal";
 
-import SchedulerKpis from "../../components/schedulerComponents/schedulerkpis/SchedulerKpis";
+import SchedulerMetrics from "../../components/schedulerComponents/schedulerMetrics/SchedulerMetrics.jsx";
 import FilterPanel from "../../components/schedulerComponents/filterpanel/FilterPanel";
 import AppointmentRow from "../../components/schedulerComponents/appointmentrow/AppointmentRow";
 import RescheduleForm from "../../components/schedulerComponents/rescheduleform/RescheduleForm";
@@ -25,7 +25,7 @@ export default function SchedulerPage() {
 
   const [draftFilters, setDraftFilters] = useState(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
-  const [sortKey, setSortKey] = useState("status");
+  const [sortKey, setSortKey] = useState("time");
   const [sortDirection, setSortDirection] = useState("asc");
 
   const filteredAppointments = useMemo(() =>
@@ -70,6 +70,22 @@ export default function SchedulerPage() {
     return items.length > 0 ? `Filtros activos: ${items.join(" · ")}` : "Sin filtros aplicados";
   }, [appliedFilters]);
 
+  // Función corregida para mutar el estado a "En consulta"
+  const handleAtender = (appointmentToAttend) => {
+    setAppointmentsList((prevList) =>
+        prevList.map((app) =>
+            app.dni === appointmentToAttend.dni && app.time === appointmentToAttend.time
+                ? {
+                  ...app,
+                  status: "En consulta",
+                  actionLabel: "Ver Historia",
+                  actionVariant: "secondary"
+                }
+                : app
+        )
+    );
+  };
+
   const handleRescheduleConfirm = ({ date, reason }) => {
     setAppointmentsList((prevList) =>
         prevList.map((app) => app.dni === selectedAppointment.dni && app.time === selectedAppointment.time
@@ -97,7 +113,7 @@ export default function SchedulerPage() {
               <h1 className={styles.title}>Agenda de Turnos</h1>
               <p className={styles.subtitle}>Gestión diaria de consultas y pacientes.</p>
             </div>
-            <SchedulerKpis totalCount={appointmentsList.length} waitingCount={waitingCount} />
+            <SchedulerMetrics totalCount={appointmentsList.length} waitingCount={waitingCount} />
           </section>
 
           <FilterPanel
@@ -133,6 +149,7 @@ export default function SchedulerPage() {
                             key={`${appointment.time}-${appointment.dni}`}
                             appointment={appointment}
                             onSelectReschedule={setSelectedAppointment}
+                            onAtender={handleAtender}
                         />
                     ))
                 ) : (

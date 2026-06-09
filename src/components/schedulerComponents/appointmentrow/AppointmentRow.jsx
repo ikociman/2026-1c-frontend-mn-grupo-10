@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import Button from "../../ui/Button.jsx";
 import styles from "./AppointmentRow.module.css";
 
@@ -16,7 +17,7 @@ const formatDate = (dateStr) => {
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
 };
 
-export default function AppointmentRow({ appointment, onSelectReschedule }) {
+export default function AppointmentRow({ appointment, onSelectReschedule, onAtender }) {
     const isReschedulable = appointment.status !== "Cancelado" && appointment.status !== "Realizado";
 
     return (
@@ -44,7 +45,10 @@ export default function AppointmentRow({ appointment, onSelectReschedule }) {
                 <div className={styles.actionsContainer}>
                     <div className={styles.primaryActionWrap}>
                         {appointment.actionVariant === "primary" && (
-                            <Button className={styles.rowPrimaryAction}>
+                            <Button
+                                className={styles.rowPrimaryAction}
+                                onClick={() => appointment.actionLabel === "Atender" ? onAtender(appointment) : null}
+                            >
                                 {appointment.actionLabel}
                             </Button>
                         )}
@@ -54,9 +58,9 @@ export default function AppointmentRow({ appointment, onSelectReschedule }) {
                             </Button>
                         )}
                         {appointment.actionVariant === "link" && (
-                            <button type="button" className={styles.rowLinkAction}>
+                            <Link to={`/resumen/${appointment.dni}`} className={styles.rowLinkAction}>
                                 {appointment.actionLabel}
-                            </button>
+                            </Link>
                         )}
                     </div>
 
