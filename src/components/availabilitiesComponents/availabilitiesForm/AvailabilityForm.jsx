@@ -4,7 +4,6 @@ import styles from "./AvailabilityForm.module.css";
 
 export default function AvailabilityForm({ sedes, onSubmit, onCancel, initialValues }) {
 
-    // Si viene un bloque para editar, separamos la hora (ej: "08:00 - 13:00") en inicio y fin
     const [defaultDesde, defaultHasta] = initialValues?.hora
         ? initialValues.hora.split(" - ")
         : ["", ""];

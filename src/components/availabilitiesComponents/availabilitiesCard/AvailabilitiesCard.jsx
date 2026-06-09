@@ -5,7 +5,6 @@ export default function AvailabilitiesCard({ dayGroup, onAction }) {
     const hasBlocks = dayGroup.bloques && dayGroup.bloques.length > 0;
     const totalBloques = dayGroup.bloques ? dayGroup.bloques.length : 0;
 
-    // Ajustado para reflejar franjas configuradas en vez de turnos asignados
     let badgeText = "Sin configurar";
     if (hasBlocks) {
         badgeText = totalBloques === 1 ? "1 franja configurada" : `${totalBloques} franjas configuradas`;
@@ -14,7 +13,14 @@ export default function AvailabilitiesCard({ dayGroup, onAction }) {
     return (
         <div className={styles.dayCard}>
             <div className={styles.dayHeader}>
-                <h2 className={styles.dayTitle}>{dayGroup.dia}</h2>
+                <h2 className={styles.dayTitle}>
+                    {dayGroup.dia}
+                    {dayGroup.fecha && (
+                        <span className={styles.dayDate}>
+                            ({dayGroup.fecha.split('-').reverse().slice(0, 2).join('/')})
+                        </span>
+                    )}
+                </h2>
                 <span className={`${styles.blockCountBadge} ${!hasBlocks ? styles.badgeEmpty : ""}`}>
                     {badgeText}
                 </span>
@@ -29,6 +35,7 @@ export default function AvailabilitiesCard({ dayGroup, onAction }) {
                                     <div className={styles.clockIconContainer}>
                                         <span aria-hidden="true">🕒</span>
                                     </div>
+
                                     <div>
                                         <p className={styles.blockTime}>{bloque.hora}</p>
                                         <p className={styles.blockPlace}>

@@ -21,7 +21,7 @@ export default function AvailabilitiesCalendarView({ availability }) {
         if (!mondayBaseDate) return null;
 
         const resultDate = new Date(mondayBaseDate.getTime());
-        const startDayOfWeek = resultDate.getDay(); // Debería ser 1 (Lunes)
+        const startDayOfWeek = resultDate.getDay();
 
         let distance = targetDayOfWeek - startDayOfWeek;
         resultDate.setDate(resultDate.getDate() + distance);
@@ -38,63 +38,60 @@ export default function AvailabilitiesCalendarView({ availability }) {
         if (!availability || !Array.isArray(availability) || !viewData) return [];
 
         const today = new Date();
-        let isLookingAtCurrentPeriod = false;
-        let mondayBase = null;
-
-        if (viewData.type === "timeGridWeek") {
-
-            // VISTA SEMANAL: Filtramos con margen seguro de 4 horas
-            const safeStart = viewData.start + (4 * 60 * 60 * 1000);
-            const safeEnd = viewData.end - (4 * 60 * 60 * 1000);
-            const todayTime = today.getTime();
-
-            isLookingAtCurrentPeriod = todayTime >= safeStart && todayTime <= safeEnd;
-
-            mondayBase = viewData.calendarStart;
-        } else if (viewData.type === "dayGridMonth")
-        {
-            // VISTA MENSUAL: Validamos que coincida el mes y el año actual
-            isLookingAtCurrentPeriod =
-                viewData.currentMonth === today.getMonth() &&
-                viewData.currentYear === today.getFullYear();
-
-            const currentDay = today.getDay();
-            const distanceToMonday = currentDay === 0 ? -6 : 1 - currentDay;
-            const absoluteMonday = new Date(today);
-            absoluteMonday.setDate(today.getDate() + distanceToMonday);
-            absoluteMonday.setHours(0, 0, 0, 0);
-
-            mondayBase = absoluteMonday;
-        }
-
-        // Si se cambia de período, limpiamos por completo
-        if (!isLookingAtCurrentPeriod || !mondayBase) {
-            return [];
-        }
 
         availability.forEach((dayGroup) => {
-            const dayNum = DAYS_MAP[dayGroup.dia];
+            let exactDateStr = null;
 
-            if (dayNum !== undefined && dayGroup.bloques && Array.isArray(dayGroup.bloques)) {
-                const exactDateStr = getExactDateString(dayNum, mondayBase);
-
-                if (exactDateStr) {
-                    dayGroup.bloques.forEach((bloque) => {
-                        if (!bloque.hora || !bloque.hora.includes(" - ")) return;
-
-                        const [startTime, endTime] = bloque.hora.split(" - ");
-
-                        gridEvents.push({
-                            id: bloque.id,
-                            title: `${bloque.lugar} (${bloque.tipo})`,
-                            start: `${exactDateStr}T${startTime}:00`,
-                            end: `${exactDateStr}T${endTime}:00`,
-                            backgroundColor: bloque.tipo === "Presencial" ? "#eff6ff" : "#f0fdfa",
-                            textColor: bloque.tipo === "Presencial" ? "#1d4ed8" : "#0d9488",
-                            borderColor: bloque.tipo === "Presencial" ? "#bfdbfe" : "#99f6e4",
-                        });
-                    });
+            if (dayGroup.fecha) {
+                exactDateStr = dayGroup.fecha;
+            } else {
+                let mondayBase = null;
+                if (viewData.type === "timeGridWeek") {
+                    mondayBase = viewData.calendarStart;
+                } else if (viewData.type === "dayGridMonth") {
+                    const currentDay = today.getDay();
+                    const distanceToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+                    const absoluteMonday = new Date(today);
+                    absoluteMonday.setDate(today.getDate() + distanceToMonday);
+                    mondayBase = absoluteMonday;
                 }
+
+                const dayNum = DAYS_MAP[dayGroup.dia];
+                if (dayNum !== undefined) {
+                    exactDateStr = getExactDateString(dayNum, mondayBase);
+                }
+            }
+
+            if (exactDateStr && dayGroup.bloques && Array.isArray(dayGroup.bloques)) {
+
+                if (viewData.type === "timeGridWeek") {
+                    const itemTime = new Date(exactDateStr + "T12:00:00").getTime();
+                    const safeStart = viewData.start + (4 * 60 * 60 * 1000);
+                    const safeEnd = viewData.end - (4 * 60 * 60 * 1000);
+
+                    if (itemTime < safeStart || itemTime > safeEnd) return;
+                }
+
+                if (viewData.type === "dayGridMonth") {
+                    const [y, m] = exactDateStr.split("-").map(Number);
+                    if (y !== viewData.currentYear || (m - 1) !== viewData.currentMonth) return;
+                }
+
+                dayGroup.bloques.forEach((bloque) => {
+                    if (!bloque.hora || !bloque.hora.includes(" - ")) return;
+
+                    const [startTime, endTime] = bloque.hora.split(" - ");
+
+                    gridEvents.push({
+                        id: `${dayGroup.id}-${bloque.id}`,
+                        title: `${bloque.lugar} (${bloque.tipo})`,
+                        start: `${exactDateStr}T${startTime}:00`,
+                        end: `${exactDateStr}T${endTime}:00`,
+                        backgroundColor: bloque.tipo === "Presencial" ? "#eff6ff" : "#f0fdfa",
+                        textColor: bloque.tipo === "Presencial" ? "#1d4ed8" : "#0d9488",
+                        borderColor: bloque.tipo === "Presencial" ? "#bfdbfe" : "#99f6e4",
+                    });
+                });
             }
         });
 

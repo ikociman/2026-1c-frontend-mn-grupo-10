@@ -24,24 +24,23 @@ export default function AvailabilityPage() {
     const [draftSearch, setDraftSearch] = useState("");
     const [appliedSearch, setAppliedSearch] = useState("");
     const [viewMode, setViewMode] = useState("lista");
-
-    // Estados para controlar los Modales
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingBlock, setEditingBlock] = useState(null);
 
-    // Filtrado de disponibilidades por sede
     const filteredAvailability = useMemo(() => {
         const search = appliedSearch.trim().toLowerCase();
-        return availability.map((dayGroup) => {
+
+        const procesado = availability.map((dayGroup) => {
             if (search.length === 0) return dayGroup;
             const matchedBlocks = dayGroup.bloques.filter((bloque) =>
                 bloque.lugar.toLowerCase().includes(search)
             );
             return { ...dayGroup, bloques: matchedBlocks };
         });
+
+        return procesado.filter((dayGroup) => dayGroup.bloques.length > 0);
     }, [availability, appliedSearch]);
 
-    // Cálculo de horas habilitadas totales de la semana
     const totalHours = useMemo(() => {
         let totalMinutes = 0;
         availability.forEach((dayGroup) => {
@@ -55,100 +54,75 @@ export default function AvailabilityPage() {
         return Math.round(totalMinutes / 60);
     }, [availability]);
 
-    // Crear una nueva franja de disponibilidad (POST)
-    const handleCreateAvailability = async (nuevoBloque) => {
-        try {
-            const response = await fetch("https://api.tu-servidor.com/v1/disponibilidades", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(nuevoBloque),
-            });
+    const handleCreateAvailability = (nuevoBloque) => {
+        console.log("Creando localmente:", nuevoBloque);
 
-            if (!response.ok) throw new Error(`Error en el servidor: ${response.status}`);
-            const bloqueCreado = await response.json();
+        const bloqueConId = {
+            id: "b_" + Date.now(),
+            hora: nuevoBloque.hora,
+            lugar: nuevoBloque.lugar,
+            tipo: nuevoBloque.tipo
+        };
 
-            setAvailability((currentAvailability) =>
-                currentAvailability.map((dayGroup) => {
-                    if (dayGroup.dia.toLowerCase() === nuevoBloque.dia.toLowerCase()) {
-                        return { ...dayGroup, bloques: [...dayGroup.bloques, bloqueCreado] };
-                    }
-                    return dayGroup;
-                })
-            );
-            handleCloseModal();
-        } catch (error) {
-            console.error("Hubo un problema al guardar:", error);
-            alert("No se pudo guardar la disponibilidad.");
-        }
+        setAvailability((currentAvailability) =>
+            currentAvailability.map((dayGroup) => {
+                if (dayGroup.fecha === nuevoBloque.fecha) {
+                    return { ...dayGroup, bloques: [...dayGroup.bloques, bloqueConId] };
+                }
+                return dayGroup;
+            })
+        );
+        handleCloseModal();
     };
 
-    // Modificar una franja de disponibilidad existente (PUT)
-    const handleUpdateAvailability = async (bloqueEditado) => {
-        try {
-            const response = await fetch(`https://api.tu-servidor.com/v1/disponibilidades/${editingBlock.id}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(bloqueEditado),
-            });
+    const handleUpdateAvailability = (bloqueEditado) => {
+        console.log("Editando localmente:", bloqueEditado);
 
-            if (!response.ok) throw new Error(`Error al actualizar: ${response.status}`);
-            const bloqueActualizadoServidor = await response.json();
+        setAvailability((currentAvailability) =>
+            currentAvailability.map((dayGroup) => {
+                const bloquesLimpios = dayGroup.bloques.filter((b) => b.id !== editingBlock.id);
 
-            setAvailability((currentAvailability) =>
-                currentAvailability.map((dayGroup) => {
-                    const bloquesLimpios = dayGroup.bloques.filter((b) => b.id !== editingBlock.id);
+                if (dayGroup.fecha === bloqueEditado.fecha) {
+                    const bloqueActualizado = {
+                        id: editingBlock.id,
+                        hora: bloqueEditado.hora,
+                        lugar: bloqueEditado.lugar,
+                        tipo: bloqueEditado.tipo
+                    };
+                    return { ...dayGroup, bloques: [...bloquesLimpios, bloqueActualizado] };
+                }
 
-                    if (dayGroup.dia.toLowerCase() === bloqueActualizadoServidor.dia.toLowerCase()) {
-                        return { ...dayGroup, bloques: [...bloquesLimpios, bloqueActualizadoServidor] };
-                    }
-
-                    return { ...dayGroup, bloques: bloquesLimpios };
-                })
-            );
-            handleCloseModal();
-        } catch (error) {
-            console.error("Hubo un problema al actualizar:", error);
-            alert("No se pudieron guardar los cambios de la franja horaria.");
-        }
+                return { ...dayGroup, bloques: bloquesLimpios };
+            })
+        );
+        handleCloseModal();
     };
 
-    // Eliminar una franja de disponibilidad (DELETE)
-    const handleDeleteAvailability = async (bloqueAEliminar) => {
+    const handleDeleteAvailability = (bloqueAEliminar) => {
         const confirmar = window.confirm(
             `¿Estás seguro de que querés eliminar la franja de ${bloqueAEliminar.hora} para el lugar "${bloqueAEliminar.lugar}"?`
         );
         if (!confirmar) return;
 
-        try {
-            const response = await fetch(`https://api.tu-servidor.com/v1/disponibilidades/${bloqueAEliminar.id}`, {
-                method: "DELETE",
-            });
-
-            if (!response.ok) throw new Error(`Error al eliminar: ${response.status}`);
-
-            setAvailability((currentAvailability) =>
-                currentAvailability.map((dayGroup) => ({
-                    ...dayGroup,
-                    bloques: dayGroup.bloques.filter((b) => b.id !== bloqueAEliminar.id)
-                }))
-            );
-        } catch (error) {
-            console.error("Hubo un problema al eliminar:", error);
-            alert("No se pudo eliminar la franja horaria.");
-        }
+        setAvailability((currentAvailability) => {
+            return currentAvailability.map((dayGroup) => ({
+                ...dayGroup,
+                bloques: dayGroup.bloques.filter((b) => b.id !== bloqueAEliminar.id)
+            }));
+        });
     };
 
     const handleAction = (actionName, details) => {
         if (actionName === "ELIMINAR_DISPONIBILIDAD") {
             handleDeleteAvailability(details);
         } else if (actionName === "EDITAR_DISPONIBILIDAD") {
-            setEditingBlock(details); // Guardamos qué bloque se está editando
-            setIsModalOpen(true);      // Abrimos el modal
+            setEditingBlock(details);
+            setIsModalOpen(true);
         }
     };
 
     const handleOpenAddModal = () => {
-        setEditingBlock(null); // Asegura que no hay residuo de edición previa
+        setEditingBlock(null);
         setIsModalOpen(true);
     };
 
@@ -186,7 +160,6 @@ export default function AvailabilityPage() {
                     />
                 </section>
 
-                {/* ADAPTACIÓN REALIZADA ACÁ: Renderizado condicional según viewMode */}
                 <section className={styles.displaySection}>
                     {viewMode === "lista" ? (
                         <div className={styles.daysContainer}>
@@ -199,7 +172,6 @@ export default function AvailabilityPage() {
                             ))}
                         </div>
                     ) : (
-                        // Pasamos filteredAvailability para que si busca una clínica, el calendario también se filtre
                         <AvailabilitiesCalendarView availability={filteredAvailability} />
                     )}
                 </section>
