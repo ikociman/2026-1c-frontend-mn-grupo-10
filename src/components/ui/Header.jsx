@@ -25,6 +25,7 @@ export default function Header() {
     <header className={styles.header}>
       <Container>
         <div className={styles.inner}>
+          {/* Lado Izquierdo */}
           <div className={styles.leftSide}>
             <Link
               to="/"
