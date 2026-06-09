@@ -1,15 +1,22 @@
 import React from "react";
-import styles from "./DayCard.module.css";
+import styles from "./availabilitiesCard.module.css";
 
-export default function DayCard({ dayGroup, onAction }) {
-    const hasBlocks = dayGroup.bloques.length > 0;
+export default function AvailabilitiesCard({ dayGroup, onAction }) {
+    const hasBlocks = dayGroup.bloques && dayGroup.bloques.length > 0;
+    const totalBloques = dayGroup.bloques ? dayGroup.bloques.length : 0;
+
+    // Ajustado para reflejar franjas configuradas en vez de turnos asignados
+    let badgeText = "Sin configurar";
+    if (hasBlocks) {
+        badgeText = totalBloques === 1 ? "1 franja configurada" : `${totalBloques} franjas configuradas`;
+    }
 
     return (
         <div className={styles.dayCard}>
             <div className={styles.dayHeader}>
                 <h2 className={styles.dayTitle}>{dayGroup.dia}</h2>
                 <span className={`${styles.blockCountBadge} ${!hasBlocks ? styles.badgeEmpty : ""}`}>
-                    {hasBlocks ? `${dayGroup.bloques.length} Bloques` : "Sin asignar"}
+                    {badgeText}
                 </span>
             </div>
 
@@ -37,16 +44,16 @@ export default function DayCard({ dayGroup, onAction }) {
                                     <button
                                         type="button"
                                         className={styles.iconActionButton}
-                                        onClick={() => onAction("EDITAR_BLOQUE", bloque)}
-                                        aria-label="Editar bloque"
+                                        onClick={() => onAction("EDITAR_DISPONIBILIDAD", bloque)}
+                                        aria-label="Editar disponibilidad"
                                     >
                                         ✏️
                                     </button>
                                     <button
                                         type="button"
                                         className={`${styles.iconActionButton} ${styles.deleteButton}`}
-                                        onClick={() => onAction("ELIMINAR_BLOQUE", bloque)}
-                                        aria-label="Eliminar bloque"
+                                        onClick={() => onAction("ELIMINAR_DISPONIBILIDAD", bloque)}
+                                        aria-label="Eliminar disponibilidad"
                                     >
                                         🗑️
                                     </button>
@@ -59,14 +66,7 @@ export default function DayCard({ dayGroup, onAction }) {
                         <div className={styles.emptyIconContainer}>
                             <span aria-hidden="true">📅</span>
                         </div>
-                        <p className={styles.emptyText}>No hay disponibilidad configurada para este día.</p>
-                        <button
-                            type="button"
-                            className={styles.addBlockLinkButton}
-                            onClick={() => onAction("ANADIR_BLOQUE_DIA", dayGroup.dia)}
-                        >
-                            + Añadir bloque
-                        </button>
+                        <p className={styles.emptyText}>No hay franjas de disponibilidad configuradas para este día.</p>
                     </div>
                 )}
             </div>

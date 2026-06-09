@@ -1,7 +1,7 @@
 import React from "react";
-import styles from "./KpiCard.module.css";
+import styles from "./availabilitiesMetrics.module.css";
 
-export default function KpiCard({ totalHours }) {
+export default function AvailabilitiesMetrics({ totalHours }) {
     return (
         <article className={styles.kpiCard}>
             <p className={styles.kpiLabel}>HORAS HABILITADAS (SEMANA)</p>
