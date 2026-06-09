@@ -1,0 +1,76 @@
+.item {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.unread {
+  background-color: #eff6ff; /* Azul muy clarito */
+}
+
+.lastItem {
+  border-bottom: none;
+}
+
+.iconWrapper {
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Colores de fondo de los iconos */
+.bgBlue { background-color: #1d4ed8; }
+.bgBrown { background-color: #b45309; }
+.bgYellow { background-color: #facc15; }
+
+.content {
+  flex: 1;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.25rem;
+}
+
+.title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-on-surface);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.time {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.unreadDot {
+  width: 0.625rem;
+  height: 0.625rem;
+  background-color: var(--color-primary);
+  border-radius: 50%;
+}
+
+.description {
+  font-size: 0.875rem;
+  color: #475569;
+  margin: 0;
+}
