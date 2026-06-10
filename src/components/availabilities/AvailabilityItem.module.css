@@ -1,0 +1,115 @@
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  transition: background-color 160ms ease;
+}
+
+.item:hover {
+  background: #f8fafc;
+}
+
+li:last-child .item {
+  border-bottom: none;
+}
+
+@media (min-width: 700px) {
+  .item {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.left {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.timeIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  background: var(--secondary-hover);
+  color: var(--color-primary);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.timeText {
+  color: var(--color-on-surface);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.location {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.location svg {
+  color: var(--color-primary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.editBtn,
+.deleteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.editBtn {
+  color: var(--color-text-muted);
+}
+
+.editBtn:hover {
+  border-color: var(--color-primary);
+  background: var(--secondary-hover);
+  color: var(--color-primary);
+}
+
+.deleteBtn {
+  border-color: #ffdad6;
+  color: #ba1a1a;
+}
+
+.deleteBtn:hover {
+  background: #ffdad6;
+  border-color: #ba1a1a;
+}

@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Home from "./pages/homePage/Home.jsx";
 import NotificationsPage from "./pages/NotificationsPage";
 import ConsultationPage from "./pages/ConsultationPage";
-import AvailabilityPage from "./pages/assumaryAvailabilities/AvailabilityPage";
+import AvailabilitiesPage from "./pages/AvailabilitiesPage";
 import SchedulerPage from "./pages/scheduler/SchedulerPage.jsx";
 import AppointmentsHistoryPage from "./pages/AppointmentsHistoryPage";
 import AppointmentConfirmationPage from "./pages/AppointmentConfirmationPage";
@@ -26,7 +26,7 @@ function AppRoutes() {
           path="/availabilities"
           element={
             <RoleRoute allowedRole="doctor">
-              <AvailabilityPage />
+              <AvailabilitiesPage />
             </RoleRoute>
           }
         />
