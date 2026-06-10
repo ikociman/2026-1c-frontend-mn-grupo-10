@@ -111,6 +111,28 @@
   transform: scale(1.15);
 }
 
+.dotSkeleton {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+}
+
+.pulse {
+  animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
 @media (min-width: 640px) {
   .slide {
     flex-basis: calc(50% - 0.5rem);

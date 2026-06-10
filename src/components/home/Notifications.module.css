@@ -1,9 +1,13 @@
+.wrapper,
 .link {
   display: block;
   height: 100%;
   text-decoration: none;
   color: inherit;
   border-radius: var(--radius-sm);
+}
+
+.link {
   transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
@@ -46,6 +50,28 @@
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   white-space: nowrap;
+}
+
+.badgeSkeleton {
+  width: 4.5rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+}
+
+.pulse {
+  animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
 }
 
 .list {

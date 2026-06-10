@@ -3,13 +3,31 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { SPECIALTIES } from '../../constants/specialties';
 import { Container } from '../ui';
 import SpecialtyCard from './SpecialtyCard';
+import SpecialtyCardSkeleton from './SpecialtyCardSkeleton';
 import styles from './SpecialtiesGrid.module.css';
+
+const SKELETON_ITEMS = [1, 2, 3, 4];
 
 export default function SpecialtiesGrid() {
   const trackRef = useRef(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [specialties, setSpecialties] = useState([]);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const itemCount = isLoading ? SKELETON_ITEMS.length : specialties.length;
+
+  useEffect(() => {
+    const fetchSpecialties = async () => {
+      setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      setSpecialties(SPECIALTIES);
+      setIsLoading(false);
+    };
+
+    fetchSpecialties();
+  }, []);
 
   const updateScrollState = useCallback(() => {
     const track = trackRef.current;
@@ -24,8 +42,8 @@ export default function SpecialtiesGrid() {
     setCanScrollNext(scrollLeft < maxScroll - 4);
 
     const index = Math.round(scrollLeft / (slideWidth + gap));
-    setActiveIndex(Math.min(index, SPECIALTIES.length - 1));
-  }, []);
+    setActiveIndex(Math.min(index, Math.max(itemCount - 1, 0)));
+  }, [itemCount]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -40,11 +58,11 @@ export default function SpecialtiesGrid() {
       track.removeEventListener('scroll', updateScrollState);
       window.removeEventListener('resize', updateScrollState);
     };
-  }, [updateScrollState]);
+  }, [updateScrollState, isLoading, specialties]);
 
   const scrollBySlide = (direction) => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || isLoading) return;
 
     const slide = track.querySelector(`.${styles.slide}`);
     if (!slide) return;
@@ -57,7 +75,7 @@ export default function SpecialtiesGrid() {
 
   const scrollToIndex = (index) => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || isLoading) return;
 
     const slide = track.querySelector(`.${styles.slide}`);
     if (!slide) return;
@@ -80,7 +98,7 @@ export default function SpecialtiesGrid() {
               type="button"
               className={styles.controlBtn}
               onClick={() => scrollBySlide(-1)}
-              disabled={!canScrollPrev}
+              disabled={isLoading || !canScrollPrev}
               aria-label="Especialidad anterior"
             >
               <ChevronLeft size={20} aria-hidden="true" />
@@ -89,7 +107,7 @@ export default function SpecialtiesGrid() {
               type="button"
               className={styles.controlBtn}
               onClick={() => scrollBySlide(1)}
-              disabled={!canScrollNext}
+              disabled={isLoading || !canScrollNext}
               aria-label="Especialidad siguiente"
             >
               <ChevronRight size={20} aria-hidden="true" />
@@ -102,28 +120,48 @@ export default function SpecialtiesGrid() {
             ref={trackRef}
             className={styles.track}
             role="list"
-            aria-label="Carrusel de especialidades médicas"
+            aria-busy={isLoading}
+            aria-live="polite"
+            aria-label={
+              isLoading
+                ? 'Cargando especialidades médicas'
+                : 'Carrusel de especialidades médicas'
+            }
           >
-            {SPECIALTIES.map((specialty) => (
-              <div key={specialty.id} className={styles.slide}>
-                <SpecialtyCard {...specialty} />
-              </div>
-            ))}
+            {isLoading
+              ? SKELETON_ITEMS.map((num) => (
+                  <div key={num} className={styles.slide}>
+                    <SpecialtyCardSkeleton />
+                  </div>
+                ))
+              : specialties.map((specialty) => (
+                  <div key={specialty.id} className={styles.slide}>
+                    <SpecialtyCard {...specialty} />
+                  </div>
+                ))}
           </div>
         </div>
 
-        <div className={styles.dots} role="tablist" aria-label="Indicadores del carrusel">
-          {SPECIALTIES.map((specialty, index) => (
-            <button
-              key={specialty.id}
-              type="button"
-              role="tab"
-              className={`${styles.dot} ${activeIndex === index ? styles.dotActive : ''}`}
-              aria-label={`Ir a ${specialty.name}`}
-              aria-selected={activeIndex === index}
-              onClick={() => scrollToIndex(index)}
-            />
-          ))}
+        <div
+          className={styles.dots}
+          role="tablist"
+          aria-label={isLoading ? 'Cargando indicadores' : 'Indicadores del carrusel'}
+        >
+          {isLoading
+            ? SKELETON_ITEMS.map((num) => (
+                <span key={num} className={`${styles.dotSkeleton} ${styles.pulse}`} aria-hidden="true" />
+              ))
+            : specialties.map((specialty, index) => (
+                <button
+                  key={specialty.id}
+                  type="button"
+                  role="tab"
+                  className={`${styles.dot} ${activeIndex === index ? styles.dotActive : ''}`}
+                  aria-label={`Ir a ${specialty.name}`}
+                  aria-selected={activeIndex === index}
+                  onClick={() => scrollToIndex(index)}
+                />
+              ))}
         </div>
       </Container>
     </section>

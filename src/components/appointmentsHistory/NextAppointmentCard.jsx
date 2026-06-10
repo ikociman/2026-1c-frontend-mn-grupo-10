@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarIcon } from "../icons/Icons";
 import { Card } from "../ui";
@@ -12,6 +13,7 @@ import {
   getPatientDateBadgeParts,
 } from "../../utils/patientAppointments";
 import AppointmentTypeTag from "../schedulerComponents/appointmentType/AppointmentTypeTag";
+import NextAppointmentCardSkeleton from "./NextAppointmentCardSkeleton";
 import styles from "./NextAppointmentCard.module.css";
 
 function PatientStatusChip({ label }) {
@@ -19,7 +21,27 @@ function PatientStatusChip({ label }) {
 }
 
 export default function NextAppointmentCard() {
-  const appointment = getNextPatientAppointment(PATIENT_APPOINTMENTS);
+  const [isLoading, setIsLoading] = useState(true);
+  const [appointment, setAppointment] = useState(null);
+
+  useEffect(() => {
+    const fetchNextAppointment = async () => {
+      setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      setAppointment(getNextPatientAppointment(PATIENT_APPOINTMENTS));
+      setIsLoading(false);
+    };
+
+    fetchNextAppointment();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div aria-busy="true" aria-live="polite" aria-label="Cargando próximo turno">
+        <NextAppointmentCardSkeleton />
+      </div>
+    );
+  }
 
   if (!appointment) {
     return (
