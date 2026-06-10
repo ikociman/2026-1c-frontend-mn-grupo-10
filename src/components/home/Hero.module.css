@@ -1,5 +1,5 @@
 .hero {
-  padding: 0 0 1.5rem;
+  padding: 1.75rem 0 1.5rem;
 }
 
 .inner {
@@ -62,6 +62,7 @@
 
 @media (max-width: 768px) {
   .hero {
+    padding-top: 1.25rem;
     padding-bottom: 1rem;
   }
 
