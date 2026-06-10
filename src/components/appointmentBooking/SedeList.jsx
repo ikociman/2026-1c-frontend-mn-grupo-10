@@ -10,7 +10,7 @@ export default function SedeList({ sedes, value, onChange }) {
       <option value="">Elegí un centro médico...</option>
       {sedes.map((sede) => (
         <option key={sede.id} value={sede.id}>
-          {sede.nombre}
+          {sede.name}
         </option>
       ))}
     </select>

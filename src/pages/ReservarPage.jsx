@@ -10,8 +10,10 @@ import {
 } from "../components/appointmentBooking";
 import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
-import { mockTimeSlots, procedimientos, sedes } from "../constants/reservaData";
+import { getHeadquarters } from "../services/headquartersService";
+import { getProcedures } from "../services/proceduresService";
 import styles from "./ReservarPage.module.css";
+import { getSlots } from "../services/slotsService";
 
 const RESERVAS_KEY = "reservas";
 
@@ -27,6 +29,7 @@ export default function ReservarPage() {
   const pendingSearchRef = useRef(searchParams.get("busqueda")?.trim() || "");
   const [specialtyHint, setSpecialtyHint] = useState(pendingSearchRef.current);
   const [sedesData, setSedesData] = useState([]);
+  const [proceduresData, setProceduresData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [sedeSeleccionada, setSedeSeleccionada] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -40,16 +43,25 @@ export default function ReservarPage() {
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [slotSeleccionado, setSlotSeleccionado] = useState(null);
 
-  useEffect(() => {
-    const fetchSedes = async () => {
-      setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setSedesData(sedes);
-      setIsLoading(false);
-    };
+    useEffect(() => {
+        const loadSedes = async () => {
+            setIsLoading(true);
+            const data = await getHeadquarters();
+            setSedesData(data);
+            setIsLoading(false);
+        };
+        loadSedes();
+    }, []);
 
-    fetchSedes();
-  }, []);
+  useEffect(() => {
+    if (!sedeSeleccionada) return;
+
+    const loadProcedures = async () => {
+      const data = await getProcedures();
+      setProceduresData(data);
+    };
+    loadProcedures();
+  }, [sedeSeleccionada]);
 
   useEffect(() => {
     if (!sedeSeleccionada) return;
@@ -95,7 +107,7 @@ export default function ReservarPage() {
     setIsSearching(true);
 
     const timer = setTimeout(() => {
-      const filtered = procedimientos.filter((proc) =>
+      const filtered = proceduresData.filter((proc) =>
         proc.name.toLowerCase().includes(searchTerm.toLowerCase()),
       );
       setSuggestions(filtered);
@@ -103,7 +115,7 @@ export default function ReservarPage() {
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [searchTerm, sedeSeleccionada]);
+  }, [searchTerm, sedeSeleccionada, proceduresData]);
 
   const handleSelectProcedure = (procedure) => {
     isManualSelectionRef.current = true;
@@ -112,22 +124,21 @@ export default function ReservarPage() {
     setProcedimientoSeleccionado(procedure);
   };
 
-  const handleDateChange = (date) => {
+  const handleDateChange = async (date) => {
     setFechaSeleccionada(date);
     setIsModalOpen(true);
     setIsLoadingSlots(true);
     setSlotSeleccionado(null);
 
-    setTimeout(() => {
-      const sedeNombre = sedesData.find((s) => s.id === Number(sedeSeleccionada))?.nombre;
-      const filteredSlots = mockTimeSlots.filter(
-        (slot) =>
-          slot.headquarter.name === sedeNombre &&
-          slot.procedure.id === procedimientoSeleccionado.id,
-      );
-      setTimeSlots(filteredSlots);
-      setIsLoadingSlots(false);
-    }, 500);
+    const dateStr = date.toISOString().split("T")[0]; // "2026-06-10"
+    const data = await getSlots({
+      procedureCode: procedimientoSeleccionado.code,
+      date: dateStr,
+      headquarterId: sedeSeleccionada,
+    });
+
+    setTimeSlots(data);
+    setIsLoadingSlots(false);
   };
 
   const handleSelectSlot = (slot) => {
@@ -159,7 +170,7 @@ export default function ReservarPage() {
     navigate("/confirmar-reserva");
   };
 
-  const sedeNombre = sedesData.find((s) => s.id === Number(sedeSeleccionada))?.nombre || "";
+  const sedeNombre = sedesData.find((s) => s.id === sedeSeleccionada)?.name || "";
 
   const getPasoActivo = () => {
     if (!sedeSeleccionada) return 1;

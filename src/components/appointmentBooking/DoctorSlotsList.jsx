@@ -14,9 +14,9 @@ export default function DoctorSlotsList({ doctors, onSelect }) {
               .sort((a, b) => new Date(a.dateHour) - new Date(b.dateHour))
               .map((slot) => (
                 <button
-                  key={slot.id}
-                  className={styles.slot}
-                  onClick={() => onSelect(slot)}
+                    key={`${slot.doctor.id}-${slot.dateHour}`}
+                    className={styles.slot}
+                    onClick={() => onSelect(slot)}
                 >
                   {new Date(slot.dateHour).toLocaleTimeString('es-AR', { 
                     hour: '2-digit', 
