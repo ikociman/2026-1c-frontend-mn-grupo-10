@@ -12,6 +12,7 @@ export default function TimeSlotsModal({
   onSelectSlot,
   sede,
   procedimiento,
+  doctor,
   slot,
   onReset,
   onContinue
@@ -63,15 +64,17 @@ export default function TimeSlotsModal({
             <div className={styles.summary}>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Sede</span>
-                <span className={styles.summaryValue}>{sede}</span>
+                <span className={styles.summaryValue}>{slot.headquarter?.name || sede}</span>
               </div>
-              <div className={styles.summaryItem}>
-                <span className={styles.summaryLabel}>Procedimiento</span>
-                <span className={styles.summaryValue}>{procedimiento}</span>
-              </div>
+              {procedimiento && (
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Procedimiento</span>
+                  <span className={styles.summaryValue}>{procedimiento}</span>
+                </div>
+              )}
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Doctor</span>
-                <span className={styles.summaryValue}>{slot.doctor.name}</span>
+                <span className={styles.summaryValue}>{doctor?.name || slot.doctor.name}</span>
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Fecha</span>
