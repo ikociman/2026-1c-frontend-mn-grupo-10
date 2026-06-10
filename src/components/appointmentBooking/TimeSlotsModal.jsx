@@ -64,7 +64,7 @@ export default function TimeSlotsModal({
             <div className={styles.summary}>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Sede</span>
-                <span className={styles.summaryValue}>{sede}</span>
+                <span className={styles.summaryValue}>{slot.headquarter?.name || sede}</span>
               </div>
               {procedimiento && (
                 <div className={styles.summaryItem}>

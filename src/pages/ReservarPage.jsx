@@ -273,7 +273,9 @@ export default function ReservarPage() {
     navigate("/confirmar-reserva");
   };
 
-  const sedeNombre = sedesData.find((s) => s.id === sedeSeleccionada)?.name || "";
+  const sedeNombre = sedeSeleccionada === "any"
+    ? "Cualquier Sede"
+    : sedesData.find((s) => s.id === sedeSeleccionada)?.name || "";
 
   const doctorSedes = doctorSeleccionado
     ? sedesData.filter((s) => doctorSeleccionado.headquartersIds.includes(s.id))
@@ -283,7 +285,9 @@ export default function ReservarPage() {
     ? proceduresData.filter((p) => doctorSeleccionado.proceduresCodes.includes(p.code))
     : [];
 
-  const doctorSedeNombre = doctorSedes.find((s) => s.id === doctorSedeSeleccionada)?.name || "";
+  const doctorSedeNombre = doctorSedeSeleccionada === "any"
+    ? "Cualquier Sede"
+    : doctorSedes.find((s) => s.id === doctorSedeSeleccionada)?.name || "";
 
   const doctorProcedimientoNombre = doctorProcedimientos.find((p) => p.code === doctorProcedimientoSeleccionado)?.name || "";
 
