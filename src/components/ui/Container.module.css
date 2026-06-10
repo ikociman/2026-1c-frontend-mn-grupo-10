@@ -10,3 +10,9 @@
     padding-inline: 1.5rem;
   }
 }
+
+@media (max-width: 480px) {
+  .container {
+    padding-inline: 0.875rem;
+  }
+}

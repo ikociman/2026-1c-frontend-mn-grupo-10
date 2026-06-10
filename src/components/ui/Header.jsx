@@ -25,43 +25,40 @@ export default function Header() {
     <header className={styles.header}>
       <Container>
         <div className={styles.inner}>
-          {/* Lado Izquierdo */}
-          <div className={styles.leftSide}>
-            <Link
-              to="/"
-              className={styles.brand}
-              onClick={goHome}
-              aria-label="Ir al inicio"
-            >
-              Sweet Medical
-            </Link>
+          <Link
+            to="/"
+            className={styles.brand}
+            onClick={goHome}
+            aria-label="Ir al inicio"
+          >
+            Sweet Medical
+          </Link>
 
-            <nav className={styles.nav} aria-label="Navegación principal">
-              <NavLink to="/" end className={navLinkClass}>
-                Home
-              </NavLink>
-              {isPatient && (
-                <>
-                  <NavLink to="/reservar" className={navLinkClass}>
-                    Reservar turno
-                  </NavLink>
-                  <NavLink to="/appointments" className={navLinkClass}>
-                    Mis citas
-                  </NavLink>
-                </>
-              )}
-              {isDoctor && (
-                <>
-                  <NavLink to="/availabilities" className={navLinkClass}>
-                    Disponibilidades
-                  </NavLink>
-                  <NavLink to="/scheduler" className={navLinkClass}>
-                    Agenda médica
-                  </NavLink>
-                </>
-              )}
-            </nav>
-          </div>
+          <nav className={styles.nav} aria-label="Navegación principal">
+            <NavLink to="/" end className={navLinkClass}>
+              Home
+            </NavLink>
+            {isPatient && (
+              <>
+                <NavLink to="/reservar" className={navLinkClass}>
+                  Reservar turno
+                </NavLink>
+                <NavLink to="/appointments" className={navLinkClass}>
+                  Mis citas
+                </NavLink>
+              </>
+            )}
+            {isDoctor && (
+              <>
+                <NavLink to="/availabilities" className={navLinkClass}>
+                  Disponibilidades
+                </NavLink>
+                <NavLink to="/scheduler" className={navLinkClass}>
+                  Agenda médica
+                </NavLink>
+              </>
+            )}
+          </nav>
 
           <div
             className={styles.rightSide}

@@ -58,3 +58,17 @@
   color: var(--color-text-muted);
   line-height: 1.45;
 }
+
+@media (max-width: 640px) {
+  .content {
+    padding: 0.875rem 1rem 1rem;
+  }
+
+  .name {
+    font-size: 0.9375rem;
+  }
+
+  .description {
+    font-size: 0.75rem;
+  }
+}

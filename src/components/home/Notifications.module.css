@@ -57,3 +57,18 @@
   overflow: hidden;
   flex: 1;
 }
+
+@media (max-width: 640px) {
+  .header {
+    margin-bottom: 0.75rem;
+  }
+
+  .title {
+    font-size: 0.9375rem;
+  }
+
+  .badge {
+    font-size: 0.6875rem;
+    padding: 0.15rem 0.4rem;
+  }
+}

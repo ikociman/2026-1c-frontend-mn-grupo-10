@@ -48,7 +48,24 @@
   color: var(--color-on-surface);
 }
 
+@media (max-width: 640px) {
+  .card {
+    min-height: 4.75rem;
+    padding: 0.875rem 0.75rem;
+  }
+
+  .label {
+    font-size: 0.875rem;
+  }
+}
+
 @media (max-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
   .grid {
     grid-template-columns: 1fr;
   }

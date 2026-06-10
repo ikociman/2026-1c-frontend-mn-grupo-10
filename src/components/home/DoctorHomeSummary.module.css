@@ -2,11 +2,23 @@
   padding: 0 0 2.5rem;
 }
 
+.layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  max-width: 36rem;
 }
 
 .action {
@@ -22,6 +34,7 @@
   gap: 0.5rem;
   padding: 1.25rem 0.75rem;
   min-height: 6rem;
+  height: 100%;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -46,8 +59,32 @@
   text-align: center;
 }
 
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
 @media (max-width: 640px) {
+  .section {
+    padding-bottom: 1.5rem;
+  }
+
+  .left {
+    gap: 0.625rem;
+  }
+
   .grid {
     grid-template-columns: 1fr;
+  }
+
+  .card {
+    min-height: 5rem;
+    padding: 1rem 0.75rem;
+  }
+
+  .label {
+    font-size: 0.875rem;
   }
 }
