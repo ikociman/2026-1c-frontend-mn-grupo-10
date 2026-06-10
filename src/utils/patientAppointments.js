@@ -20,12 +20,6 @@ const PATIENT_STATUS_LABELS = {
   CANCELED: "Cancelada",
 };
 
-export function getPatientAppointmentType(appointment) {
-  return appointment.headquarter.name.toLowerCase().includes("virtual")
-    ? "Virtual"
-    : "Presencial";
-}
-
 export function getPatientAppointmentStatusLabel(state) {
   return PATIENT_STATUS_LABELS[state] ?? state;
 }

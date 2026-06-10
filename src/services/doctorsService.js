@@ -1,7 +1,7 @@
 import axios from "axios";
-import { mockDoctors } from "../constants/reservaData";
+import { mockDoctors } from "../mocks/reservaData.js";
 
-const API_BASE_URL = "http://localhost:3000";
+const API_BASE_URL = "http://38.242.222.157:3219";
 
 export async function getDoctors() {
     try {

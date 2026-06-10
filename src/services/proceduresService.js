@@ -1,7 +1,7 @@
 import axios from "axios";
-import { procedimientos as procedimientosMock } from "../constants/reservaData";
+import { procedimientos as procedimientosMock } from "../mocks/reservaData.js";
 
-const API_BASE_URL = "http://localhost:3000";
+const API_BASE_URL = "http://38.242.222.157:3219";
 
 export async function getProcedures() {
     try {

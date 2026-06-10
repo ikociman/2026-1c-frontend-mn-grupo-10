@@ -2,17 +2,15 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarIcon } from "../icons/Icons";
 import { Card } from "../ui";
-import { PATIENT_APPOINTMENTS } from "../../constants/patientAppointments";
+import { PATIENT_APPOINTMENTS } from "../../mocks/patientAppointments.js";
 import {
   formatPatientAppointmentDate,
   formatPatientAppointmentTime,
   getNextPatientAppointment,
   getPatientAppointmentLocation,
   getPatientAppointmentStatusLabel,
-  getPatientAppointmentType,
   getPatientDateBadgeParts,
 } from "../../utils/patientAppointments";
-import AppointmentTypeTag from "../schedulerComponents/appointmentType/AppointmentTypeTag";
 import NextAppointmentCardSkeleton from "./NextAppointmentCardSkeleton";
 import styles from "./NextAppointmentCard.module.css";
 
@@ -59,7 +57,6 @@ export default function NextAppointmentCard() {
   }
 
   const { month, day } = getPatientDateBadgeParts(appointment.dateHour);
-  const appointmentType = getPatientAppointmentType(appointment);
 
   return (
     <Card className={styles.card}>
@@ -86,7 +83,6 @@ export default function NextAppointmentCard() {
           </p>
 
           <div className={styles.tags}>
-            <AppointmentTypeTag type={appointmentType} />
             <PatientStatusChip label={getPatientAppointmentStatusLabel(appointment.state)} />
           </div>
 

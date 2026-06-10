@@ -1,5 +1,4 @@
 import { Calendar, Stethoscope } from "lucide-react";
-import AppointmentTypeTag from "../schedulerComponents/appointmentType/AppointmentTypeTag";
 import styles from "./AppointmentDetailsCard.module.css";
 
 export default function AppointmentDetailsCard({ appointment }) {
@@ -13,12 +12,6 @@ export default function AppointmentDetailsCard({ appointment }) {
           <p className={styles.infoTitle}>{appointment?.date}</p>
           <p className={styles.infoDesc}>
             {appointment?.time}
-            {appointment?.type ? (
-              <>
-                {" "}
-                • <AppointmentTypeTag type={appointment.type} />
-              </>
-            ) : null}
           </p>
         </div>
       </div>

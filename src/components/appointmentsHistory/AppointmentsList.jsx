@@ -4,7 +4,6 @@ import AppointmentItemSkeleton from "./AppointmentItemSkeleton.jsx";
 import {
   getPatientAppointmentDisplayParts,
   getPatientAppointmentLocation,
-  getPatientAppointmentType,
   mapPatientStateToListStatus,
 } from "../../utils/patientAppointments";
 import styles from "./AppointmentsList.module.css";
@@ -43,7 +42,6 @@ const AppointmentsList = ({ isLoading, appointments, activeTab, onReviewClick })
             <AppointmentItem
               doctor={appointment.doctor.name}
               specialty={appointment.procedure.description}
-              type={getPatientAppointmentType(appointment)}
               day={dateInfo.day}
               month={dateInfo.month}
               year={dateInfo.year}

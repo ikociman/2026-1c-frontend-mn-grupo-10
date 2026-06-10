@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { SPECIALTIES } from '../../constants/specialties';
+import { SPECIALTIES } from '../../mocks/specialties.js';
 import { Container } from '../ui';
 import SpecialtyCard from './SpecialtyCard';
 import SpecialtyCardSkeleton from './SpecialtyCardSkeleton';

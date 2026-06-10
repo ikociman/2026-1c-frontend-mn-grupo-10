@@ -7,7 +7,7 @@ import {
   AppointmentsTabs,
   RescheduleReviewModal,
 } from "../components/appointmentsHistory";
-import { PATIENT_APPOINTMENTS } from "../constants/patientAppointments";
+import { PATIENT_APPOINTMENTS } from "../mocks/patientAppointments.js";
 import styles from "./AppointmentsHistoryPage.module.css";
 
 const AppointmentsHistoryPage = () => {

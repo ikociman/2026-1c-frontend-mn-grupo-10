@@ -88,12 +88,11 @@ export function buildConsultationMockFromAppointment(appointment) {
     appointment: {
       date: formatAppointmentDate(appointment.date),
       time: `${appointment.time} hs`,
-      type: appointment.type,
       state:
         SCHEDULER_STATUS_TO_CONSULTATION_STATE[appointment.status] ?? "RESERVED",
       reason:
         appointment.reason ??
-        `Consulta ${appointment.type.toLowerCase()} en ${appointment.sede}.`,
+        `Consulta en ${appointment.sede}.`,
     },
     clinical_obs:
       appointment.clinicalObs ??

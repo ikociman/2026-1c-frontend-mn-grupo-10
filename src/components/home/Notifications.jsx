@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   NOTIFICATIONS_LIST,
   getUnreadCount,
-} from '../../constants/notifications';
+} from '../../mocks/notifications.js';
 import { getNotificationIcon } from '../../utils/notificationIcons';
 import { NotificationItemSkeleton } from '../NotificationPage';
 import NotificationItem from '../NotificationPage/NotificationItem';

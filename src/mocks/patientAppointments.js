@@ -17,7 +17,7 @@ export const PATIENT_APPOINTMENTS = [
     doctor: { id: "d2", userId: "du2", name: "Dra. María González", registration: "MN 445566" },
     dateHour: "2026-10-15T16:30:00",
     duration: 30,
-    headquarter: { id: "h2", name: "Consulta Virtual", address: "Online" },
+    headquarter: { id: "h3", name: "Sede Norte", address: "Av. Cabildo 1545, CABA" },
     procedure: { id: "pr2", code: "C02", description: "Dermatología", durationMinutes: 30, cost: 0 },
     state: "RESERVED",
     historicalState: [],

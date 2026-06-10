@@ -8,7 +8,7 @@ import FilterPanel from "../../components/schedulerComponents/filterpanel/Filter
 import AppointmentRow from "../../components/schedulerComponents/appointmentrow/AppointmentRow";
 import RescheduleForm from "../../components/schedulerComponents/rescheduleform/RescheduleForm";
 
-import { APPOINTMENTS } from "../../constants/appointments";
+import { APPOINTMENTS } from "../../mocks/appointments.js";
 import styles from "./SchedulerPage.module.css";
 
 const statusOrder = ["En espera", "En consulta", "Realizado", "Cancelado"];
@@ -49,7 +49,6 @@ export default function SchedulerPage() {
       if (sortKey === "time") comparison = minuteValueByTime(left.time) - minuteValueByTime(right.time);
       else if (sortKey === "patient") comparison = left.patient.localeCompare(right.patient, "es", { sensitivity: "base" });
       else if (sortKey === "insurance") comparison = left.insurance.localeCompare(right.insurance, "es", { sensitivity: "base" });
-      else if (sortKey === "type") comparison = left.type.localeCompare(right.type, "es", { sensitivity: "base" });
       else if (sortKey === "status") comparison = priorityByStatus[left.status] - priorityByStatus[right.status];
 
       const normalizedComparison = sortDirection === "asc" ? comparison : -comparison;
@@ -71,26 +70,10 @@ export default function SchedulerPage() {
     return items.length > 0 ? `Filtros activos: ${items.join(" · ")}` : "Sin filtros aplicados";
   }, [appliedFilters]);
 
-  // Función corregida para mutar el estado a "En consulta"
-  const handleAtender = (appointmentToAttend) => {
-    setAppointmentsList((prevList) =>
-        prevList.map((app) =>
-            app.dni === appointmentToAttend.dni && app.time === appointmentToAttend.time
-                ? {
-                  ...app,
-                  status: "En consulta",
-                  actionLabel: "Ver Historia",
-                  actionVariant: "secondary"
-                }
-                : app
-        )
-    );
-  };
-
-  const handleRescheduleConfirm = ({ date }) => {
+  const handleRescheduleConfirm = ({ date, time }) => {
     setAppointmentsList((prevList) =>
         prevList.map((app) => app.dni === selectedAppointment.dni && app.time === selectedAppointment.time
-            ? { ...app, date, status: "En espera" }
+            ? { ...app, date, time, status: "En espera" }
             : app
         )
     );
@@ -134,7 +117,7 @@ export default function SchedulerPage() {
               <table className={styles.table}>
                 <thead>
                 <tr>
-                  {["time", "patient", "insurance", "type", "status"].map((key) => (
+                  {["time", "patient", "insurance", "status"].map((key) => (
                       <th key={key} aria-sort={sortKey === key ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}>
                         <button type="button" className={styles.sortHeaderButton} onClick={() => handleSort(key)}>
                           {key.toUpperCase()}{sortKey === key ? (sortDirection === "asc" ? " ▲" : " ▼") : ""}
@@ -151,11 +134,10 @@ export default function SchedulerPage() {
                             key={`${appointment.time}-${appointment.dni}`}
                             appointment={appointment}
                             onSelectReschedule={setSelectedAppointment}
-                            onAtender={handleAtender}
                         />
                     ))
                 ) : (
-                    <tr><td className={styles.emptyState} colSpan={6}>No hay turnos con los filtros seleccionados.</td></tr>
+                    <tr><td className={styles.emptyState} colSpan={5}>No hay turnos con los filtros seleccionados.</td></tr>
                 )}
                 </tbody>
               </table>

@@ -10,7 +10,7 @@ export default function AvailabilitiesHeader({ onAdd }) {
           Gestion de Disponibilidades
         </h1>
         <p className={styles.subtitle}>
-          Configura y administra tus horarios de atencion para consultas presenciales y virtuales.
+          Configura y administra tus horarios de atencion.
         </p>
       </div>
 

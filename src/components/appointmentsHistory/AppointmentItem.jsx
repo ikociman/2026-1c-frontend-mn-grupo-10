@@ -4,7 +4,7 @@ import styles from './AppointmentItem.module.css';
 export default function AppointmentItem({ 
   doctor, specialty, 
   day, month, year, time, location, 
-  status, type, 
+  status, 
   isLast,
   onReviewClick
 }) {
@@ -35,7 +35,7 @@ export default function AppointmentItem({
       
       <div className={styles.content}>
         <h3 className={styles.doctorName}>{doctor}</h3>
-        <p className={styles.specialty}>{specialty} • {type}</p>
+        <p className={styles.specialty}>{specialty}</p>
         <p className={styles.timeLocation}>
           <MapPin size={14} aria-hidden={true} /> {location}
         </p>

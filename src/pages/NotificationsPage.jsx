@@ -9,7 +9,7 @@ import {
 import {
   NOTIFICATIONS_LIST,
   getUnreadCount,
-} from "../constants/notifications";
+} from "../mocks/notifications.js";
 import { getNotificationIcon } from "../utils/notificationIcons";
 import styles from "./NotificationsPage.module.css";
 

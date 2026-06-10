@@ -3,7 +3,8 @@ import Button from "../../ui/Button.jsx";
 import styles from "./RescheduleForm.module.css";
 
 export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
-    const [date, setDate] = useState("");
+    const [date, setDate] = useState(appointment?.date ?? "");
+    const [time, setTime] = useState(appointment?.time ?? "");
     const [reason, setReason] = useState("");
     const [error, setError] = useState("");
 
@@ -13,8 +14,12 @@ export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
             setError("Por favor, selecciona una fecha válida.");
             return;
         }
+        if (!time) {
+            setError("Por favor, selecciona una hora válida.");
+            return;
+        }
         setError("");
-        onConfirm({ date, reason });
+        onConfirm({ date, time, reason });
     };
 
     return (
@@ -31,6 +36,17 @@ export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
                     value={date}
                     className={styles.input}
                     onChange={(e) => setDate(e.target.value)}
+                />
+            </label>
+
+            <label className={styles.field}>
+                <span className={styles.fieldLabel}>Nueva Hora</span>
+                <input
+                    type="time"
+                    required
+                    value={time}
+                    className={styles.input}
+                    onChange={(e) => setTime(e.target.value)}
                 />
             </label>
 

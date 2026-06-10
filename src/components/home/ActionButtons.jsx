@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { QUICK_ACTIONS } from "../../constants/quickActions";
+import { QUICK_ACTIONS } from "../../mocks/quickActions.js";
 import { QuickActionIcon } from "../icons/Icons";
 import { Card } from "../ui";
 import styles from "./ActionButtons.module.css";
