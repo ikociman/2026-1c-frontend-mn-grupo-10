@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Calendar, CheckCircle2, MapPin, Stethoscope, UserCircle } from "lucide-react";
 import {
@@ -13,10 +13,11 @@ import {
 } from "../components/appointmentBooking";
 import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
-import { getHeadquarters } from "../services/headquartersService";
-import { getProcedures } from "../services/proceduresService";
-import { getDoctors } from "../services/doctorsService";
-import { getSlots } from "../services/slotsService";
+import { ApiErrorModal } from "../components/ui";
+import { getHeadquarters, getHeadquartersMock } from "../services/headquartersService";
+import { getProcedures, getProceduresMock } from "../services/proceduresService";
+import { getDoctors, getDoctorsMock } from "../services/doctorsService";
+import { getSlots, getSlotsMock } from "../services/slotsService";
 import { useSearchWithDebounce } from "../hooks/useSearchWithDebounce";
 import { bookingReducer, bookingInitialState } from "../hooks/bookingReducer";
 import styles from "./ReservarPage.module.css";
@@ -34,6 +35,9 @@ export default function ReservarPage() {
   const [searchParams] = useSearchParams();
   const pendingSearchRef = useRef(searchParams.get("busqueda")?.trim() || "");
   const [state, dispatch] = useReducer(bookingReducer, bookingInitialState);
+  const [apiError, setApiError] = useState(null);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [pendingFetch, setPendingFetch] = useState(null);
 
   const { mode, sede, procedimiento, doctor, fecha, slot, sedes, procedures, doctors, isModalOpen, timeSlots, isLoadingSlots, isLoadingSedes } = state;
 
@@ -44,18 +48,45 @@ export default function ReservarPage() {
   const search = useSearchWithDebounce(searchItems, searchField);
 
   useEffect(() => {
-    getHeadquarters().then((data) => dispatch({ type: "SET_SEDES", payload: data }));
+    const fetchHeadquarters = async () => {
+      try {
+        const data = await getHeadquarters();
+        dispatch({ type: "SET_SEDES", payload: data });
+      } catch (err) {
+        setApiError({ type: "headquarters", message: "No se pudieron cargar las sedes." });
+        setPendingFetch({ type: "headquarters" });
+      }
+    };
+    fetchHeadquarters();
   }, []);
 
   useEffect(() => {
     if (mode === "doctor") {
-      getDoctors().then((data) => dispatch({ type: "SET_DOCTORS", payload: data }));
+      const fetchDoctors = async () => {
+        try {
+          const data = await getDoctors();
+          dispatch({ type: "SET_DOCTORS", payload: data });
+        } catch (err) {
+          setApiError({ type: "doctors", message: "No se pudieron cargar los doctores." });
+          setPendingFetch({ type: "doctors" });
+        }
+      };
+      fetchDoctors();
     }
   }, [mode]);
 
   useEffect(() => {
     if (isProcedureMode ? sede : doctor) {
-      getProcedures().then((data) => dispatch({ type: "SET_PROCEDURES", payload: data }));
+      const fetchProcedures = async () => {
+        try {
+          const data = await getProcedures();
+          dispatch({ type: "SET_PROCEDURES", payload: data });
+        } catch (err) {
+          setApiError({ type: "procedures", message: "No se pudieron cargar los procedimientos." });
+          setPendingFetch({ type: "procedures" });
+        }
+      };
+      fetchProcedures();
     }
   }, [isProcedureMode, sede, doctor]);
 
@@ -97,10 +128,14 @@ export default function ReservarPage() {
     dispatch({ type: "OPEN_MODAL" });
 
     const dateStr = date.toISOString().split("T")[0];
-    const data = await getSlots({ procedureCode, date: dateStr, headquarterId });
-
-    const filteredSlots = doctorId ? data.filter((s) => s.doctor.id === doctorId) : data;
-    dispatch({ type: "SET_TIME_SLOTS", payload: filteredSlots });
+    try {
+      const data = await getSlots({ procedureCode, date: dateStr, headquarterId });
+      const filteredSlots = doctorId ? data.filter((s) => s.doctor.id === doctorId) : data;
+      dispatch({ type: "SET_TIME_SLOTS", payload: filteredSlots });
+    } catch (err) {
+      setApiError({ type: "slots", message: "No se pudieron cargar los horarios disponibles." });
+      setPendingFetch({ type: "slots", procedureCode, date: dateStr, headquarterId, doctorId });
+    }
   };
 
   const handleDateChange = (date) => {
@@ -124,6 +159,58 @@ export default function ReservarPage() {
     saveReservation(slot);
     dispatch({ type: "CLOSE_MODAL" });
     navigate("/confirmar-reserva");
+  };
+
+  const handleRetry = async () => {
+    if (!pendingFetch) return;
+    setIsRetrying(true);
+    try {
+      if (pendingFetch.type === "headquarters") {
+        const data = await getHeadquarters();
+        dispatch({ type: "SET_SEDES", payload: data });
+      } else if (pendingFetch.type === "doctors") {
+        const data = await getDoctors();
+        dispatch({ type: "SET_DOCTORS", payload: data });
+      } else if (pendingFetch.type === "procedures") {
+        const data = await getProcedures();
+        dispatch({ type: "SET_PROCEDURES", payload: data });
+      } else if (pendingFetch.type === "slots") {
+        const data = await getSlots({
+          procedureCode: pendingFetch.procedureCode,
+          date: pendingFetch.date,
+          headquarterId: pendingFetch.headquarterId,
+        });
+        const filteredSlots = pendingFetch.doctorId
+          ? data.filter((s) => s.doctor.id === pendingFetch.doctorId)
+          : data;
+        dispatch({ type: "SET_TIME_SLOTS", payload: filteredSlots });
+      }
+      setApiError(null);
+      setPendingFetch(null);
+    } catch (err) {
+      // El error sigue, el banner permanece visible
+    } finally {
+      setIsRetrying(false);
+    }
+  };
+
+  const handleUseMock = () => {
+    if (!pendingFetch) return;
+    if (pendingFetch.type === "headquarters") {
+      dispatch({ type: "SET_SEDES", payload: getHeadquartersMock() });
+    } else if (pendingFetch.type === "doctors") {
+      dispatch({ type: "SET_DOCTORS", payload: getDoctorsMock() });
+    } else if (pendingFetch.type === "procedures") {
+      dispatch({ type: "SET_PROCEDURES", payload: getProceduresMock() });
+    } else if (pendingFetch.type === "slots") {
+      const mockData = getSlotsMock();
+      const filteredSlots = pendingFetch.doctorId
+        ? mockData.filter((s) => s.doctor.id === pendingFetch.doctorId)
+        : mockData;
+      dispatch({ type: "SET_TIME_SLOTS", payload: filteredSlots });
+    }
+    setApiError(null);
+    setPendingFetch(null);
   };
 
   const availableSedes = doctor
@@ -307,6 +394,15 @@ export default function ReservarPage() {
         slot={slot}
         onReset={handleReset}
         onContinue={handleContinue}
+      />
+
+      <ApiErrorModal
+        isOpen={!!apiError}
+        onClose={() => { setApiError(null); setPendingFetch(null); }}
+        message={apiError?.message}
+        onRetry={handleRetry}
+        onUseMock={handleUseMock}
+        isRetrying={isRetrying}
       />
     </PageLayout>
   );
