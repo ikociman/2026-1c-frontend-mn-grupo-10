@@ -1,4 +1,3 @@
-import React from "react";
 import Button from "../../ui/Button.jsx"; // Ajustá la ruta según tu estructura
 import styles from "./FilterPanel.module.css";
 

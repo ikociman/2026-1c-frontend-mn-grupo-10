@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import doctorImage from "../../assets/doctor.png";
-import { useUserRole } from "../../contexts/UserRoleContext";
+import { useUserRole } from "../../contexts/useUserRole";
 import { CalendarIcon } from "../icons/Icons";
 import { Container } from "../ui";
 import buttonStyles from "../ui/Button.module.css";

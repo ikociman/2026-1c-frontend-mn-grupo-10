@@ -1,0 +1,40 @@
+.controls {
+  max-width: 22rem;
+}
+
+.statCard {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.08));
+}
+
+.statCard h3 {
+  margin: 0 0 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.statValue {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.statValue span {
+  color: var(--color-primary);
+  font-size: clamp(2.75rem, 7vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.statValue small {
+  margin-bottom: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}

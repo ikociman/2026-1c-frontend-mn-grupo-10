@@ -87,7 +87,7 @@ export default function SchedulerPage() {
     );
   };
 
-  const handleRescheduleConfirm = ({ date, reason }) => {
+  const handleRescheduleConfirm = ({ date }) => {
     setAppointmentsList((prevList) =>
         prevList.map((app) => app.dni === selectedAppointment.dni && app.time === selectedAppointment.time
             ? { ...app, date, status: "En espera" }

@@ -5,7 +5,7 @@ import {
   SpecialtiesGrid,
 } from "../../components/home/index.js";
 import DoctorHomeSummary from "../../components/home/DoctorHomeSummary.jsx";
-import { useUserRole } from "../../contexts/UserRoleContext.jsx";
+import { useUserRole } from "../../contexts/useUserRole";
 import styles from "./Home.module.css";
 
 export default function Home() {

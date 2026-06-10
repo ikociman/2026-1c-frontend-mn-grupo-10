@@ -1,0 +1,13 @@
+.content {
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+.displaySection {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

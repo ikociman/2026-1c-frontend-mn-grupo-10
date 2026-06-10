@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-
-const UserRoleContext = createContext(null);
+import { UserRoleContext } from "./userRoleContextValue";
 
 const DOCTOR_PATHS = ["/availabilities", "/scheduler"];
 const PATIENT_PATHS = ["/appointments", "/reservar", "/confirmar-reserva", "/reserva-confirmada"];
@@ -50,12 +49,3 @@ export function UserRoleProvider({ children }) {
   );
 }
 
-export function useUserRole() {
-  const context = useContext(UserRoleContext);
-
-  if (!context) {
-    throw new Error("useUserRole debe usarse dentro de UserRoleProvider");
-  }
-
-  return context;
-}
