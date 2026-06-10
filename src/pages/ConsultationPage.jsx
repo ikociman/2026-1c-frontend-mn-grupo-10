@@ -33,7 +33,7 @@ const ConsultationPage = () => {
       setIsLoading(true);
 
       try {
-        const response = await axios.get(`http://38.242.222.157:3219/appointments/${id}`);
+        const response = await axios.get(`${import.meta.env.VITE_BASEURL_BACKEND}/appointments/${id}`);
         setConsultationData(response.data);
       } catch (err) {
         console.warn("Backend no disponible o error en la petición. Usando datos Mock.", err);

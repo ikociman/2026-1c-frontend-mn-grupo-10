@@ -1,7 +1,7 @@
 import axios from "axios";
 import { mockTimeSlots } from "../mocks/reservaData.js";
 
-const API_BASE_URL = "http://38.242.222.157:3219";
+const API_BASE_URL = import.meta.env.VITE_BASEURL_BACKEND;
 
 export async function getSlots({ procedureCode, date, headquarterId }) {
     try {
