@@ -48,7 +48,7 @@
 
 .table {
   width: 100%;
-  min-width: 62rem;
+  min-width: 0;
   border-collapse: collapse;
   color: var(--color-on-surface);
 }

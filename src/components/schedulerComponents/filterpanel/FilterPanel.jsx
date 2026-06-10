@@ -24,7 +24,7 @@ export default function FilterPanel({ draftFilters, setDraftFilters, onApply, on
                 <label className={styles.field}>
                     <span className={styles.fieldLabel}>Sede</span>
                     <select name="sede" value={draftFilters.sede} onChange={handleChange}>
-                        <option value="Todas las sedes">Todas las sedes</option>
+                        <option value="Todas las sedes">Todas</option>
                         <option value="Palermo">Palermo</option>
                         <option value="Caballito">Caballito</option>
                     </select>

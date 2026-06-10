@@ -19,10 +19,9 @@
 .actionsContainer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  min-width: 13.5rem;
+  justify-content: flex-start;
+  gap: 2rem;
+  width: auto;
 }
 
 .primaryActionWrap {
@@ -51,13 +50,13 @@
   border: none;
   background: transparent;
   color: #64748b;
-  font-size: 1.3rem;
+  font-size: 1rem;
   cursor: pointer;
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
   display: inline-flex;
-  align-items: center;
+  align-items: left;
   justify-content: center;
   padding: 0;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -66,4 +65,9 @@
 .rowMenuAction:hover {
   background-color: #f1f5f9;
   color: #1f4dbf;
+}
+
+.rowMenuAction span {
+  display: inline-block;
+  transform: translateX(-10px);
 }

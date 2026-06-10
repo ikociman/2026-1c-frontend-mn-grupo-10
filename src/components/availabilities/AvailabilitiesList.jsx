@@ -29,7 +29,7 @@ export default function AvailabilitiesList({ availabilityEntries, headquartersBy
               <h2 id={`day-${group.day.value}`}>{group.day.label}</h2>
             </div>
             <span className={styles.countBadge}>
-              {group.entries.length} {group.entries.length === 1 ? "bloque" : "bloques"}
+              {group.entries.length} {group.entries.length === 1 ? "franja horaria" : "franjas horarias"}
             </span>
           </div>
           <ul className={styles.list} role="list">
