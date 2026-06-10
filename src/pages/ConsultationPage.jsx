@@ -50,12 +50,6 @@ const ConsultationPage = () => {
 
   const getAppointmentStatusInfo = (state) => {
     switch (state) {
-      case "RESERVED":
-        return {
-          label: "Reservado",
-          badgeClass: styles.badgeReserved,
-          dotClass: styles.dotReserved,
-        };
       case "CONFIRMED":
         return {
           label: "Confirmado",
@@ -74,7 +68,7 @@ const ConsultationPage = () => {
           badgeClass: styles.badgeDone,
           dotClass: styles.dotDone,
         };
-      case "AWAITING_PATIENT_CONFIRMATION":
+      case "RESERVED":
         return {
           label: "Esperando Confirmación",
           badgeClass: styles.badgeAwaiting,

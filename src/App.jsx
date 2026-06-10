@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Home from "./pages/Home.jsx";
+import Home from "./pages/homePage/Home.jsx";
 import NotificationsPage from "./pages/NotificationsPage";
 import ConsultationPage from "./pages/ConsultationPage";
 import AvailabilityPage from "./pages/assumaryAvailabilities/AvailabilityPage";

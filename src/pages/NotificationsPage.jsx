@@ -135,11 +135,6 @@ const NotificationsPage = () => {
               </p>
             )}
           </div>
-
-          <div className={styles.cardsGrid}>
-            <CheckupCard />
-            <TelemedicineCard />
-          </div>
         </main>
       </Container>
     </PageLayout>

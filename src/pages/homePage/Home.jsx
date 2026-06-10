@@ -1,11 +1,11 @@
-import PageLayout from "../components/layout/PageLayout";
+import PageLayout from "../../components/layout/PageLayout.jsx";
 import {
   DashboardSummary,
   Hero,
   SpecialtiesGrid,
-} from "../components/home";
-import DoctorHomeSummary from "../components/home/DoctorHomeSummary";
-import { useUserRole } from "../contexts/UserRoleContext";
+} from "../../components/home/index.js";
+import DoctorHomeSummary from "../../components/home/DoctorHomeSummary.jsx";
+import { useUserRole } from "../../contexts/UserRoleContext.jsx";
 import styles from "./Home.module.css";
 
 export default function Home() {

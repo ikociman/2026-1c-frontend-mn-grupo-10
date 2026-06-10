@@ -6,7 +6,9 @@ export default function PageLayout({ children }) {
   return (
     <div className={styles.appContainer}>
       <Header />
-      {children}
+        <div className={styles.contentContainer}>
+            {children}
+        </div>
       <Footer />
     </div>
   );
