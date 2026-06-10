@@ -88,6 +88,16 @@
     margin: 0 0.75rem;
 }
 
+.stepWrapper {
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.stepWrapper:last-child {
+    flex: 0;
+}
+
 .section {
     margin-bottom: 2rem;
 }
