@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "./SchedulerMetrics.module.css";
 
 export default function SchedulerMetrics({ totalCount, waitingCount }) {

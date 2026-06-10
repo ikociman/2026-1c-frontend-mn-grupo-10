@@ -3,7 +3,8 @@
 }
 
 .title {
-  font-size: 2.5rem;
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-line-height);
   font-weight: 700;
   margin: 0 0 0.5rem 0;
   color: var(--color-on-surface);
@@ -11,7 +12,7 @@
 }
 
 .subtitle {
-  font-size: 1.125rem;
+  font-size: var(--page-subtitle-size);
   color: var(--color-text-muted);
   margin: 0;
 }

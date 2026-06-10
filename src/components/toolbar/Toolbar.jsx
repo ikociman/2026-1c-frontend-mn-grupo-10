@@ -1,4 +1,3 @@
-import React from "react";
 import Button from "../ui/Button.jsx";
 import styles from "./Toolbar.module.css";
 

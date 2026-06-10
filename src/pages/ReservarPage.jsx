@@ -24,8 +24,9 @@ function saveReservation(slot) {
 export default function ReservarPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const pendingSearchRef = useRef(searchParams.get("busqueda")?.trim() || "");
-  const [specialtyHint, setSpecialtyHint] = useState(pendingSearchRef.current);
+  const initialPendingSearch = searchParams.get("busqueda")?.trim() || "";
+  const pendingSearchRef = useRef(initialPendingSearch);
+  const [specialtyHint, setSpecialtyHint] = useState(initialPendingSearch);
   const [sedesData, setSedesData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [sedeSeleccionada, setSedeSeleccionada] = useState("");
@@ -75,24 +76,22 @@ export default function ReservarPage() {
   }, [sedeSeleccionada]);
 
   useEffect(() => {
-    if (procedimientoSeleccionado) {
-      setFechaSeleccionada(null);
-      setSlotSeleccionado(null);
-    }
-  }, [procedimientoSeleccionado]);
-
-  useEffect(() => {
     if (isManualSelectionRef.current) {
       isManualSelectionRef.current = false;
       return;
     }
 
     if (searchTerm.trim().length < 2) {
-      setSuggestions([]);
-      return;
+      const timer = setTimeout(() => {
+        setSuggestions([]);
+        setIsSearching(false);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
-    setIsSearching(true);
+    const searchingTimer = setTimeout(() => {
+      setIsSearching(true);
+    }, 0);
 
     const timer = setTimeout(() => {
       const filtered = procedimientos.filter((proc) =>
@@ -102,7 +101,10 @@ export default function ReservarPage() {
       setIsSearching(false);
     }, 500);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(searchingTimer);
+      clearTimeout(timer);
+    };
   }, [searchTerm, sedeSeleccionada]);
 
   const handleSelectProcedure = (procedure) => {
@@ -110,6 +112,8 @@ export default function ReservarPage() {
     setSearchTerm(procedure.name);
     setSuggestions([]);
     setProcedimientoSeleccionado(procedure);
+    setFechaSeleccionada(null);
+    setSlotSeleccionado(null);
   };
 
   const handleDateChange = (date) => {

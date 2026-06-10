@@ -3,10 +3,8 @@ import { CheckCheck } from "lucide-react";
 import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
 import {
-  CheckupCard,
   NotificationItem,
   NotificationItemSkeleton,
-  TelemedicineCard,
 } from "../components/NotificationPage";
 import {
   NOTIFICATIONS_LIST,

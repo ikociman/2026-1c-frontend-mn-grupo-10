@@ -91,14 +91,14 @@
   height: 0.5rem;
   border: none;
   border-radius: 999px;
-  background: #cbd5e1;
+  background: var(--color-border);
   cursor: pointer;
   padding: 0;
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .dot:hover {
-  background: #94a3b8;
+  background: var(--color-text-muted);
 }
 
 .dot:focus-visible {
@@ -115,7 +115,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 999px;
-  background-color: #e2e8f0;
+  background-color: var(--color-border);
 }
 
 .pulse {

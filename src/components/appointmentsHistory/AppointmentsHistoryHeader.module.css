@@ -6,7 +6,8 @@
 }
 
 .pageHeader h1 {
-  font-size: 1.875rem;
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-line-height);
   font-weight: 700;
   margin: 0 0 0.5rem 0;
   color: var(--color-on-surface);
@@ -15,7 +16,7 @@
 .pageHeader p {
   color: var(--color-text-muted);
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--page-subtitle-size);
 }
 
 @media (min-width: 768px) {

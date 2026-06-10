@@ -13,7 +13,7 @@
 }
 
 .unread {
-  background-color: #eff6ff; /* Azul muy clarito */
+  background-color: var(--secondary-hover);
 }
 
 .lastItem {
@@ -77,7 +77,7 @@
 
 .description {
   font-size: 1rem;
-  color: #334155;
+  color: var(--color-on-background);
   margin: 0;
   line-height: 1.5;
 }

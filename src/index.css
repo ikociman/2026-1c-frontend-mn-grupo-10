@@ -11,9 +11,16 @@
   --color-border: #e2e8f0;
   --color-background: #fdfdfd;
   --color-text-muted: #64748b;
+  --color-soft-surface: #f8fafc;
+  --color-danger: #ba1a1a;
+  --color-danger-surface: #ffdad6;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --secondary-hover: #eef2ff;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08), 0 8px 20px rgba(30, 58, 138, 0.05);
+  --page-title-size: 2rem;
+  --page-title-line-height: 1.15;
+  --page-subtitle-size: 1rem;
 }
 
 * {
@@ -55,8 +62,8 @@ select {
 
 h1 {
   margin: 0 0 0.5rem;
-  font-size: 2rem;
-  line-height: 1.1;
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-line-height);
   font-weight: 700;
 }
 
