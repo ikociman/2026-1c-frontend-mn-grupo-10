@@ -10,7 +10,7 @@ export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!date) {
-            setError("Por favor, seleccioná una fecha válida.");
+            setError("Por favor, selecciona una fecha válida.");
             return;
         }
         setError("");

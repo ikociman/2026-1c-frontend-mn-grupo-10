@@ -5,8 +5,8 @@ export const SPECIALTIES = [
     bookingSearch: 'Cardiología',
     description: 'Diagnóstico y tratamiento del corazón y sistema cardiovascular.',
     image:
-      'https://images.unsplash.com/photo-1538108149393-fbbd831ddf10?w=400&h=280&fit=crop',
-    imageAlt: 'Estetoscopio médico',
+      'https://cardiovaschn.com/wp-content/uploads/2021/08/servicios_cardiologia.jpg',
+    imageAlt: 'Corazón',
   },
   {
     id: 'pediatrics',
@@ -32,7 +32,7 @@ export const SPECIALTIES = [
     bookingSearch: 'Cirugía General',
     description: 'Procedimientos quirúrgicos con tecnología de vanguardia.',
     image:
-      'https://images.unsplash.com/photo-1551190822-a933c3a9f0e8?w=400&h=280&fit=crop',
+      'https://www.operarme.es/storage/media/noticias/imagenes-medicas/cirugia-en-quirofano.jpg',
     imageAlt: 'Quirófano moderno',
   },
 ];
