@@ -53,6 +53,7 @@ export default function ReservarPage() {
   const [isDoctorSearching, setIsDoctorSearching] = useState(false);
   const isDoctorManualSelectionRef = useRef(false);
   const [doctorSeleccionado, setDoctorSeleccionado] = useState(null);
+  const [doctorProcedimientoSeleccionado, setDoctorProcedimientoSeleccionado] = useState(null);
   const [doctorSedeSeleccionada, setDoctorSedeSeleccionada] = useState("");
   const [doctorFechaSeleccionada, setDoctorFechaSeleccionada] = useState(null);
 
@@ -75,6 +76,16 @@ export default function ReservarPage() {
     };
     loadDoctors();
   }, [bookingMode]);
+
+  useEffect(() => {
+    if (!doctorSeleccionado) return;
+
+    const loadProcedures = async () => {
+      const data = await getProcedures();
+      setProceduresData(data);
+    };
+    loadProcedures();
+  }, [doctorSeleccionado]);
 
   useEffect(() => {
     if (!sedeSeleccionada) return;
@@ -176,6 +187,13 @@ export default function ReservarPage() {
     setDoctorSearchTerm(doctor.name);
     setDoctorSuggestions([]);
     setDoctorSeleccionado(doctor);
+    setDoctorProcedimientoSeleccionado(null);
+    setDoctorSedeSeleccionada("");
+    setDoctorFechaSeleccionada(null);
+  };
+
+  const handleDoctorProcedimientoChange = (event) => {
+    setDoctorProcedimientoSeleccionado(event.target.value);
     setDoctorSedeSeleccionada("");
     setDoctorFechaSeleccionada(null);
   };
@@ -192,19 +210,13 @@ export default function ReservarPage() {
     setSlotSeleccionado(null);
 
     const dateStr = date.toISOString().split("T")[0];
-    
-    const slotsPromises = doctorSeleccionado.proceduresCodes.map((code) =>
-      getSlots({
-        procedureCode: code,
-        date: dateStr,
-        headquarterId: doctorSedeSeleccionada,
-      })
-    );
-    
-    const results = await Promise.all(slotsPromises);
-    const allSlots = results.flat();
-    const filteredSlots = allSlots.filter((slot) => slot.doctor.id === doctorSeleccionado.id);
-    
+    const data = await getSlots({
+      procedureCode: doctorProcedimientoSeleccionado,
+      date: dateStr,
+      headquarterId: doctorSedeSeleccionada,
+    });
+
+    const filteredSlots = data.filter((slot) => slot.doctor.id === doctorSeleccionado.id);
     setTimeSlots(filteredSlots);
     setIsLoadingSlots(false);
   };
@@ -245,6 +257,7 @@ export default function ReservarPage() {
     setDoctorSearchTerm("");
     setDoctorSuggestions([]);
     setDoctorSeleccionado(null);
+    setDoctorProcedimientoSeleccionado(null);
     setDoctorSedeSeleccionada("");
     setDoctorFechaSeleccionada(null);
   };
@@ -266,7 +279,13 @@ export default function ReservarPage() {
     ? sedesData.filter((s) => doctorSeleccionado.headquartersIds.includes(s.id))
     : [];
 
+  const doctorProcedimientos = doctorSeleccionado && proceduresData.length > 0
+    ? proceduresData.filter((p) => doctorSeleccionado.proceduresCodes.includes(p.code))
+    : [];
+
   const doctorSedeNombre = doctorSedes.find((s) => s.id === doctorSedeSeleccionada)?.name || "";
+
+  const doctorProcedimientoNombre = doctorProcedimientos.find((p) => p.code === doctorProcedimientoSeleccionado)?.name || "";
 
   const getPasoActivo = () => {
     if (!sedeSeleccionada) return 1;
@@ -278,8 +297,9 @@ export default function ReservarPage() {
 
   const getPasoActivoDoctor = () => {
     if (!doctorSeleccionado) return 1;
-    if (!doctorSedeSeleccionada) return 2;
-    return 3;
+    if (!doctorProcedimientoSeleccionado) return 2;
+    if (!doctorSedeSeleccionada) return 3;
+    return 4;
   };
 
   const pasoActivoDoctor = getPasoActivoDoctor();
@@ -396,12 +416,19 @@ export default function ReservarPage() {
                 <div className={styles.stepLine} />
                 <div className={`${styles.step} ${pasoActivoDoctor >= 2 ? styles.stepActive : ""}`}>
                   <div className={styles.stepIcon}>
-                    {pasoActivoDoctor > 2 ? <CheckCircle2 size={18} /> : <MapPin size={18} />}
+                    {pasoActivoDoctor > 2 ? <CheckCircle2 size={18} /> : <Stethoscope size={18} />}
+                  </div>
+                  <span className={styles.stepLabel}>Procedimiento</span>
+                </div>
+                <div className={styles.stepLine} />
+                <div className={`${styles.step} ${pasoActivoDoctor >= 3 ? styles.stepActive : ""}`}>
+                  <div className={styles.stepIcon}>
+                    {pasoActivoDoctor > 3 ? <CheckCircle2 size={18} /> : <MapPin size={18} />}
                   </div>
                   <span className={styles.stepLabel}>Sede</span>
                 </div>
                 <div className={styles.stepLine} />
-                <div className={`${styles.step} ${pasoActivoDoctor >= 3 ? styles.stepActive : ""}`}>
+                <div className={`${styles.step} ${pasoActivoDoctor >= 4 ? styles.stepActive : ""}`}>
                   <div className={styles.stepIcon}>
                     <Calendar size={18} />
                   </div>
@@ -429,8 +456,32 @@ export default function ReservarPage() {
               {doctorSeleccionado && (
                 <div className={styles.section}>
                   <div className={styles.sectionHeader}>
+                    <Stethoscope size={18} className={styles.sectionIcon} aria-hidden="true" />
+                    <h2 className={styles.sectionTitle}>2. Seleccioná un procedimiento</h2>
+                  </div>
+                  <p className={styles.sectionDescription}>
+                    Elegí el procedimiento que querés realizar con el doctor.
+                  </p>
+                  <select
+                    className={styles.select}
+                    value={doctorProcedimientoSeleccionado}
+                    onChange={handleDoctorProcedimientoChange}
+                  >
+                    <option value="">Elegí un procedimiento...</option>
+                    {doctorProcedimientos.map((proc) => (
+                      <option key={proc.code} value={proc.code}>
+                        {proc.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {doctorSeleccionado && doctorProcedimientoSeleccionado && (
+                <div className={styles.section}>
+                  <div className={styles.sectionHeader}>
                     <MapPin size={18} className={styles.sectionIcon} aria-hidden="true" />
-                    <h2 className={styles.sectionTitle}>2. Seleccioná una sede</h2>
+                    <h2 className={styles.sectionTitle}>3. Seleccioná una sede</h2>
                   </div>
                   <p className={styles.sectionDescription}>
                     Elegí el centro médico donde atiende el doctor.
@@ -443,11 +494,11 @@ export default function ReservarPage() {
                 </div>
               )}
 
-              {doctorSeleccionado && doctorSedeSeleccionada && (
+              {doctorSeleccionado && doctorProcedimientoSeleccionado && doctorSedeSeleccionada && (
                 <div className={styles.section}>
                   <div className={styles.sectionHeader}>
                     <Calendar size={18} className={styles.sectionIcon} aria-hidden="true" />
-                    <h2 className={styles.sectionTitle}>3. Elegí fecha</h2>
+                    <h2 className={styles.sectionTitle}>4. Elegí fecha</h2>
                   </div>
                   <p className={styles.sectionDescription}>
                     Seleccioná un día disponible para la consulta.
@@ -473,7 +524,7 @@ export default function ReservarPage() {
         isLoading={isLoadingSlots}
         onSelectSlot={handleSelectSlot}
         sede={bookingMode === 'doctor' ? doctorSedeNombre : sedeNombre}
-        procedimiento={procedimientoSeleccionado?.name}
+        procedimiento={bookingMode === 'doctor' ? doctorProcedimientoNombre : procedimientoSeleccionado?.name}
         doctor={doctorSeleccionado}
         slot={slotSeleccionado}
         onReset={handleReset}
