@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Calendar, CheckCircle2, MapPin, Stethoscope } from "lucide-react";
 import {
+  BookingModeSwitch,
   DatePicker,
   ProcedureSearch,
   SedeList,
@@ -42,6 +43,7 @@ export default function ReservarPage() {
   const [timeSlots, setTimeSlots] = useState([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [slotSeleccionado, setSlotSeleccionado] = useState(null);
+  const [bookingMode, setBookingMode] = useState('procedure');
 
     useEffect(() => {
         const loadSedes = async () => {
@@ -180,6 +182,11 @@ export default function ReservarPage() {
 
   const pasoActivo = getPasoActivo();
 
+  const handleModeChange = (newMode) => {
+    setBookingMode(newMode);
+    resetBookingForm();
+  };
+
   return (
     <PageLayout>
       <Container>
@@ -190,6 +197,8 @@ export default function ReservarPage() {
               Seleccioná una sede, un procedimiento y elegí el horario que más te convenga.
             </p>
           </div>
+
+          <BookingModeSwitch mode={bookingMode} onModeChange={handleModeChange} />
 
           {specialtyHint && !sedeSeleccionada && (
             <p className={styles.specialtyHint} role="status">
@@ -222,7 +231,7 @@ export default function ReservarPage() {
 
           {isLoading ? (
             <SedeListSkeleton />
-          ) : (
+          ) : bookingMode === 'procedure' ? (
             <>
               <div className={styles.section}>
                 <div className={styles.sectionHeader}>
@@ -271,6 +280,10 @@ export default function ReservarPage() {
                 </div>
               )}
             </>
+          ) : (
+            <div className={styles.emptyState}>
+              <p>Reserva por doctor - Próximamente</p>
+            </div>
           )}
         </main>
       </Container>

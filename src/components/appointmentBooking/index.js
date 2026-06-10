@@ -1,3 +1,4 @@
+export { default as BookingModeSwitch } from "./BookingModeSwitch";
 export { default as DatePicker } from "./DatePicker";
 export { default as DoctorSlotsList } from "./DoctorSlotsList";
 export { default as ProcedureSearch } from "./ProcedureSearch";
