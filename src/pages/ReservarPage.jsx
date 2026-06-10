@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Calendar, CheckCircle2, MapPin, Stethoscope } from "lucide-react";
+import { Calendar, CheckCircle2, MapPin, Stethoscope, UserCircle } from "lucide-react";
 import {
   BookingModeSwitch,
   DatePicker,
+  DoctorDatePicker,
+  DoctorSearch,
   ProcedureSearch,
   SedeList,
   SedeListSkeleton,
@@ -13,6 +15,7 @@ import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
 import { getHeadquarters } from "../services/headquartersService";
 import { getProcedures } from "../services/proceduresService";
+import { getDoctors } from "../services/doctorsService";
 import styles from "./ReservarPage.module.css";
 import { getSlots } from "../services/slotsService";
 
@@ -44,6 +47,14 @@ export default function ReservarPage() {
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [slotSeleccionado, setSlotSeleccionado] = useState(null);
   const [bookingMode, setBookingMode] = useState('procedure');
+  const [doctorsData, setDoctorsData] = useState([]);
+  const [doctorSearchTerm, setDoctorSearchTerm] = useState("");
+  const [doctorSuggestions, setDoctorSuggestions] = useState([]);
+  const [isDoctorSearching, setIsDoctorSearching] = useState(false);
+  const isDoctorManualSelectionRef = useRef(false);
+  const [doctorSeleccionado, setDoctorSeleccionado] = useState(null);
+  const [doctorSedeSeleccionada, setDoctorSedeSeleccionada] = useState("");
+  const [doctorFechaSeleccionada, setDoctorFechaSeleccionada] = useState(null);
 
     useEffect(() => {
         const loadSedes = async () => {
@@ -54,6 +65,16 @@ export default function ReservarPage() {
         };
         loadSedes();
     }, []);
+
+  useEffect(() => {
+    if (bookingMode !== 'doctor') return;
+
+    const loadDoctors = async () => {
+      const data = await getDoctors();
+      setDoctorsData(data);
+    };
+    loadDoctors();
+  }, [bookingMode]);
 
   useEffect(() => {
     if (!sedeSeleccionada) return;
@@ -119,11 +140,73 @@ export default function ReservarPage() {
     return () => clearTimeout(timer);
   }, [searchTerm, sedeSeleccionada, proceduresData]);
 
+  useEffect(() => {
+    if (isDoctorManualSelectionRef.current) {
+      isDoctorManualSelectionRef.current = false;
+      return;
+    }
+
+    if (doctorSearchTerm.trim().length < 2) {
+      setDoctorSuggestions([]);
+      return;
+    }
+
+    setIsDoctorSearching(true);
+
+    const timer = setTimeout(() => {
+      const filtered = doctorsData.filter((doc) =>
+        doc.name.toLowerCase().includes(doctorSearchTerm.toLowerCase()),
+      );
+      setDoctorSuggestions(filtered);
+      setIsDoctorSearching(false);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [doctorSearchTerm, doctorsData]);
+
   const handleSelectProcedure = (procedure) => {
     isManualSelectionRef.current = true;
     setSearchTerm(procedure.name);
     setSuggestions([]);
     setProcedimientoSeleccionado(procedure);
+  };
+
+  const handleSelectDoctor = (doctor) => {
+    isDoctorManualSelectionRef.current = true;
+    setDoctorSearchTerm(doctor.name);
+    setDoctorSuggestions([]);
+    setDoctorSeleccionado(doctor);
+    setDoctorSedeSeleccionada("");
+    setDoctorFechaSeleccionada(null);
+  };
+
+  const handleDoctorSedeChange = (event) => {
+    setDoctorSedeSeleccionada(event.target.value);
+    setDoctorFechaSeleccionada(null);
+  };
+
+  const handleDoctorDateChange = async (date) => {
+    setDoctorFechaSeleccionada(date);
+    setIsModalOpen(true);
+    setIsLoadingSlots(true);
+    setSlotSeleccionado(null);
+
+    const dateStr = date.toISOString().split("T")[0];
+    
+    const slotsPromises = doctorSeleccionado.proceduresCodes.map((code) =>
+      getSlots({
+        procedureCode: code,
+        date: dateStr,
+        headquarterId: doctorSedeSeleccionada,
+      })
+    );
+    
+    const results = await Promise.all(slotsPromises);
+    const allSlots = results.flat();
+    const filteredSlots = allSlots.filter((slot) => slot.doctor.id === doctorSeleccionado.id);
+    
+    setTimeSlots(filteredSlots);
+    setIsLoadingSlots(false);
   };
 
   const handleDateChange = async (date) => {
@@ -159,6 +242,11 @@ export default function ReservarPage() {
     setFechaSeleccionada(null);
     setSlotSeleccionado(null);
     setIsModalOpen(false);
+    setDoctorSearchTerm("");
+    setDoctorSuggestions([]);
+    setDoctorSeleccionado(null);
+    setDoctorSedeSeleccionada("");
+    setDoctorFechaSeleccionada(null);
   };
 
   const handleReset = () => {
@@ -174,6 +262,12 @@ export default function ReservarPage() {
 
   const sedeNombre = sedesData.find((s) => s.id === sedeSeleccionada)?.name || "";
 
+  const doctorSedes = doctorSeleccionado
+    ? sedesData.filter((s) => doctorSeleccionado.headquartersIds.includes(s.id))
+    : [];
+
+  const doctorSedeNombre = doctorSedes.find((s) => s.id === doctorSedeSeleccionada)?.name || "";
+
   const getPasoActivo = () => {
     if (!sedeSeleccionada) return 1;
     if (!procedimientoSeleccionado) return 2;
@@ -181,6 +275,14 @@ export default function ReservarPage() {
   };
 
   const pasoActivo = getPasoActivo();
+
+  const getPasoActivoDoctor = () => {
+    if (!doctorSeleccionado) return 1;
+    if (!doctorSedeSeleccionada) return 2;
+    return 3;
+  };
+
+  const pasoActivoDoctor = getPasoActivoDoctor();
 
   const handleModeChange = (newMode) => {
     setBookingMode(newMode);
@@ -206,28 +308,30 @@ export default function ReservarPage() {
             </p>
           )}
 
-          <div className={styles.stepper} aria-label="Pasos de reserva">
-            <div className={`${styles.step} ${pasoActivo >= 1 ? styles.stepActive : ""}`}>
-              <div className={styles.stepIcon}>
-                {pasoActivo > 1 ? <CheckCircle2 size={18} /> : <MapPin size={18} />}
+          {bookingMode === 'procedure' && (
+            <div className={styles.stepper} aria-label="Pasos de reserva">
+              <div className={`${styles.step} ${pasoActivo >= 1 ? styles.stepActive : ""}`}>
+                <div className={styles.stepIcon}>
+                  {pasoActivo > 1 ? <CheckCircle2 size={18} /> : <MapPin size={18} />}
+                </div>
+                <span className={styles.stepLabel}>Sede</span>
               </div>
-              <span className={styles.stepLabel}>Sede</span>
-            </div>
-            <div className={styles.stepLine} />
-            <div className={`${styles.step} ${pasoActivo >= 2 ? styles.stepActive : ""}`}>
-              <div className={styles.stepIcon}>
-                {pasoActivo > 2 ? <CheckCircle2 size={18} /> : <Stethoscope size={18} />}
+              <div className={styles.stepLine} />
+              <div className={`${styles.step} ${pasoActivo >= 2 ? styles.stepActive : ""}`}>
+                <div className={styles.stepIcon}>
+                  {pasoActivo > 2 ? <CheckCircle2 size={18} /> : <Stethoscope size={18} />}
+                </div>
+                <span className={styles.stepLabel}>Procedimiento</span>
               </div>
-              <span className={styles.stepLabel}>Procedimiento</span>
-            </div>
-            <div className={styles.stepLine} />
-            <div className={`${styles.step} ${pasoActivo >= 3 ? styles.stepActive : ""}`}>
-              <div className={styles.stepIcon}>
-                <Calendar size={18} />
+              <div className={styles.stepLine} />
+              <div className={`${styles.step} ${pasoActivo >= 3 ? styles.stepActive : ""}`}>
+                <div className={styles.stepIcon}>
+                  <Calendar size={18} />
+                </div>
+                <span className={styles.stepLabel}>Fecha y hora</span>
               </div>
-              <span className={styles.stepLabel}>Fecha y hora</span>
             </div>
-          </div>
+          )}
 
           {isLoading ? (
             <SedeListSkeleton />
@@ -281,9 +385,82 @@ export default function ReservarPage() {
               )}
             </>
           ) : (
-            <div className={styles.emptyState}>
-              <p>Reserva por doctor - Próximamente</p>
-            </div>
+            <>
+              <div className={styles.stepper} aria-label="Pasos de reserva por doctor">
+                <div className={`${styles.step} ${pasoActivoDoctor >= 1 ? styles.stepActive : ""}`}>
+                  <div className={styles.stepIcon}>
+                    {pasoActivoDoctor > 1 ? <CheckCircle2 size={18} /> : <UserCircle size={18} />}
+                  </div>
+                  <span className={styles.stepLabel}>Doctor</span>
+                </div>
+                <div className={styles.stepLine} />
+                <div className={`${styles.step} ${pasoActivoDoctor >= 2 ? styles.stepActive : ""}`}>
+                  <div className={styles.stepIcon}>
+                    {pasoActivoDoctor > 2 ? <CheckCircle2 size={18} /> : <MapPin size={18} />}
+                  </div>
+                  <span className={styles.stepLabel}>Sede</span>
+                </div>
+                <div className={styles.stepLine} />
+                <div className={`${styles.step} ${pasoActivoDoctor >= 3 ? styles.stepActive : ""}`}>
+                  <div className={styles.stepIcon}>
+                    <Calendar size={18} />
+                  </div>
+                  <span className={styles.stepLabel}>Fecha</span>
+                </div>
+              </div>
+
+              <div className={styles.section}>
+                <div className={styles.sectionHeader}>
+                  <UserCircle size={18} className={styles.sectionIcon} aria-hidden="true" />
+                  <h2 className={styles.sectionTitle}>1. Buscá un doctor</h2>
+                </div>
+                <p className={styles.sectionDescription}>
+                  Escribí el nombre del doctor al que querés consultar.
+                </p>
+                <DoctorSearch
+                  searchTerm={doctorSearchTerm}
+                  onSearchChange={setDoctorSearchTerm}
+                  suggestions={doctorSuggestions}
+                  isLoading={isDoctorSearching}
+                  onSelectDoctor={handleSelectDoctor}
+                />
+              </div>
+
+              {doctorSeleccionado && (
+                <div className={styles.section}>
+                  <div className={styles.sectionHeader}>
+                    <MapPin size={18} className={styles.sectionIcon} aria-hidden="true" />
+                    <h2 className={styles.sectionTitle}>2. Seleccioná una sede</h2>
+                  </div>
+                  <p className={styles.sectionDescription}>
+                    Elegí el centro médico donde atiende el doctor.
+                  </p>
+                  <SedeList
+                    sedes={doctorSedes}
+                    value={doctorSedeSeleccionada}
+                    onChange={handleDoctorSedeChange}
+                  />
+                </div>
+              )}
+
+              {doctorSeleccionado && doctorSedeSeleccionada && (
+                <div className={styles.section}>
+                  <div className={styles.sectionHeader}>
+                    <Calendar size={18} className={styles.sectionIcon} aria-hidden="true" />
+                    <h2 className={styles.sectionTitle}>3. Elegí fecha</h2>
+                  </div>
+                  <p className={styles.sectionDescription}>
+                    Seleccioná un día disponible para la consulta.
+                  </p>
+                  <DoctorDatePicker
+                    value={doctorFechaSeleccionada}
+                    onChange={handleDoctorDateChange}
+                    availabilities={doctorSeleccionado.availabilities}
+                    headquarterId={doctorSedeSeleccionada}
+                  />
+                </div>
+              )}
+            </>
           )}
         </main>
       </Container>
@@ -291,12 +468,13 @@ export default function ReservarPage() {
       <TimeSlotsModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        fecha={fechaSeleccionada}
+        fecha={bookingMode === 'doctor' ? doctorFechaSeleccionada : fechaSeleccionada}
         slots={timeSlots}
         isLoading={isLoadingSlots}
         onSelectSlot={handleSelectSlot}
-        sede={sedeNombre}
+        sede={bookingMode === 'doctor' ? doctorSedeNombre : sedeNombre}
         procedimiento={procedimientoSeleccionado?.name}
+        doctor={doctorSeleccionado}
         slot={slotSeleccionado}
         onReset={handleReset}
         onContinue={handleContinue}
