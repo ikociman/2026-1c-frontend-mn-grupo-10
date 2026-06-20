@@ -84,6 +84,18 @@
   flex: 1;
 }
 
+.errorText,
+.emptyText {
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.errorText {
+  color: #ef4444;
+}
+
 @media (max-width: 640px) {
   .header {
     margin-bottom: 0.75rem;

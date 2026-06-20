@@ -5,6 +5,9 @@ import { UserRoleContext } from "./userRoleContextValue";
 const DOCTOR_PATHS = ["/availabilities", "/scheduler"];
 const PATIENT_PATHS = ["/appointments", "/reservar", "/confirmar-reserva", "/reserva-confirmada"];
 
+const PATIENT_USER_ID = import.meta.env.VITE_PATIENT_USER_ID || "patient-user-id";
+const DOCTOR_USER_ID = import.meta.env.VITE_DOCTOR_USER_ID || "doctor-user-id";
+
 function isDoctorPath(pathname) {
   return DOCTOR_PATHS.includes(pathname) || pathname.startsWith("/consultation/");
 }
@@ -39,6 +42,7 @@ export function UserRoleProvider({ children }) {
       role,
       isDoctor: role === "doctor",
       isPatient: role === "patient",
+      userId: role === "patient" ? PATIENT_USER_ID : DOCTOR_USER_ID,
       toggleRole,
     }),
     [role, toggleRole],

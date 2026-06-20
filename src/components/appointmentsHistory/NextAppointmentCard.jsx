@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarIcon } from "../icons/Icons";
 import { Card } from "../ui";
-import { PATIENT_APPOINTMENTS } from "../../mocks/patientAppointments.js";
+import { useUserRole } from "../../contexts/useUserRole";
+import { getAppointments } from "../../services/appointmentsService";
 import {
   formatPatientAppointmentDate,
   formatPatientAppointmentTime,
@@ -19,25 +20,51 @@ function PatientStatusChip({ label }) {
 }
 
 export default function NextAppointmentCard() {
+  const { userId } = useUserRole();
   const [isLoading, setIsLoading] = useState(true);
   const [appointment, setAppointment] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchNextAppointment = async () => {
       setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setAppointment(getNextPatientAppointment(PATIENT_APPOINTMENTS));
-      setIsLoading(false);
+      setError(null);
+      try {
+        const appointments = await getAppointments({ patientId: userId });
+        if (!cancelled) {
+          setAppointment(getNextPatientAppointment(appointments));
+        }
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
     };
 
     fetchNextAppointment();
-  }, []);
+    return () => { cancelled = true; };
+  }, [userId]);
 
   if (isLoading) {
     return (
       <div aria-busy="true" aria-live="polite" aria-label="Cargando próximo turno">
         <NextAppointmentCardSkeleton />
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card className={styles.card}>
+        <header className={styles.header}>
+          <CalendarIcon className={styles.headerIcon} />
+          <h2 className={styles.title}>Próximo Turno</h2>
+        </header>
+        <p className={styles.emptyState} role="alert">
+          No se pudo cargar el próximo turno.
+        </p>
+      </Card>
     );
   }
 

@@ -41,7 +41,7 @@ export default function Header() {
             {isPatient && (
               <>
                 <NavLink to="/reservar" className={navLinkClass}>
-                  Reservar turno
+                  Agendar turno
                 </NavLink>
                 <NavLink to="/appointments" className={navLinkClass}>
                   Mis citas
@@ -80,6 +80,7 @@ export default function Header() {
               variant="secondary"
               className={styles.switchBtn}
               onClick={toggleRole}
+              data-testid="role-toggle"
             >
               {isDoctor ? "Cambiar a paciente" : "Cambiar a médico"}
             </Button>

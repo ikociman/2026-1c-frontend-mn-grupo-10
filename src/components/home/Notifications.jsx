@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  NOTIFICATIONS_LIST,
-  getUnreadCount,
-} from '../../mocks/notifications.js';
+import { useUserRole } from '../../contexts/useUserRole';
+import { getNotifications } from '../../services/notificationsService';
 import { getNotificationIcon } from '../../utils/notificationIcons';
+import { getUnreadCount, mapApiNotification } from '../../utils/notifications';
 import { NotificationItemSkeleton } from '../NotificationPage';
 import NotificationItem from '../NotificationPage/NotificationItem';
 import styles from './Notifications.module.css';
@@ -13,21 +12,31 @@ const PREVIEW_LIMIT = 3;
 const SKELETON_ITEMS = [1, 2, 3];
 
 export default function Notifications() {
+  const { userId } = useUserRole();
   const [isLoading, setIsLoading] = useState(true);
-  const [notifications, setNotifications] = useState(NOTIFICATIONS_LIST);
+  const [notifications, setNotifications] = useState([]);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchNotifications = async () => {
       setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setNotifications(NOTIFICATIONS_LIST);
-      setIsLoading(false);
+      setError(null);
+      try {
+        const data = await getNotifications(userId, 'UNREAD');
+        if (!cancelled) setNotifications(data.map(mapApiNotification));
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
     };
 
     fetchNotifications();
-  }, []);
+    return () => { cancelled = true; };
+  }, [userId]);
 
-  const unreadNotifications = notifications.filter((n) => n.isUnread).slice(0, PREVIEW_LIMIT);
+  const unreadNotifications = notifications.slice(0, PREVIEW_LIMIT);
   const unreadCount = getUnreadCount(notifications);
 
   const content = (
@@ -47,26 +56,34 @@ export default function Notifications() {
         aria-live="polite"
         aria-label={isLoading ? 'Cargando notificaciones' : undefined}
       >
-        {isLoading
-          ? SKELETON_ITEMS.map((num, index) => (
-              <NotificationItemSkeleton
-                key={num}
-                isLast={index === SKELETON_ITEMS.length - 1}
-              />
-            ))
-          : unreadNotifications.map((notif, index) => (
-              <NotificationItem
-                key={notif.id}
-                id={notif.id}
-                icon={getNotificationIcon(notif.iconType)}
-                iconClass={notif.iconClass}
-                title={notif.title}
-                description={notif.description}
-                time={notif.time}
-                isUnread={notif.isUnread}
-                isLast={index === unreadNotifications.length - 1}
-              />
-            ))}
+        {isLoading ? (
+          SKELETON_ITEMS.map((num, index) => (
+            <NotificationItemSkeleton
+              key={num}
+              isLast={index === SKELETON_ITEMS.length - 1}
+            />
+          ))
+        ) : error ? (
+          <p className={styles.errorText} role="alert">
+            No se pudieron cargar las notificaciones.
+          </p>
+        ) : unreadNotifications.length === 0 ? (
+          <p className={styles.emptyText}>No tenés notificaciones nuevas.</p>
+        ) : (
+          unreadNotifications.map((notif, index) => (
+            <NotificationItem
+              key={notif.id}
+              id={notif.id}
+              icon={getNotificationIcon(notif.iconType)}
+              iconClass={notif.iconClass}
+              title={notif.title}
+              description={notif.description}
+              time={notif.time}
+              isUnread={notif.isUnread}
+              isLast={index === unreadNotifications.length - 1}
+            />
+          ))
+        )}
       </div>
     </article>
   );

@@ -133,6 +133,13 @@
   }
 }
 
+.error {
+  color: #ef4444;
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
 @media (min-width: 640px) {
   .slide {
     flex-basis: calc(50% - 0.5rem);

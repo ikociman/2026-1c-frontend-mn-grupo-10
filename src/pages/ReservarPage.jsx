@@ -257,7 +257,7 @@ export default function ReservarPage() {
       <Container>
         <main id="main-content" className={styles.content}>
           <div className={styles.pageHeader}>
-            <h1 className={styles.pageTitle}>Reservar turno</h1>
+            <h1 className={styles.pageTitle}>Agendar turno</h1>
             <p className={styles.pageDescription}>
               Seleccioná una sede, un procedimiento y elegí el horario que más te convenga.
             </p>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { SPECIALTIES } from '../../mocks/specialties.js';
+import { getProcedures } from '../../services/proceduresService.js';
 import { Container } from '../ui';
 import SpecialtyCard from './SpecialtyCard';
 import SpecialtyCardSkeleton from './SpecialtyCardSkeleton';
@@ -8,10 +8,22 @@ import styles from './SpecialtiesGrid.module.css';
 
 const SKELETON_ITEMS = [1, 2, 3, 4];
 
+function mapProcedureToSpecialty(procedure) {
+  return {
+    id: procedure._id ?? procedure.code,
+    name: procedure.name,
+    bookingSearch: procedure.name,
+    image: procedure.imageUrl,
+    imageAlt: procedure.name,
+    description: procedure.description ?? '',
+  };
+}
+
 export default function SpecialtiesGrid() {
   const trackRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [specialties, setSpecialties] = useState([]);
+  const [error, setError] = useState(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -19,14 +31,22 @@ export default function SpecialtiesGrid() {
   const itemCount = isLoading ? SKELETON_ITEMS.length : specialties.length;
 
   useEffect(() => {
+    let cancelled = false;
     const fetchSpecialties = async () => {
       setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setSpecialties(SPECIALTIES);
-      setIsLoading(false);
+      setError(null);
+      try {
+        const procedures = await getProcedures();
+        if (!cancelled) setSpecialties(procedures.map(mapProcedureToSpecialty));
+      } catch {
+        if (!cancelled) setError('No se pudieron cargar las especialidades.');
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
     };
 
     fetchSpecialties();
+    return () => { cancelled = true; };
   }, []);
 
   const updateScrollState = useCallback(() => {
@@ -85,6 +105,16 @@ export default function SpecialtiesGrid() {
 
     track.scrollTo({ left: distance, behavior: 'smooth' });
   };
+
+  if (error) {
+    return (
+      <section className={styles.section} aria-labelledby="specialties-heading">
+        <Container>
+          <p role="alert" className={styles.error}>{error}</p>
+        </Container>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.section} aria-labelledby="specialties-heading">

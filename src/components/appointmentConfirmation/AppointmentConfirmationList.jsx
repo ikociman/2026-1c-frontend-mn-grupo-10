@@ -13,7 +13,7 @@ const AppointmentConfirmationList = ({ appointments, onRemove, disabled }) => {
         <h3 className={styles.emptyTitle}>No tenés turnos en el carrito</h3>
         <p>Buscá turnos disponibles y agregalos para comenzar.</p>
         <Link to="/reservar" className={styles.emptyLink}>
-          Reservar turno
+          Agendar turno
         </Link>
       </div>
     );

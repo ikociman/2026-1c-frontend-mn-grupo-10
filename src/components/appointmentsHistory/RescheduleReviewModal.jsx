@@ -26,9 +26,6 @@ export default function RescheduleReviewModal({
         <strong>Razón:</strong> {reason}
       </p>
       <div className={styles.actions}>
-        <Button type="button" variant="secondary" onClick={onLater}>
-          Decidir luego
-        </Button>
         <Button type="button" className={styles.rejectBtn} onClick={onReject}>
           Rechazar
         </Button>

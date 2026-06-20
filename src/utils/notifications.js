@@ -1,0 +1,41 @@
+const TYPE_CONFIG = {
+  appointment_reminder: {
+    iconType: 'calendar',
+    iconClass: 'bg-blue',
+    title: 'Recordatorio de turno',
+  },
+  general: {
+    iconType: 'bell',
+    iconClass: 'bg-yellow',
+    title: 'Notificación',
+  },
+};
+
+export function formatRelativeTime(dateStr) {
+  if (!dateStr) return '';
+  const diffMs = Date.now() - new Date(dateStr).getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return 'Hace un momento';
+  if (diffMin < 60) return `Hace ${diffMin} min`;
+  const diffH = Math.floor(diffMin / 60);
+  if (diffH < 24) return `Hace ${diffH} h`;
+  const diffD = Math.floor(diffH / 24);
+  return `Hace ${diffD} d`;
+}
+
+export function mapApiNotification(n) {
+  const config = TYPE_CONFIG[n.type] ?? TYPE_CONFIG.general;
+  return {
+    id: n.id,
+    iconType: config.iconType,
+    iconClass: config.iconClass,
+    title: config.title,
+    description: n.message,
+    time: formatRelativeTime(n.createdAt),
+    isUnread: n.state === 'UNREAD',
+  };
+}
+
+export function getUnreadCount(notifications) {
+  return notifications.filter((n) => n.isUnread).length;
+}
