@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, User } from "lucide-react";
-import { useUserRole } from "../../contexts/useUserRole";
+import { useAuth } from "../../contexts/useAuth";
 import Container from "./Container";
 import Button from "./Button";
 import styles from "./Header.module.css";
@@ -11,7 +11,7 @@ const navLinkClass = ({ isActive }) =>
 export default function Header() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { isDoctor, isPatient, toggleRole } = useUserRole();
+  const { isAuthenticated, isDoctor, isPatient } = useAuth();
 
   const goHome = (event) => {
     event.preventDefault();
@@ -65,24 +65,29 @@ export default function Header() {
             role="toolbar"
             aria-label="Acciones de usuario"
           >
-            <Link
-              to="/notifications"
-              className={styles.iconButton}
-              aria-label="Ver notificaciones"
-            >
-              <Bell size={20} aria-hidden="true" />
-              <span className={styles.badge} aria-hidden="true" />
-            </Link>
-            <Link to="/login" className={styles.iconButton} aria-label="Ingresar">
-              <User size={20} aria-hidden="true" />
-            </Link>
-            <Button
-              variant="secondary"
-              className={styles.switchBtn}
-              onClick={toggleRole}
-            >
-              {isDoctor ? "Cambiar a paciente" : "Cambiar a médico"}
-            </Button>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/notifications"
+                  className={styles.iconButton}
+                  aria-label="Ver notificaciones"
+                >
+                  <Bell size={20} aria-hidden="true" />
+                  <span className={styles.badge} aria-hidden="true" />
+                </Link>
+                <Link to="/login" className={styles.iconButton} aria-label="Perfil">
+                  <User size={20} aria-hidden="true" />
+                </Link>
+              </>
+            ) : (
+              <Button
+                variant="secondary"
+                className={styles.loginButton}
+                onClick={() => navigate("/login")}
+              >
+                Iniciar sesión
+              </Button>
+            )}
           </div>
         </div>
       </Container>

@@ -1,11 +1,37 @@
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import PageLayout from "../components/layout/PageLayout.jsx";
 import Button from "../components/ui/Button";
+import { useAuth } from "../contexts/useAuth";
 import styles from "./LoginPage.module.css";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { login } = useAuth();
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      await login(email, password);
+      navigate(searchParams.get("redirect") || "/", { replace: true });
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "No se pudo iniciar sesión. Revisá tus credenciales.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <PageLayout>
@@ -16,7 +42,7 @@ export default function LoginPage() {
             <p>Ingresá a Sweet Medical.</p>
           </div>
 
-          <form className={styles.form}>
+          <form className={styles.form} onSubmit={handleSubmit}>
             <label className={styles.field} htmlFor="email">
               <span>Email</span>
               <div className={styles.inputWrapper}>
@@ -27,6 +53,9 @@ export default function LoginPage() {
                   type="email"
                   placeholder="tu@email.com"
                   autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
                 />
               </div>
             </label>
@@ -41,6 +70,9 @@ export default function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   placeholder="Contraseña"
                   autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
                 />
                 <button
                   type="button"
@@ -57,8 +89,10 @@ export default function LoginPage() {
               </div>
             </label>
 
-            <Button type="button" className={styles.submitButton}>
-              Ingresar
+            {error && <p className={styles.errorMessage}>{error}</p>}
+
+            <Button type="submit" className={styles.submitButton} disabled={isSubmitting}>
+              {isSubmitting ? "Ingresando..." : "Ingresar"}
             </Button>
           </form>
         </section>
