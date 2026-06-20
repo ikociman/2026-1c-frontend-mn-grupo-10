@@ -1,0 +1,118 @@
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+}
+
+@media (min-width: 768px) {
+  .card { padding: 1.5rem; }
+}
+
+.cardHeader {
+  margin-bottom: 1rem;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.iconPrimary { color: var(--color-primary); }
+
+.evolutionTextarea {
+  width: 100%;
+  min-height: 120px; 
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  resize: vertical;
+  margin-bottom: 1rem;
+  outline: none;
+}
+
+@media (min-width: 768px) {
+  .evolutionTextarea { min-height: 150px; }
+}
+
+.evolutionTextarea:focus {
+  border-color: var(--color-primary);
+}
+
+.editorToolbar {
+  display: flex;
+  flex-direction: column; 
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 480px) {
+  .editorToolbar {
+    flex-direction: row; 
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.editorIcons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.iconBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.iconBtn:hover { background-color: #f1f5f9; }
+
+.saveBtn {
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  width: 100%; 
+}
+
+@media (min-width: 480px) {
+  .saveBtn { width: auto; }
+}
+
+.lastVisitTitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  margin: 0 0 0.75rem 0;
+}
+
+.lastVisitQuote {
+  margin: 0;
+  background-color: #f8fafc;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  line-height: 1.5;
+}

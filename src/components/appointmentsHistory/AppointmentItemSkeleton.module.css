@@ -1,0 +1,81 @@
+.item {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  align-items: center;
+}
+
+.lastItem {
+  border-bottom: none;
+}
+
+.dateSkeleton {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-sm);
+  background-color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.titleSkeleton {
+  width: 40%;
+  height: 1.125rem;
+  background-color: #e2e8f0;
+  border-radius: 4px;
+}
+
+.descSkeleton1 {
+  width: 30%;
+  height: 0.875rem;
+  background-color: #f1f5f9;
+  border-radius: 4px;
+}
+
+.descSkeleton2 {
+  width: 50%;
+  height: 0.875rem;
+  background-color: #f1f5f9;
+  border-radius: 4px;
+}
+
+.badgeSkeletonWrapper {
+  margin-left: auto;
+}
+
+.badgeSkeleton {
+  width: 5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background-color: #e2e8f0;
+}
+
+.pulse {
+  animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@media (max-width: 640px) {
+  .item {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .badgeSkeletonWrapper {
+    margin-left: 0;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding-left: 5.5rem;
+  }
+}

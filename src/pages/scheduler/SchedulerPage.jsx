@@ -1,0 +1,168 @@
+import { useMemo, useState } from "react";
+import PageLayout from "../../components/layout/PageLayout.jsx";
+import Container from "../../components/ui/Container";
+import Modal from "../../components/modals/Modal";
+
+import SchedulerMetrics from "../../components/schedulerComponents/schedulerMetrics/SchedulerMetrics.jsx";
+import FilterPanel from "../../components/schedulerComponents/filterpanel/FilterPanel";
+import AppointmentRow from "../../components/schedulerComponents/appointmentrow/AppointmentRow";
+import RescheduleForm from "../../components/schedulerComponents/rescheduleform/RescheduleForm";
+
+import { APPOINTMENTS } from "../../mocks/appointments.js";
+import styles from "./SchedulerPage.module.css";
+
+const statusOrder = ["En espera", "En consulta", "Realizado", "Cancelado"];
+
+const minuteValueByTime = (time) => {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+};
+
+const initialFilters = { search: "", sede: "Todas las sedes", status: "Todos", date: "" };
+
+export default function SchedulerPage() {
+  const [appointmentsList, setAppointmentsList] = useState(APPOINTMENTS);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
+
+  const [draftFilters, setDraftFilters] = useState(initialFilters);
+  const [appliedFilters, setAppliedFilters] = useState(initialFilters);
+  const [sortKey, setSortKey] = useState("time");
+  const [sortDirection, setSortDirection] = useState("asc");
+
+  const filteredAppointments = useMemo(() =>
+      appointmentsList.filter((appointment) => {
+        const search = appliedFilters.search.trim().toLowerCase();
+        const patientAndDni = `${appointment.patient} ${appointment.dni}`.toLowerCase();
+
+        return (search.length === 0 || patientAndDni.includes(search)) &&
+            (appliedFilters.sede === "Todas las sedes" || appointment.sede === appliedFilters.sede) &&
+            (appliedFilters.status === "Todos" || appointment.status === appliedFilters.status) &&
+            (appliedFilters.date.length === 0 || appointment.date === appliedFilters.date);
+      }), [appliedFilters, appointmentsList]
+  );
+
+  const sortedAppointments = useMemo(() => {
+    const priorityByStatus = statusOrder.reduce((acc, status, idx) => ({ ...acc, [status]: idx }), {});
+
+    return [...filteredAppointments].sort((left, right) => {
+      let comparison = 0;
+      if (sortKey === "time") comparison = minuteValueByTime(left.time) - minuteValueByTime(right.time);
+      else if (sortKey === "patient") comparison = left.patient.localeCompare(right.patient, "es", { sensitivity: "base" });
+      else if (sortKey === "insurance") comparison = left.insurance.localeCompare(right.insurance, "es", { sensitivity: "base" });
+      else if (sortKey === "status") comparison = priorityByStatus[left.status] - priorityByStatus[right.status];
+
+      const normalizedComparison = sortDirection === "asc" ? comparison : -comparison;
+      return normalizedComparison !== 0 ? normalizedComparison : minuteValueByTime(left.time) - minuteValueByTime(right.time);
+    });
+  }, [filteredAppointments, sortDirection, sortKey]);
+
+  const waitingCount = useMemo(() => appointmentsList.filter((a) => a.status === "En espera").length, [appointmentsList]);
+
+  const appliedFiltersSummary = useMemo(() => {
+    const items = [];
+    if (appliedFilters.search.trim().length > 0) items.push(`Paciente/DNI: ${appliedFilters.search.trim()}`);
+    if (appliedFilters.sede !== "Todas las sedes") items.push(`Sede: ${appliedFilters.sede}`);
+    if (appliedFilters.date.length > 0) {
+      const [y, m, d] = appliedFilters.date.split("-");
+      items.push(`Fecha: ${d}/${m}/${y}`);
+    }
+    if (appliedFilters.status !== "Todos") items.push(`Estado: ${appliedFilters.status}`);
+    return items.length > 0 ? `Filtros activos: ${items.join(" · ")}` : "Sin filtros aplicados";
+  }, [appliedFilters]);
+
+  const handleRescheduleConfirm = ({ date, time }) => {
+    setAppointmentsList((prevList) =>
+        prevList.map((app) => app.dni === selectedAppointment.dni && app.time === selectedAppointment.time
+            ? { ...app, date, time, status: "En espera" }
+            : app
+        )
+    );
+    setSelectedAppointment(null);
+  };
+
+  const handleSort = (key) => {
+    if (key === sortKey) {
+      setSortDirection((cur) => (cur === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDirection("asc");
+    }
+  };
+
+  return (
+      <PageLayout>
+      <main id="main-content" className={styles.main}>
+        <Container>
+          <section className={styles.hero}>
+            <div>
+              <h1 className={styles.title}>Agenda de Turnos</h1>
+              <p className={styles.subtitle}>Gestión diaria de consultas y pacientes.</p>
+            </div>
+            <SchedulerMetrics totalCount={appointmentsList.length} waitingCount={waitingCount} />
+          </section>
+
+          <FilterPanel
+              draftFilters={draftFilters}
+              setDraftFilters={setDraftFilters}
+              onApply={() => setAppliedFilters({ ...draftFilters })}
+              onClear={() => { setDraftFilters(initialFilters); setAppliedFilters(initialFilters); }}
+          />
+
+          <section className={styles.filterIndicator} aria-live="polite">
+            {appliedFiltersSummary}
+          </section>
+
+          <section className={styles.panel}>
+            <div className={styles.tableScroll}>
+              <table className={styles.table}>
+                <thead>
+                <tr>
+                  {["time", "patient", "insurance", "status"].map((key) => (
+                      <th key={key} aria-sort={sortKey === key ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}>
+                        <button type="button" className={styles.sortHeaderButton} onClick={() => handleSort(key)}>
+                          {key.toUpperCase()}{sortKey === key ? (sortDirection === "asc" ? " ▲" : " ▼") : ""}
+                        </button>
+                      </th>
+                  ))}
+                  <th>ACCIONES</th>
+                </tr>
+                </thead>
+                <tbody>
+                {sortedAppointments.length > 0 ? (
+                    sortedAppointments.map((appointment) => (
+                        <AppointmentRow
+                            key={`${appointment.time}-${appointment.dni}`}
+                            appointment={appointment}
+                            onSelectReschedule={setSelectedAppointment}
+                        />
+                    ))
+                ) : (
+                    <tr><td className={styles.emptyState} colSpan={5}>No hay turnos con los filtros seleccionados.</td></tr>
+                )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className={styles.tableFooter}>
+              <p>Mostrando {sortedAppointments.length} de {appointmentsList.length} turnos hoy</p>
+              <div className={styles.pagination}>
+                <button type="button" aria-label="Página anterior" disabled>&lt;</button>
+                <button type="button" aria-label="Página siguiente">&gt;</button>
+              </div>
+            </div>
+          </section>
+        </Container>
+
+        <Modal isOpen={Boolean(selectedAppointment)} onClose={() => setSelectedAppointment(null)} title="Reagendar Turno Médico">
+          {selectedAppointment && (
+              <RescheduleForm
+                  appointment={selectedAppointment}
+                  onConfirm={handleRescheduleConfirm}
+                  onCancel={() => setSelectedAppointment(null)}
+              />
+          )}
+        </Modal>
+      </main>
+      </PageLayout>
+  );
+}

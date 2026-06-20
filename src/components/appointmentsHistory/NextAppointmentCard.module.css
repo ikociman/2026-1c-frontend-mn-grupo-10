@@ -1,0 +1,153 @@
+.card {
+  padding: 1.25rem 1.5rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.headerIcon {
+  color: var(--color-primary);
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+
+.body {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.dateBadge {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  padding: 0.5rem;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.month {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.day {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.patientName {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #1a1f2d;
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #d8dee8;
+  padding: 0.3rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #3d4451;
+  background: #f8fafc;
+}
+
+.link {
+  margin-top: 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+  padding: 0.25rem 0;
+  display: inline-block;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.emptyState {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1rem 1.125rem;
+  }
+
+  .body {
+    gap: 0.75rem;
+  }
+
+  .dateBadge {
+    width: 3.25rem;
+    padding: 0.4rem;
+  }
+
+  .day {
+    font-size: 1.125rem;
+  }
+
+  .patientName {
+    font-size: 0.875rem;
+  }
+
+  .meta {
+    font-size: 0.75rem;
+  }
+
+  .statusChip {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .link {
+    font-size: 0.9375rem;
+  }
+}

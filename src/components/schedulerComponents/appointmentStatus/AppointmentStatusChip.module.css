@@ -1,0 +1,35 @@
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid;
+  padding: 0.3rem 1rem;
+  min-width: 7.6rem;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.statusWaiting {
+  color: #3d4451;
+  background: #f8fafc;
+  border-color: #d8dee8;
+}
+
+.statusInProgress {
+  color: #274aa5;
+  background: #e8efff;
+  border-color: #b7c8f3;
+}
+
+.statusDone {
+  color: #0f6f3f;
+  background: #e8f8ef;
+  border-color: #afdac2;
+}
+
+.statusCanceled {
+  color: #bf2626;
+  background: #fdeeee;
+  border-color: #efc0c0;
+}

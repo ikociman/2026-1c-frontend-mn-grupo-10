@@ -1,0 +1,131 @@
+.container {
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.calendar {
+  width: 100% !important;
+  border: none !important;
+  font-family: inherit !important;
+  background: transparent !important;
+}
+
+/* Navegación de meses */
+.calendar :global(.react-calendar__navigation) {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.calendar :global(.react-calendar__navigation button) {
+  background: transparent;
+  border: none;
+  color: var(--color-on-surface);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calendar :global(.react-calendar__navigation button:hover),
+.calendar :global(.react-calendar__navigation button:focus) {
+  background: #f1f5f9;
+}
+
+.calendar :global(.react-calendar__navigation button:disabled) {
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/* Nombres de días de la semana */
+.calendar :global(.react-calendar__month-view__weekdays) {
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.calendar :global(.react-calendar__month-view__weekdays abbr) {
+  text-decoration: none;
+}
+
+/* Tiles de días */
+.calendar :global(.react-calendar__tile) {
+  padding: 0.75rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-on-surface);
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.calendar :global(.react-calendar__tile:hover) {
+  background: #f1f5f9;
+}
+
+.calendar :global(.react-calendar__tile:active) {
+  background: #e2e8f0;
+}
+
+/* Día actual */
+.calendar :global(.react-calendar__tile--now) {
+  background: #eff6ff;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.calendar :global(.react-calendar__tile--now:hover) {
+  background: #dbeafe;
+}
+
+/* Día seleccionado */
+.calendar :global(.react-calendar__tile--active) {
+  background: var(--color-primary) !important;
+  color: white !important;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.2);
+}
+
+.calendar :global(.react-calendar__tile--active:hover) {
+  background: var(--primary-hover) !important;
+}
+
+/* Días deshabilitados (fechas pasadas) */
+.calendar :global(.react-calendar__tile:disabled) {
+  background: transparent;
+  color: var(--color-text-muted);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.calendar :global(.react-calendar__tile:disabled:hover) {
+  background: transparent;
+}
+
+/* Números de semana (si se muestran) */
+.calendar :global(.react-calendar__month-view__days__day--neighboringMonth) {
+  color: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+/* Meses y años (vista expandida) */
+.calendar :global(.react-calendar__year-view__months),
+.calendar :global(.react-calendar__decade-view__years) {
+  padding: 0.5rem;
+}
+
+.calendar :global(.react-calendar__year-view__months .react-calendar__tile),
+.calendar :global(.react-calendar__decade-view__years .react-calendar__tile) {
+  padding: 1rem;
+  text-transform: capitalize;
+}
