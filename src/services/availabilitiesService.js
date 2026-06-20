@@ -1,0 +1,33 @@
+import { apiClient } from "./api";
+
+//Crear availability.
+export const createAvailability = async (doctorId, availabilityData) => {
+    const response = await apiClient.post(
+        `/doctors/${doctorId}/availabilities`,
+        availabilityData
+    );
+    return response.data;
+};
+
+//Modificar availability
+export const updateAvailability = async (doctorId, originalWeekDay, originalStartTime, changes) => {
+    const response = await apiClient.patch(
+        `/doctors/${doctorId}/availabilities/${originalWeekDay}/${originalStartTime}`,
+        changes
+    );
+    return response.data;
+};
+
+//Eliminar availability
+export const deleteAvailability = async (doctorId, weekDay, startTime) => {
+    const response = await apiClient.delete(
+        `/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`
+    );
+    return response.data;
+};
+
+//Traer availability
+export const getAvailabilities = async (doctorId) => {
+    const response = await apiClient.get(`/doctors/${doctorId}/availabilities`);
+    return response.data;
+};

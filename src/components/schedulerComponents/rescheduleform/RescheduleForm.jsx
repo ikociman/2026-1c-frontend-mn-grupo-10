@@ -2,25 +2,33 @@ import { useState } from "react";
 import Button from "../../ui/Button.jsx";
 import styles from "./RescheduleForm.module.css";
 
-export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
+export default function RescheduleForm({ appointment,
+                                           onConfirm,
+                                           onCancel,
+                                           serverError = "",
+                                           isSubmitting = false}) {
     const [date, setDate] = useState(appointment?.date ?? "");
     const [time, setTime] = useState(appointment?.time ?? "");
     const [reason, setReason] = useState("");
-    const [error, setError] = useState("");
+    const [validationError, setValidationError] = useState("");
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!date) {
-            setError("Por favor, selecciona una fecha válida.");
+            setValidationError("Por favor, selecciona una fecha válida.");
             return;
         }
         if (!time) {
-            setError("Por favor, selecciona una hora válida.");
+            setValidationError("Por favor, selecciona una hora válida.");
             return;
         }
-        setError("");
+        setValidationError("");
         onConfirm({ date, time, reason });
     };
+
+    // Prioriza el error de validación local; si no hay, muestra el que vino del backend
+    const displayError = validationError || serverError;
+
 
     return (
         <form onSubmit={handleSubmit} className={styles.formContainer}>
@@ -36,6 +44,7 @@ export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
                     value={date}
                     className={styles.input}
                     onChange={(e) => setDate(e.target.value)}
+                    disabled={isSubmitting}
                 />
             </label>
 
@@ -47,6 +56,7 @@ export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
                     value={time}
                     className={styles.input}
                     onChange={(e) => setTime(e.target.value)}
+                    disabled={isSubmitting}
                 />
             </label>
 
@@ -56,6 +66,7 @@ export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
                     value={reason}
                     className={styles.select}
                     onChange={(e) => setReason(e.target.value)}
+                    disabled={isSubmitting}
                 >
                     <option value="">Seleccione un motivo...</option>
                     <option value="Superposición horaria">Superposición horaria</option>
@@ -66,14 +77,14 @@ export default function RescheduleForm({ appointment, onConfirm, onCancel }) {
                 </select>
             </label>
 
-            {error && <p className={styles.errorMessage}>{error}</p>}
+            {displayError && <p className={styles.errorMessage}>{displayError}</p>}
 
             <div className={styles.actionsWrapper}>
-                <Button type="button" variant="secondary" onClick={onCancel}>
+                <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
                     Cancelar
                 </Button>
-                <Button type="submit">
-                    Confirmar Cambio
+                <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Guardando..." : "Confirmar Cambio"}
                 </Button>
             </div>
         </form>

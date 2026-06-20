@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import PageLayout from "../../components/layout/PageLayout.jsx";
 import Container from "../../components/ui/Container";
 import Modal from "../../components/modals/Modal";
@@ -8,8 +8,9 @@ import FilterPanel from "../../components/schedulerComponents/filterpanel/Filter
 import AppointmentRow from "../../components/schedulerComponents/appointmentrow/AppointmentRow";
 import RescheduleForm from "../../components/schedulerComponents/rescheduleform/RescheduleForm";
 
-import { APPOINTMENTS } from "../../mocks/appointments.js";
+//import { APPOINTMENTS } from "../../mocks/appointments.js";
 import styles from "./SchedulerPage.module.css";
+import { getAppointments, updateAppointment } from "../../services/appointmentsServices";
 
 const statusOrder = ["En espera", "En consulta", "Realizado", "Cancelado"];
 
@@ -21,13 +22,34 @@ const minuteValueByTime = (time) => {
 const initialFilters = { search: "", sede: "Todas las sedes", status: "Todos", date: "" };
 
 export default function SchedulerPage() {
-  const [appointmentsList, setAppointmentsList] = useState(APPOINTMENTS);
+  const [appointmentsList, setAppointmentsList] = useState([]);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
+
+  const [isFetching, setIsFetching] = useState(true);
+  const [fetchError, setFetchError] = useState("");
+  const [isRescheduling, setIsRescheduling] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState("");
 
   const [draftFilters, setDraftFilters] = useState(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
   const [sortKey, setSortKey] = useState("time");
   const [sortDirection, setSortDirection] = useState("asc");
+
+  useEffect(() => {
+    const fetchInitialAppointments = async () => {
+      try {
+        const data = await getAppointments();
+        setAppointmentsList(data);
+      } catch (err) {
+        console.error("Error al traer los turnos:", err);
+        setFetchError("No se pudieron cargar los turnos de hoy.");
+      } finally {
+        setIsFetching(false);
+      }
+    };
+
+    fetchInitialAppointments();
+  }, []);
 
   const filteredAppointments = useMemo(() =>
       appointmentsList.filter((appointment) => {
@@ -70,14 +92,30 @@ export default function SchedulerPage() {
     return items.length > 0 ? `Filtros activos: ${items.join(" · ")}` : "Sin filtros aplicados";
   }, [appliedFilters]);
 
-  const handleRescheduleConfirm = ({ date, time }) => {
-    setAppointmentsList((prevList) =>
-        prevList.map((app) => app.dni === selectedAppointment.dni && app.time === selectedAppointment.time
-            ? { ...app, date, time, status: "En espera" }
-            : app
-        )
-    );
+  const handleRescheduleConfirm = async (changes) => {
+    setIsRescheduling(true);
+    setRescheduleError("");
+
+    try {
+      const updatedData = await updateAppointment(selectedAppointment.id, changes);
+
+      setAppointmentsList((prevList) =>
+          prevList.map((app) =>
+              app.id === selectedAppointment.id ? { ...app, ...updatedData } : app
+          )
+      );
+      setSelectedAppointment(null);
+    } catch (err) {
+      console.warn("Error al reagendar el turno.", err);
+      setRescheduleError(err.response?.data?.message ?? "No se pudo reagendar el turno. Intentá de nuevo.");
+    } finally {
+      setIsRescheduling(false);
+    }
+  };
+
+  const handleCancelReschedule = () => {
     setSelectedAppointment(null);
+    setRescheduleError("");
   };
 
   const handleSort = (key) => {
@@ -131,7 +169,7 @@ export default function SchedulerPage() {
                 {sortedAppointments.length > 0 ? (
                     sortedAppointments.map((appointment) => (
                         <AppointmentRow
-                            key={`${appointment.time}-${appointment.dni}`}
+                            key={appointment.id}
                             appointment={appointment}
                             onSelectReschedule={setSelectedAppointment}
                         />
@@ -153,12 +191,14 @@ export default function SchedulerPage() {
           </section>
         </Container>
 
-        <Modal isOpen={Boolean(selectedAppointment)} onClose={() => setSelectedAppointment(null)} title="Reagendar Turno Médico">
+        <Modal isOpen={Boolean(selectedAppointment)} onClose={handleCancelReschedule} title="Reagendar Turno Médico">
           {selectedAppointment && (
               <RescheduleForm
                   appointment={selectedAppointment}
                   onConfirm={handleRescheduleConfirm}
-                  onCancel={() => setSelectedAppointment(null)}
+                  onCancel={handleCancelReschedule}
+                  serverError={rescheduleError}
+                  isSubmitting={isRescheduling}
               />
           )}
         </Modal>
