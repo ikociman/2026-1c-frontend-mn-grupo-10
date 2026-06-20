@@ -1,0 +1,109 @@
+.page {
+  min-height: calc(100vh - 8rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: var(--color-background);
+}
+
+.card {
+  width: min(100%, 30rem);
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.header {
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.header h1 {
+  margin-bottom: 0.5rem;
+  color: var(--color-on-surface);
+}
+
+.header p {
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.inputWrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+}
+
+.inputWrapper input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-on-surface);
+}
+
+.inputWrapper input::placeholder {
+  color: #9aa8ba;
+}
+
+.passwordToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.passwordToggle:hover {
+  color: var(--color-primary);
+  background: var(--color-soft-surface);
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 3.2rem;
+}
+
+@media (max-width: 520px) {
+  .page {
+    align-items: flex-start;
+    padding-top: 1.5rem;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
+}

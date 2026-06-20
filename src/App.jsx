@@ -8,6 +8,7 @@ import AppointmentsHistoryPage from "./pages/AppointmentsHistoryPage";
 import AppointmentConfirmationPage from "./pages/AppointmentConfirmationPage";
 import ReservaConfirmadaPage from "./pages/ReservaConfirmadaPage";
 import ReservarPage from "./pages/ReservarPage";
+import LoginPage from "./pages/LoginPage";
 import { UserRoleProvider } from "./contexts/UserRoleContext";
 import RoleRoute from "./components/routing/RoleRoute";
 import { useGlobalArrowNavigation } from "./hooks/useGlobalArrowNavigation.js";
@@ -22,6 +23,7 @@ function AppRoutes() {
       </a>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route
           path="/availabilities"
           element={

@@ -73,9 +73,9 @@ export default function Header() {
               <Bell size={20} aria-hidden="true" />
               <span className={styles.badge} aria-hidden="true" />
             </Link>
-            <button type="button" className={styles.iconButton} aria-label="Perfil">
+            <Link to="/login" className={styles.iconButton} aria-label="Ingresar">
               <User size={20} aria-hidden="true" />
-            </button>
+            </Link>
             <Button
               variant="secondary"
               className={styles.switchBtn}
