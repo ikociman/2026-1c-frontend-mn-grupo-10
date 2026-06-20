@@ -27,7 +27,14 @@ export const deleteAvailability = async (doctorId, weekDay, startTime) => {
 };
 
 //Traer availability
-export const getAvailabilities = async (doctorId) => {
-    const response = await apiClient.get(`/doctors/${doctorId}/availabilities`);
+export const getDoctor = async (doctorId) => {
+    // Le pegamos a la ruta exacta que me pasaste
+    const response = await apiClient.get(`/doctors/${doctorId}`);
+    return response.data;
+};
+
+//Traer headquarters.
+export const getHeadquarters = async () => {
+    const response = await apiClient.get('/headquarters');
     return response.data;
 };

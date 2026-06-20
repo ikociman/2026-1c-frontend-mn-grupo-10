@@ -16,7 +16,7 @@ function apiTimeToInputValue(time) {
 }
 
 function inputTimeToApiValue(time) {
-  return `${time}:00.000Z`;
+  return `${time}:00`;
 }
 
 function getMinutes(time) {

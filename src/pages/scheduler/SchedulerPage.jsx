@@ -14,8 +14,17 @@ import { getAppointments, updateAppointment } from "../../services/appointmentsS
 
 const statusOrder = ["En espera", "En consulta", "Realizado", "Cancelado"];
 
-const minuteValueByTime = (time) => {
-  const [hours, minutes] = time.split(":").map(Number);
+const minuteValueByTime = (dateHourValue) => {
+  if (!dateHourValue) return 0;
+
+  const timeString = String(dateHourValue);
+  const timeMatch = timeString.match(/T(\d{2}):(\d{2})/);
+
+  if (!timeMatch) return 0;
+
+  const hours = Number(timeMatch[1]);
+  const minutes = Number(timeMatch[2]);
+
   return hours * 60 + minutes;
 };
 
@@ -39,6 +48,7 @@ export default function SchedulerPage() {
     const fetchInitialAppointments = async () => {
       try {
         const data = await getAppointments();
+        console.log("TURNOS DEL BACKEND:", data);
         setAppointmentsList(data);
       } catch (err) {
         console.error("Error al traer los turnos:", err);
@@ -68,7 +78,7 @@ export default function SchedulerPage() {
 
     return [...filteredAppointments].sort((left, right) => {
       let comparison = 0;
-      if (sortKey === "time") comparison = minuteValueByTime(left.time) - minuteValueByTime(right.time);
+      if (sortKey === "time") comparison = minuteValueByTime(left.dateHour) - minuteValueByTime(right.dateHour);
       else if (sortKey === "patient") comparison = left.patient.localeCompare(right.patient, "es", { sensitivity: "base" });
       else if (sortKey === "insurance") comparison = left.insurance.localeCompare(right.insurance, "es", { sensitivity: "base" });
       else if (sortKey === "status") comparison = priorityByStatus[left.status] - priorityByStatus[right.status];
@@ -78,7 +88,7 @@ export default function SchedulerPage() {
     });
   }, [filteredAppointments, sortDirection, sortKey]);
 
-  const waitingCount = useMemo(() => appointmentsList.filter((a) => a.status === "En espera").length, [appointmentsList]);
+  const waitingCount = useMemo(() => appointmentsList.filter((a) => a.state === "En espera").length, [appointmentsList]);
 
   const appliedFiltersSummary = useMemo(() => {
     const items = [];

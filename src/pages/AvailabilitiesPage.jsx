@@ -6,13 +6,14 @@ import AvailabilityForm from "../components/availabilities/AvailabilityForm";
 import PageLayout from "../components/layout/PageLayout";
 import Modal from "../components/modals/Modal";
 import Container from "../components/ui/Container";
-import { MOCK_DOCTOR, MOCK_HEADQUARTERS, WEEK_DAYS } from "../mocks/doctorAvailabilities";
+import { WEEK_DAYS } from "../mocks/doctorAvailabilities";
 import styles from "./AvailabilitiesPage.module.css";
 import {
   createAvailability,
   updateAvailability,
   deleteAvailability,
-  getAvailabilities
+  getDoctor,
+  getHeadquarters
 } from "../services/availabilitiesService";
 
 const dayOrder = WEEK_DAYS.reduce((acc, day, index) => ({ ...acc, [day.value]: index }), {});
@@ -26,23 +27,32 @@ function sortAvailabilities(availabilities) {
 }
 
 export default function AvailabilitiesPage() {
+  const [doctor, setDoctor] = useState(null);
+  const [allHeadquarters, setAllHeadquarters] = useState([]);
   const [availabilities, setAvailabilities] = useState([]);
+
   const [editingIndex, setEditingIndex] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const [isFetchingInitialData, setIsFetching] = useState(true);
+  const [isFetching, setIsFetching] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        // Usamos el ID del doctor hardcodeado por ahora
-        const data = await getAvailabilities(MOCK_DOCTOR.id);
-        setAvailabilities(data);
+        // Usamos Promise.all para hacer las dos pegadas al backend AL MISMO TIEMPO
+        const [doctorData, headquartersData] = await Promise.all([
+          getDoctor("6a03a16fee5ed7cd547423a8"), // <-- Poné el ID real que estás usando
+          getHeadquarters()
+        ]);
+
+        setDoctor(doctorData);
+        setAvailabilities(doctorData.availabilities || []);
+        setAllHeadquarters(headquartersData);
+
       } catch (err) {
-        console.error("Error al traer las disponibilidades:", err);
-        setError("No se pudieron cargar tus horarios. Por favor, recargá la página.");
+        console.error("Error al traer los datos:", err);
+        setError("No se pudieron cargar los datos de la base de datos.");
       } finally {
         setIsFetching(false);
       }
@@ -52,14 +62,18 @@ export default function AvailabilitiesPage() {
   }, []);
 
   const doctorHeadquarters = useMemo(() => {
-    return MOCK_HEADQUARTERS.filter((headquarter) =>
-      MOCK_DOCTOR.headquartersIds.includes(headquarter.id),
-    );
-  }, []);
+    if (!doctor || !allHeadquarters.length) return [];
+
+    return allHeadquarters.filter((headquarter) => {
+      const hqId = headquarter._id || headquarter.id;
+      return doctor.headquartersIds.includes(hqId);
+    });
+  }, [doctor, allHeadquarters]);
 
   const headquartersById = useMemo(() => {
     return doctorHeadquarters.reduce((acc, headquarter) => {
-      acc[headquarter.id] = headquarter;
+      const hqId = headquarter._id || headquarter.id;
+      acc[hqId] = headquarter;
       return acc;
     }, {});
   }, [doctorHeadquarters]);
@@ -85,17 +99,19 @@ export default function AvailabilitiesPage() {
     setIsLoading(true);
     setError(null);
 
+    const doctorId = doctor._id || doctor.id;
+
     try {
       if (editingIndex === null) {
         //Creo la availabiliy.
-        await createAvailability(MOCK_DOCTOR.id, availability);
+        await createAvailability(doctorId, availability);
         setAvailabilities((current) => sortAvailabilities([...current, availability]));
       } else {
         //Modifico la availability
         const original = availabilities[editingIndex];
 
         await updateAvailability(
-            MOCK_DOCTOR.id,
+            doctorId,
             original.weekDay,
             original.startTime,
             availability
@@ -129,13 +145,15 @@ export default function AvailabilitiesPage() {
     setIsLoading(true);
     setError(null);
 
+    const doctorId = doctor._id || doctor.id;
+
     try {
       // 1. Buscamos el elemento exacto que vamos a borrar para sacar sus datos
       const targetAvailability = availabilities[sourceIndex];
 
-      // 2. Le pegamos a la API
+      // 2. Le pegamos a la API con el ID real
       await deleteAvailability(
-          MOCK_DOCTOR.id,
+          doctorId,
           targetAvailability.weekDay,
           targetAvailability.startTime
       );
