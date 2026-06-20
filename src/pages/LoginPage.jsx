@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import PageLayout from "../components/layout/PageLayout.jsx";
 import Button from "../components/ui/Button";
 import { useAuth } from "../contexts/useAuth";
+import { login } from "../services/authService";
 import styles from "./LoginPage.module.css";
 
 export default function LoginPage() {
@@ -14,7 +15,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login } = useAuth();
+  const { setAccessToken } = useAuth();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -22,7 +23,8 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      await login(email, password);
+      const loginData = await login(email, password);
+      setAccessToken(loginData.token);
       navigate(searchParams.get("redirect") || "/", { replace: true });
     } catch (err) {
       setError(

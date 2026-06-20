@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { login as requestLogin } from "../services/authService";
 import { AuthContext } from "./authContextValue";
 
 const TOKEN_STORAGE_KEY = "access_token";
@@ -29,13 +28,9 @@ export function AuthProvider({ children }) {
   const user = jwtPayload;
   const role = jwtPayload?.role || null;
 
-  const login = useCallback(async (email, password) => {
-    const loginData = await requestLogin(email, password);
-
-    localStorage.setItem(TOKEN_STORAGE_KEY, loginData.token);
-
-    setToken(loginData.token);
-    return loginData;
+  const setAccessToken = useCallback((accessToken) => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, accessToken);
+    setToken(accessToken);
   }, []);
 
   const logout = useCallback(() => {
@@ -52,10 +47,10 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(token),
       isDoctor: role === "doctor",
       isPatient: role === "patient",
-      login,
+      setAccessToken,
       logout,
     }),
-    [token, user, role, login, logout],
+    [token, user, role, setAccessToken, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
