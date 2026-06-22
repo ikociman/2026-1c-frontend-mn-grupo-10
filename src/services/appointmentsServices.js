@@ -1,4 +1,4 @@
-import { apiClient } from "./api";
+import { apiClient } from "./apiClient.js";
 
 // GET: Traer todos los turnos
 export const getAppointments = async () => {

@@ -1,4 +1,4 @@
-import { apiClient } from "./api";
+import { apiClient } from "./apiClient.js";
 
 //Crear availability.
 export const createAvailability = async (doctorId, availabilityData) => {
