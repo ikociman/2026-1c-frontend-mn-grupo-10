@@ -1,4 +1,4 @@
-import { apiClient } from "./apiClient.js";
+import apiClient from "./apiClient.js";
 
 //Crear availability.
 export const createAvailability = async (doctorId, availabilityData) => {
@@ -28,7 +28,6 @@ export const deleteAvailability = async (doctorId, weekDay, startTime) => {
 
 //Traer availability
 export const getDoctor = async (doctorId) => {
-    // Le pegamos a la ruta exacta que me pasaste
     const response = await apiClient.get(`/doctors/${doctorId}`);
     return response.data;
 };

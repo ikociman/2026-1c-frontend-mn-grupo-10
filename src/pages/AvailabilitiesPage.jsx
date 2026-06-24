@@ -8,6 +8,7 @@ import Modal from "../components/modals/Modal";
 import Container from "../components/ui/Container";
 import { WEEK_DAYS } from "../mocks/doctorAvailabilities";
 import styles from "./AvailabilitiesPage.module.css";
+import { useAuth } from "../contexts/useAuth";
 import {
   createAvailability,
   updateAvailability,
@@ -27,6 +28,7 @@ function sortAvailabilities(availabilities) {
 }
 
 export default function AvailabilitiesPage() {
+  const {user} = useAuth();
   const [doctor, setDoctor] = useState(null);
   const [allHeadquarters, setAllHeadquarters] = useState([]);
   const [availabilities, setAvailabilities] = useState([]);
@@ -40,9 +42,11 @@ export default function AvailabilitiesPage() {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
+
+        const doctorId = user.id;
         // Usamos Promise.all para hacer las dos pegadas al backend AL MISMO TIEMPO
         const [doctorData, headquartersData] = await Promise.all([
-          getDoctor("6a03a16fee5ed7cd547423a8"), // <-- Poné el ID real que estás usando
+          getDoctor(doctorId),
           getHeadquarters()
         ]);
 
@@ -59,7 +63,7 @@ export default function AvailabilitiesPage() {
     };
 
     fetchInitialData();
-  }, []);
+  }, [user]);
 
   const doctorHeadquarters = useMemo(() => {
     if (!doctor || !allHeadquarters.length) return [];
@@ -107,6 +111,7 @@ export default function AvailabilitiesPage() {
         await createAvailability(doctorId, availability);
         setAvailabilities((current) => sortAvailabilities([...current, availability]));
       } else {
+
         //Modifico la availability
         const original = availabilities[editingIndex];
 
@@ -161,7 +166,7 @@ export default function AvailabilitiesPage() {
       // 3. Actualizamos la vista localmente
       setAvailabilities((current) => current.filter((_, index) => index !== sourceIndex));
 
-      // Si justito estábamos editando este elemento, cerramos el modal
+      // Si justo estábamos editando este elemento, cerramos el modal
       if (editingIndex === sourceIndex) {
         setEditingIndex(null);
         setIsModalOpen(false);
@@ -197,6 +202,10 @@ export default function AvailabilitiesPage() {
       ? "Ya existe una disponibilidad en ese dia y horario. Ajustá la franja para evitar solapamientos."
       : "";
   };
+
+  if (isFetching) {
+    return <PageLayout><Container><p>Cargando disponibilidades...</p></Container></PageLayout>;
+  }
 
   return (
       <PageLayout>
