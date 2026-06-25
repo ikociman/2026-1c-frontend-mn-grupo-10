@@ -82,6 +82,35 @@
   line-height: 1.5;
 }
 
+/* Botón base: resalta sobre el fondo azul claro de la notificación */
+.markReadButton {
+  background-color: #ffffff; /* Fondo blanco sólido */
+  border: 1px solid #cbd5e1; /* Borde sutil para delimitar la zona de clic */
+  color: #3b82f6; /* Azul primario para el ícono (podés usar el azul de tu marca) */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px; /* Un poco más de padding para que respire */
+  margin-left: 12px;
+  border-radius: 50%; /* Lo hacemos perfectamente redondo */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); /* Una sombra levísima para darle volumen */
+  transition: all 0.2s ease-in-out;
+}
+
+/* Efecto Hover: Clarísimo feedback visual al pasar el mouse */
+.markReadButton:hover {
+  background-color: #3b82f6; /* El fondo se vuelve azul */
+  border-color: #3b82f6;
+  color: #ffffff; /* El ícono pasa a ser blanco */
+  transform: scale(1.05); /* Crece apenitas para dar sensación de botón físico */
+}
+
+/* Efecto Active: Cuando el usuario hace el clic real */
+.markReadButton:active {
+  transform: scale(0.95); /* Se "hunde" al hacer clic */
+}
+
 @media (max-width: 640px) {
   .item {
     gap: 0.75rem;

@@ -12,7 +12,7 @@ import {
 import { getNotificationIcon } from "../utils/notificationIcons";
 //import { useAuth } from "../contexts/useAuth"; 
 import styles from "./NotificationsPage.module.css";
-import { getNotifications } from "../services/notificationService.js";
+import { getNotifications, patchNotifications } from "../services/notificationService.js";
 
 const NotificationsPage = () => {
  
@@ -50,16 +50,48 @@ const NotificationsPage = () => {
     fetchNotificaciones();
   }, []);
 
-  const handleMarkAllAsRead = () => {
-    setNotifications((current) =>
-      current.map((notif) => ({ ...notif, isUnread: false })),
-    );
-    setActiveTab("read");
-  };
+const handleMarkAllAsRead = async () => {
+    try {
+      const unreadIds = notifications
+        .filter((notif) => notif.isUnread === true)
+        .map((notif) => notif.id);
 
+      if (unreadIds.length === 0) {
+        setActiveTab("read");
+        return; 
+      }
+
+      await patchNotifications(unreadIds);
+
+      setNotifications((current) =>
+        current.map((notif) => ({ ...notif, isUnread: false }))
+      );
+      
+      setActiveTab("read");
+
+    } catch (error) {
+      console.error("Error al marcar las notificaciones como leídas:", error);
+    }
+  };
   const filteredNotifications = notifications.filter((notif) =>
     activeTab === "unread" ? notif.isUnread === true : notif.isUnread === false,
   );
+
+  const handleMarkOneAsRead = async (id) => {
+    try {
+      // 1. Reutilizamos la misma función del servicio, pasándole un array con el ID único
+      await patchNotifications([id]);
+
+      // 2. Actualizamos el estado local para que esa notificación específica pase a isUnread: false
+      setNotifications((current) =>
+        current.map((notif) =>
+          notif.id === id ? { ...notif, isUnread: false } : notif
+        )
+      );
+    } catch (error) {
+      console.error(`Error al marcar la notificación ${id} como leída:`, error);
+    }
+  };
 
   const unreadCount = getUnreadCount(notifications);
   const fakeSkeletons = [1, 2, 3, 4];
@@ -146,6 +178,7 @@ const NotificationsPage = () => {
                   time={notif.time}
                   isUnread={notif.isUnread}
                   isLast={index === filteredNotifications.length - 1}
+                  onMarkAsRead={() => handleMarkOneAsRead(notif.id)}
                 />
               ))
             ) : (

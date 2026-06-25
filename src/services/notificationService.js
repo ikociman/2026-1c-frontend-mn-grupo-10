@@ -5,3 +5,12 @@ export async function getNotifications() {
     return response.data;
 }
 
+export async function patchNotifications(notifications) {
+    const response = await apiClient.patch("/notifications", {
+        ids: notifications,
+        state: "READ"
+    });
+
+    return response.data;
+}
+
