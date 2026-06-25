@@ -7,23 +7,44 @@ import {
   NotificationItemSkeleton,
 } from "../components/NotificationPage";
 import {
-  NOTIFICATIONS_LIST,
   getUnreadCount,
 } from "../mocks/notifications.js";
 import { getNotificationIcon } from "../utils/notificationIcons";
+//import { useAuth } from "../contexts/useAuth"; 
 import styles from "./NotificationsPage.module.css";
+import { getNotifications } from "../services/notificationService.js";
 
 const NotificationsPage = () => {
+ 
   const [activeTab, setActiveTab] = useState("unread");
-  const [notifications, setNotifications] = useState(NOTIFICATIONS_LIST);
+  const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+ useEffect(() => {
     const fetchNotificaciones = async () => {
       setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setNotifications(NOTIFICATIONS_LIST);
-      setIsLoading(false);
+      try {
+        const resp = await getNotifications();
+        
+        // Mapeamos (adaptamos) el formato del backend al formato del frontend
+        const adaptedNotifications = resp.map(notif => ({
+          id: notif.id,
+          title: notif.procedureName || "Nueva Reserva", // Usamos el procedimiento como título
+          description: notif.message,                  // El mensaje pasa a ser la descripción
+          isUnread: notif.state === "UNREAD",          // Convertimos el string a un booleano real
+          
+          // Agregamos valores por defecto para la UI que no vienen de la BD
+          iconType: "appointment", // Ajustá esto a lo que espere tu getNotificationIcon
+          iconClass: "default-icon-class", 
+          time: notif.createdAt || "Hace un momento" // Falta el timestamp en el backend, dejamos un fallback
+        }));
+
+        setNotifications(adaptedNotifications);
+      } catch (error) {
+        console.error("Error al obtener las notificaciones:", error);
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     fetchNotificaciones();

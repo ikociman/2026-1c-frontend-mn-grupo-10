@@ -27,7 +27,7 @@ function AppRoutes() {
         <Route
           path="/availabilities"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole="Doctor">
               <AvailabilitiesPage />
             </RoleRoute>
           }
@@ -35,7 +35,7 @@ function AppRoutes() {
         <Route
           path="/scheduler"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole="Doctor">
               <SchedulerPage />
             </RoleRoute>
           }
@@ -44,7 +44,7 @@ function AppRoutes() {
         <Route
           path="/consultation/:id"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole="Doctor">
               <ConsultationPage />
             </RoleRoute>
           }
@@ -52,7 +52,7 @@ function AppRoutes() {
         <Route
           path="/appointments"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole="Patient">
               <AppointmentsHistoryPage />
             </RoleRoute>
           }
@@ -60,7 +60,7 @@ function AppRoutes() {
         <Route
           path="/reservar"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole="Patient">
               <ReservarPage />
             </RoleRoute>
           }
@@ -68,7 +68,7 @@ function AppRoutes() {
         <Route
           path="/confirmar-reserva"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole="Patient">
               <AppointmentConfirmationPage />
             </RoleRoute>
           }
@@ -76,7 +76,7 @@ function AppRoutes() {
         <Route
           path="/reserva-confirmada"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole="Patient">
               <ReservaConfirmadaPage />
             </RoleRoute>
           }
