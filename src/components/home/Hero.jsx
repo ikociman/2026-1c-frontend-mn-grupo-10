@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import doctorImage from "../../assets/doctor.png";
-import { useUserRole } from "../../contexts/useUserRole";
+import { useAuth } from "../../contexts/useAuth";
 import { CalendarIcon } from "../icons/Icons";
 import { Container } from "../ui";
 import buttonStyles from "../ui/Button.module.css";
 import styles from "./Hero.module.css";
 
 export default function Hero() {
-  const { isDoctor } = useUserRole();
+  const { isDoctor } = useAuth();
 
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
