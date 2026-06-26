@@ -8,7 +8,6 @@ export async function getSlots({ procedureCode, date, headquarterId }) {
     }
     const response = await apiClient.get("/slots", {
         params,
-        headers: { "x-user-id": "patient-user-1" },
     });
     return response.data;
 }
