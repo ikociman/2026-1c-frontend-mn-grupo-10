@@ -6,7 +6,7 @@ export async function getSlots({ procedureCode, date, headquarterId }) {
     if (headquarterId && headquarterId !== "any") {
         params.headquarterId = headquarterId;
     }
-    const response = await apiClient.get("/schedules/slots", {
+    const response = await apiClient.get("/slots", {
         params,
         headers: { "x-user-id": "patient-user-1" },
     });
