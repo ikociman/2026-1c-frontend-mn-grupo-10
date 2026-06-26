@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Home from "./pages/homePage/Home.jsx";
 import NotificationsPage from "./pages/NotificationsPage";
 import ConsultationPage from "./pages/ConsultationPage";
@@ -12,6 +13,8 @@ import LoginPage from "./pages/LoginPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import RoleRoute from "./components/routing/RoleRoute";
 import { useGlobalArrowNavigation } from "./hooks/useGlobalArrowNavigation.js";
+
+const queryClient = new QueryClient();
 
 function AppRoutes() {
   useGlobalArrowNavigation();
@@ -88,11 +91,13 @@ function AppRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }
 

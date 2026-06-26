@@ -1,52 +1,82 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
+import Button from "../components/ui/Button";
 import {
   AppointmentsHistoryHeader,
   AppointmentsList,
   AppointmentsTabs,
   RescheduleReviewModal,
 } from "../components/appointmentsHistory";
-import { PATIENT_APPOINTMENTS } from "../mocks/patientAppointments.js";
+import { useAuth } from "../contexts/useAuth";
+import {
+  cancelAppointment,
+  confirmAppointmentChange,
+  getAppointments,
+} from "../services/appointmentsService";
 import styles from "./AppointmentsHistoryPage.module.css";
 
+const PATIENT_ACCEPTS_RESCHEDULE_REASON = "Paciente acepta la reprogramacion";
+const PATIENT_REJECTS_RESCHEDULE_REASON = "Paciente rechaza la reprogramacion";
+
 const AppointmentsHistoryPage = () => {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const patientId = user?.user_id;
+  const appointmentsQueryKey = ["appointments", patientId];
   const [activeTab, setActiveTab] = useState("upcoming");
-  const [appointments, setAppointments] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [actionError, setActionError] = useState(null);
   const [reviewApt, setReviewApt] = useState(null);
 
-  useEffect(() => {
-    const fetchAppointments = async () => {
-      setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setAppointments(PATIENT_APPOINTMENTS);
-      setIsLoading(false);
-    };
+  const {
+    data: appointments = [],
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: appointmentsQueryKey,
+    queryFn: () => getAppointments({ patientId }),
+    enabled: Boolean(patientId),
+    retry: false,
+  });
 
-    fetchAppointments();
-  }, []);
+  const handleAccept = async () => {
+    if (!reviewApt) return;
 
-  const handleAccept = () => {
-    setAppointments((prev) =>
-      prev.map((appointment) =>
-        appointment.id === reviewApt.id
-          ? { ...appointment, state: "CONFIRMED" }
-          : appointment,
-      ),
-    );
-    setReviewApt(null);
+    try {
+      const updatedAppointment = await confirmAppointmentChange(
+        reviewApt.id,
+        PATIENT_ACCEPTS_RESCHEDULE_REASON,
+      );
+      queryClient.setQueryData(appointmentsQueryKey, (current = []) =>
+        current.map((appointment) =>
+          appointment.id === updatedAppointment.id ? updatedAppointment : appointment
+        )
+      );
+      setActionError(null);
+      setReviewApt(null);
+    } catch {
+      setActionError("No se pudo aceptar la reprogramacion del turno.");
+    }
   };
 
-  const handleReject = () => {
-    setAppointments((prev) =>
-      prev.map((appointment) =>
-        appointment.id === reviewApt.id
-          ? { ...appointment, state: "CANCELED" }
-          : appointment,
-      ),
-    );
-    setReviewApt(null);
+  const handleReject = async () => {
+    if (!reviewApt) return;
+
+    try {
+      await cancelAppointment(reviewApt.id, PATIENT_REJECTS_RESCHEDULE_REASON);
+      queryClient.setQueryData(appointmentsQueryKey, (current = []) =>
+        current.map((appointment) =>
+          appointment.id === reviewApt.id ? { ...appointment, state: "CANCELED" } : appointment
+        )
+      );
+      setActionError(null);
+      setReviewApt(null);
+    } catch {
+      setActionError("No se pudo rechazar la reprogramacion del turno.");
+    }
   };
 
   const filteredAppointments = appointments.filter((appointment) => {
@@ -60,6 +90,29 @@ const AppointmentsHistoryPage = () => {
         <main id="main-content" className={styles.content}>
           <AppointmentsHistoryHeader />
           <AppointmentsTabs activeTab={activeTab} onTabChange={setActiveTab} />
+          {isError && (
+            <section className={styles.errorMessage} role="alert">
+              <div>
+                <p className={styles.errorTitle}>No pudimos cargar tus turnos</p>
+                <p className={styles.errorText}>Revisá tu conexión o intentá nuevamente.</p>
+              </div>
+              <Button type="button" onClick={() => refetch()} disabled={isFetching}>
+                {isFetching ? "Reintentando..." : "Reintentar"}
+              </Button>
+            </section>
+          )}
+          {actionError && (
+            <section className={styles.warningMessage} role="alert">
+              <p>{actionError}</p>
+              <button
+                type="button"
+                className={styles.dismissButton}
+                onClick={() => setActionError(null)}
+              >
+                Cerrar
+              </button>
+            </section>
+          )}
           <div
             role="tabpanel"
             aria-live="polite"

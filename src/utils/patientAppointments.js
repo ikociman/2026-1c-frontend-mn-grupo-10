@@ -16,6 +16,7 @@ const MONTHS_SHORT = [
 const PATIENT_STATUS_LABELS = {
   CONFIRMED: "Confirmada",
   RESERVED: "Pendiente",
+  AWAITING: "Pendiente confirmacion",
   DONE: "Finalizada",
   CANCELED: "Cancelada",
 };
@@ -73,6 +74,7 @@ export function mapPatientStateToListStatus(state) {
     case "CONFIRMED":
       return "upcoming";
     case "RESERVED":
+    case "AWAITING":
       return "awaiting";
     case "DONE":
       return "completed";

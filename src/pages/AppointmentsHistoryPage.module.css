@@ -5,3 +5,54 @@
   padding: 2.5rem 1rem;
   flex: 1;
 }
+
+.errorMessage,
+.warningMessage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 14px;
+}
+
+.errorMessage {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #9f1239;
+}
+
+.warningMessage {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.errorTitle {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+
+.errorText,
+.warningMessage p {
+  margin: 0;
+}
+
+.dismissButton {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .errorMessage,
+  .warningMessage {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
