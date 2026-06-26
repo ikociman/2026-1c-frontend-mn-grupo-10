@@ -3,7 +3,7 @@ import apiClient from "./apiClient.js";
 //Crear availability.
 export const createAvailability = async (doctorId, availabilityData) => {
     const response = await apiClient.post(
-        `/doctors/${doctorId}/availabilities`,
+        `/doctors/availabilities`,
         availabilityData
     );
     return response.data;
@@ -12,7 +12,7 @@ export const createAvailability = async (doctorId, availabilityData) => {
 //Modificar availability
 export const updateAvailability = async (doctorId, originalWeekDay, originalStartTime, changes) => {
     const response = await apiClient.patch(
-        `/doctors/${doctorId}/availabilities/${originalWeekDay}/${originalStartTime}`,
+        `/doctors/availabilities/${originalWeekDay}/${originalStartTime}`,
         changes
     );
     return response.data;
@@ -21,7 +21,7 @@ export const updateAvailability = async (doctorId, originalWeekDay, originalStar
 //Eliminar availability
 export const deleteAvailability = async (doctorId, weekDay, startTime) => {
     const response = await apiClient.delete(
-        `/doctors/${doctorId}/availabilities/${weekDay}/${startTime}`
+        `/doctors/availabilities/${weekDay}/${startTime}`
     );
     return response.data;
 };
