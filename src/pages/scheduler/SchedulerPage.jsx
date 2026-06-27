@@ -48,7 +48,7 @@ export default function SchedulerPage() {
     const fetchInitialAppointments = async () => {
       try {
         const data = await getAppointments();
-        console.log("TURNOS DEL BACKEND:", data);
+        //console.log("TURNOS DEL BACKEND:", data);
         setAppointmentsList(data);
       } catch (err) {
         console.error("Error al traer los turnos:", err);
@@ -61,16 +61,23 @@ export default function SchedulerPage() {
     fetchInitialAppointments();
   }, []);
 
-  const filteredAppointments = useMemo(() =>
-      appointmentsList.filter((appointment) => {
-        const search = appliedFilters.search.trim().toLowerCase();
-        const patientAndDni = `${appointment.patient} ${appointment.dni}`.toLowerCase();
+ const filteredAppointments = useMemo(() =>
+    appointmentsList.filter((appointment) => {
+      const search = appliedFilters.search.trim().toLowerCase();
+      
+      const patientName = appointment.patient?.name || "";
+      const patientDni = appointment.patient?.dni || appointment.dni || "";
+      const patientAndDni = `${patientName} ${patientDni}`.toLowerCase();
 
-        return (search.length === 0 || patientAndDni.includes(search)) &&
-            (appliedFilters.sede === "Todas las sedes" || appointment.sede === appliedFilters.sede) &&
-            (appliedFilters.status === "Todos" || appointment.status === appliedFilters.status) &&
-            (appliedFilters.date.length === 0 || appointment.date === appliedFilters.date);
-      }), [appliedFilters, appointmentsList]
+      const appointmentDate = appointment.dateHour ? appointment.dateHour.split("T")[0] : "";
+
+      return (
+        (search.length === 0 || patientAndDni.includes(search)) &&
+        (appliedFilters.sede === "Todas las sedes" || appointment.headquarter?.name === appliedFilters.sede) &&
+        (appliedFilters.status === "Todos" || appointment.state === appliedFilters.status) &&
+        (appliedFilters.date.length === 0 || appointmentDate === appliedFilters.date)
+      );
+    }), [appliedFilters, appointmentsList]
   );
 
   const sortedAppointments = useMemo(() => {
@@ -78,17 +85,38 @@ export default function SchedulerPage() {
 
     return [...filteredAppointments].sort((left, right) => {
       let comparison = 0;
-      if (sortKey === "time") comparison = minuteValueByTime(left.dateHour) - minuteValueByTime(right.dateHour);
-      else if (sortKey === "patient") comparison = left.patient.localeCompare(right.patient, "es", { sensitivity: "base" });
-      else if (sortKey === "insurance") comparison = left.insurance.localeCompare(right.insurance, "es", { sensitivity: "base" });
-      else if (sortKey === "status") comparison = priorityByStatus[left.status] - priorityByStatus[right.status];
+      
+      if (sortKey === "time") {
+        comparison = minuteValueByTime(left.dateHour) - minuteValueByTime(right.dateHour);
+      } 
+      else if (sortKey === "patient") {
+        // CORRECCIÓN 5: No puedes hacer .localeCompare en un objeto, debes hacerlo en el '.name'
+        const leftName = left.patient?.name || "";
+        const rightName = right.patient?.name || "";
+        comparison = leftName.localeCompare(rightName, "es", { sensitivity: "base" });
+      } 
+      else if (sortKey === "insurance") {
+        const leftInsurance = left.insurance || "";
+        const rightInsurance = right.insurance || "";
+        comparison = leftInsurance.localeCompare(rightInsurance, "es", { sensitivity: "base" });
+      } 
+      else if (sortKey === "status") {
+        // CORRECCIÓN 6: Ajustado a 'state'
+        comparison = (priorityByStatus[left.state] || 0) - (priorityByStatus[right.state] || 0);
+      }
 
       const normalizedComparison = sortDirection === "asc" ? comparison : -comparison;
-      return normalizedComparison !== 0 ? normalizedComparison : minuteValueByTime(left.time) - minuteValueByTime(right.time);
+      
+      // CORRECCIÓN 7: Reemplazar 'left.time' por 'left.dateHour' en el desempate final
+      return normalizedComparison !== 0 
+        ? normalizedComparison 
+        : minuteValueByTime(left.dateHour) - minuteValueByTime(right.dateHour);
     });
   }, [filteredAppointments, sortDirection, sortKey]);
 
-  const waitingCount = useMemo(() => appointmentsList.filter((a) => a.state === "En espera").length, [appointmentsList]);
+  const waitingCount = useMemo(() => 
+    appointmentsList.filter((a) => a.state === "En espera").length, 
+  [appointmentsList]);
 
   const appliedFiltersSummary = useMemo(() => {
     const items = [];
@@ -179,7 +207,7 @@ export default function SchedulerPage() {
                 {sortedAppointments.length > 0 ? (
                     sortedAppointments.map((appointment) => (
                         <AppointmentRow
-                            key={appointment.id}
+                            key={appointment?.id}
                             appointment={appointment}
                             onSelectReschedule={setSelectedAppointment}
                         />

@@ -1,11 +1,27 @@
+import {useEffect, useState } from "react";
 import Button from "../../ui/Button.jsx"; // Ajustá la ruta según tu estructura
 import styles from "./FilterPanel.module.css";
+import { getHeadquarters } from "../../../services/headquartersService.js";
 
 export default function FilterPanel({ draftFilters, setDraftFilters, onApply, onClear }) {
+     const [headquartersList, setHeadquartersList] = useState([]);
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setDraftFilters((current) => ({ ...current, [name]: value }));
     };
+
+      useEffect(() => {
+        const fetchHeadqurters = async () => {
+          try {
+            const data = await getHeadquarters();
+            setHeadquartersList(data);
+          } catch (err) {
+            console.error("Error al traer las sedes:", err);          }
+        };
+    
+        fetchHeadqurters();
+      }, []);
 
     return (
         <section className={styles.panel}>
@@ -25,8 +41,11 @@ export default function FilterPanel({ draftFilters, setDraftFilters, onApply, on
                     <span className={styles.fieldLabel}>Sede</span>
                     <select name="sede" value={draftFilters.sede} onChange={handleChange}>
                         <option value="Todas las sedes">Todas</option>
-                        <option value="Palermo">Palermo</option>
-                        <option value="Caballito">Caballito</option>
+                        {headquartersList.map((sede) => (
+                            <option key={sede.id || sede.name} value={sede.name}>
+                                {sede.name} {sede.address ? `- ${sede.address}` : ""}
+                            </option>
+                        ))}
                     </select>
                 </label>
 

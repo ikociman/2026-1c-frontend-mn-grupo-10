@@ -2,13 +2,18 @@ import { useState } from "react";
 import Button from "../../ui/Button.jsx";
 import styles from "./RescheduleForm.module.css";
 
-export default function RescheduleForm({ appointment,
-                                           onConfirm,
-                                           onCancel,
-                                           serverError = "",
-                                           isSubmitting = false}) {
-    const [date, setDate] = useState(appointment?.date ?? "");
-    const [time, setTime] = useState(appointment?.time ?? "");
+export default function RescheduleForm({ 
+    appointment,
+    onConfirm,
+    onCancel,
+    serverError = "",
+    isSubmitting = false
+}) {
+    const initialDate = appointment?.dateHour ? appointment.dateHour.split("T")[0] : "";
+    const initialTime = appointment?.dateHour ? appointment.dateHour.split("T")[1].substring(0, 5) : "";
+
+    const [date, setDate] = useState(initialDate);
+    const [time, setTime] = useState(initialTime);
     const [reason, setReason] = useState("");
     const [validationError, setValidationError] = useState("");
 
@@ -29,11 +34,11 @@ export default function RescheduleForm({ appointment,
     // Prioriza el error de validación local; si no hay, muestra el que vino del backend
     const displayError = validationError || serverError;
 
-
     return (
         <form onSubmit={handleSubmit} className={styles.formContainer}>
             <p className={styles.infoText}>
-                Reagendando turno para: <strong>{appointment.patient}</strong>
+                {/* 2. Corrección principal: acceder a .name */}
+                Reagendando turno para: <strong>{appointment?.patient?.name}</strong>
             </p>
 
             <label className={styles.field}>
