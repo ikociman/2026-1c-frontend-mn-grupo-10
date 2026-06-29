@@ -27,6 +27,15 @@ export function formatAppointmentDate(dateStr) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+export function formatAppointmentTime(dateHour) {
+  if (!dateHour) return "";
+  return new Date(dateHour).toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
 export function getDateBadgeParts(dateStr) {
   const [, month, day] = dateStr.split("-");
   return {

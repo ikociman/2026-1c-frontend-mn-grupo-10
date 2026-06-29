@@ -1,27 +1,18 @@
-import {useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Button from "../../ui/Button.jsx"; // Ajustá la ruta según tu estructura
 import styles from "./FilterPanel.module.css";
 import { getHeadquarters } from "../../../services/headquartersService.js";
 
 export default function FilterPanel({ draftFilters, setDraftFilters, onApply, onClear }) {
-     const [headquartersList, setHeadquartersList] = useState([]);
+    const { data: headquartersList = [], isError: hasHeadquartersError, isLoading: isLoadingHeadquarters } = useQuery({
+        queryKey: ["headquarters"],
+        queryFn: getHeadquarters,
+    });
 
     const handleChange = (e) => {
         const { name, value } = e.target;
         setDraftFilters((current) => ({ ...current, [name]: value }));
     };
-
-      useEffect(() => {
-        const fetchHeadqurters = async () => {
-          try {
-            const data = await getHeadquarters();
-            setHeadquartersList(data);
-          } catch (err) {
-            console.error("Error al traer las sedes:", err);          }
-        };
-    
-        fetchHeadqurters();
-      }, []);
 
     return (
         <section className={styles.panel}>
@@ -39,24 +30,33 @@ export default function FilterPanel({ draftFilters, setDraftFilters, onApply, on
 
                 <label className={styles.field}>
                     <span className={styles.fieldLabel}>Sede</span>
-                    <select name="sede" value={draftFilters.sede} onChange={handleChange}>
-                        <option value="Todas las sedes">Todas</option>
+                    <select
+                        name="headquarterId"
+                        value={draftFilters.headquarterId}
+                        onChange={handleChange}
+                        disabled={isLoadingHeadquarters || hasHeadquartersError}
+                    >
+                        <option value="">
+                            {isLoadingHeadquarters ? "Cargando sedes..." : "Todas"}
+                        </option>
                         {headquartersList.map((sede) => (
-                            <option key={sede.id || sede.name} value={sede.name}>
+                            <option key={sede.id || sede.name} value={sede.id}>
                                 {sede.name} {sede.address ? `- ${sede.address}` : ""}
                             </option>
                         ))}
                     </select>
+                    {isLoadingHeadquarters && <span className={styles.helperText}>Consultando sedes...</span>}
+                    {hasHeadquartersError && <span className={styles.errorText}>No se pudieron cargar las sedes.</span>}
                 </label>
 
                 <label className={styles.field}>
                     <span className={styles.fieldLabel}>Estado</span>
-                    <select name="status" value={draftFilters.status} onChange={handleChange}>
-                        <option value="Todos">Todos</option>
-                        <option value="En espera">En espera</option>
-                        <option value="En consulta">En consulta</option>
-                        <option value="Realizado">Realizado</option>
-                        <option value="Cancelado">Cancelado</option>
+                    <select name="state" value={draftFilters.state} onChange={handleChange}>
+                        <option value="">Todos</option>
+                        <option value="RESERVED">En espera</option>
+                        <option value="CONFIRMED">En consulta</option>
+                        <option value="DONE">Realizado</option>
+                        <option value="CANCELED">Cancelado</option>
                     </select>
                 </label>
 

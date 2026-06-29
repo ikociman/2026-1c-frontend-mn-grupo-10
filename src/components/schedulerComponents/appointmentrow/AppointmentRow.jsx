@@ -5,21 +5,21 @@ import styles from "./AppointmentRow.module.css";
 
 export default function AppointmentRow({ appointment, onSelectReschedule }) {
   const consultationPath = appointment?.id ? `/consultation/${appointment.id}` : "/scheduler";
-  const status = appointment?.status;
-  const showReschedule = status !== "Cancelado" && status !== "Realizado";
-  const showSummary = status === "Realizado";
+  const state = appointment?.state;
+  const showReschedule = state !== "CANCELED" && state !== "DONE";
+  const showSummary = state === "DONE";
+  const appointmentDate = appointment?.dateHour?.split("T")[0];
 
   return (
     <tr>
       <td className={styles.time}>{formatAppointmentTime(appointment?.dateHour)}</td>
       <td>
-        {/* Cambiado de appointment?.patient a appointment?.patient?.name */}
         <p className={styles.patientName}>{appointment?.patient?.name}</p>
         <p className={styles.patientDni}>
-          Fecha: {formatAppointmentDate(appointment?.dateHour)} · {appointment?.dni}
+          Fecha: {formatAppointmentDate(appointmentDate)} · DNI {appointment?.patient?.document ?? "-"}
         </p>
       </td>
-      <td>{appointment?.insurance}</td>
+      <td>{appointment?.headquarter?.name}</td>
       <td>
         <AppointmentStatusChip status={appointment?.state} />
       </td>
