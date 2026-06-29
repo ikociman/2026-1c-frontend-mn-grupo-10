@@ -13,6 +13,7 @@ import LoginPage from "./pages/LoginPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import RoleRoute from "./components/routing/RoleRoute";
 import { useGlobalArrowNavigation } from "./hooks/useGlobalArrowNavigation.js";
+import { ROLES } from "./constants/roles";
 
 const queryClient = new QueryClient();
 
@@ -30,7 +31,7 @@ function AppRoutes() {
         <Route
           path="/availabilities"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole={ROLES.Doctor}>
               <AvailabilitiesPage />
             </RoleRoute>
           }
@@ -38,7 +39,7 @@ function AppRoutes() {
         <Route
           path="/scheduler"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole={ROLES.Doctor}>
               <SchedulerPage />
             </RoleRoute>
           }
@@ -47,7 +48,7 @@ function AppRoutes() {
         <Route
           path="/consultation/:id"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole={ROLES.Doctor}>
               <ConsultationPage />
             </RoleRoute>
           }
@@ -55,7 +56,7 @@ function AppRoutes() {
         <Route
           path="/appointments"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <AppointmentsHistoryPage />
             </RoleRoute>
           }
@@ -63,7 +64,7 @@ function AppRoutes() {
         <Route
           path="/reservar"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <ReservarPage />
             </RoleRoute>
           }
@@ -71,7 +72,7 @@ function AppRoutes() {
         <Route
           path="/confirmar-reserva"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <AppointmentConfirmationPage />
             </RoleRoute>
           }
@@ -79,7 +80,7 @@ function AppRoutes() {
         <Route
           path="/reserva-confirmada"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <ReservaConfirmadaPage />
             </RoleRoute>
           }
