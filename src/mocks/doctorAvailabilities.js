@@ -32,7 +32,7 @@ export const MOCK_HEADQUARTERS = [
 ];
 
 export const MOCK_DOCTOR = {
-  id: "doctor-1",
+  id: "6a03a16fee5ed7cd547423a8",
   name: "Dra. Valentina Ruiz",
   userId: "user-1",
   registration: "MN 123456",
