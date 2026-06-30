@@ -11,7 +11,7 @@ const navLinkClass = ({ isActive }) =>
 export default function Header() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { isAuthenticated, isDoctor, isPatient } = useAuth();
+  const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
 
   const goHome = (event) => {
     event.preventDefault();
@@ -78,15 +78,14 @@ export default function Header() {
                 <Link to="/login" className={styles.iconButton} aria-label="Perfil">
                   <User size={20} aria-hidden="true" />
                 </Link>
-                <Link 
-                  to="/" 
-                  onClick={() => {
-                    localStorage.removeItem("access_token"); 
-                    setIsAuthenticated(false);
-                  }} 
-                  className={styles.iconButton} aria-label="Cerrar Sesion">
+                <button
+                  type="button"
+                  onClick={logout}
+                  className={styles.iconButton}
+                  aria-label="Cerrar Sesion"
+                >
                   <LogOut size={20} aria-hidden="true" />
-                </Link>
+                </button>
               </>
             ) : (
               <Button
