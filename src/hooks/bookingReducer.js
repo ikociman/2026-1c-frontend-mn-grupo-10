@@ -76,6 +76,9 @@ export function bookingReducer(state, action) {
     case "SET_TIME_SLOTS":
       return { ...state, timeSlots: action.payload, isLoadingSlots: false };
 
+    case "CLEAR_TIME_SLOTS":
+      return { ...state, timeSlots: [], isLoadingSlots: false, slot: null };
+
     case "SELECT_SLOT":
       return { ...state, slot: action.payload };
 

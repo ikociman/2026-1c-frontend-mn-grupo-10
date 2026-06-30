@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -25,11 +26,18 @@ export default function LoginPage() {
     try {
       const loginData = await login(email, password);
       setAccessToken(loginData.token);
+      toast.success("¡Inicio de sesión exitoso!");
       navigate(searchParams.get("redirect") || "/", { replace: true });
     } catch (err) {
-      setError(
-        err.response?.data?.message || "No se pudo iniciar sesión. Revisá tus credenciales.",
-      );
+      if (err?.response?.data.status == 401){
+        setError("No se pudo iniciar sesión. El mail o la contraseña son incorrectos.");
+      } 
+      else {
+        setError("Ocurrio un problema con el servidor.");
+      }
+
+      toast.error("No se pudo inicar sesión");
+
     } finally {
       setIsSubmitting(false);
     }

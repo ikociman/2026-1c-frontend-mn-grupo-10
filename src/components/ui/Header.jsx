@@ -1,5 +1,7 @@
+import toast from "react-hot-toast";
+import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Bell, User } from "lucide-react";
+import { Bell, User, LogOut } from "lucide-react"; // Importamos LogOut nuevamente
 import { useAuth } from "../../contexts/useAuth";
 import Container from "./Container";
 import Button from "./Button";
@@ -11,80 +13,104 @@ const navLinkClass = ({ isActive }) =>
 export default function Header() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { isAuthenticated, isDoctor, isPatient } = useAuth();
+
+const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
+  // Estados para el dropdown
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // Cerrar el dropdown al hacer clic fuera de él
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const goHome = (event) => {
     event.preventDefault();
-    if (pathname !== "/") {
-      navigate("/");
-    }
+    if (pathname !== "/") navigate("/");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+const handleLogout = () => {
+    setIsDropdownOpen(false);
+    logout();
+    toast.success("¡Sesión cerrada correctamente!");
+    navigate("/login");
   };
 
   return (
     <header className={styles.header}>
       <Container>
         <div className={styles.inner}>
-          <Link
-            to="/"
-            className={styles.brand}
-            onClick={goHome}
-            aria-label="Ir al inicio"
-          >
+          <Link to="/" className={styles.brand} onClick={goHome}>
             Sweet Medical
           </Link>
 
-          <nav className={styles.nav} aria-label="Navegación principal">
-            <NavLink to="/" end className={navLinkClass}>
-              Home
-            </NavLink>
+          <nav className={styles.nav}>
+            <NavLink to="/" end className={navLinkClass}>Home</NavLink>
             {isPatient && (
               <>
-                <NavLink to="/reservar" className={navLinkClass}>
-                  Agendar turno
-                </NavLink>
-                <NavLink to="/appointments" className={navLinkClass}>
-                  Mis citas
-                </NavLink>
+                <NavLink to="/reservar" className={navLinkClass}>Reservar turno</NavLink>
+                <NavLink to="/appointments" className={navLinkClass}>Mis citas</NavLink>
+                <NavLink to="/confirmar-reserva" className={navLinkClass}>Confirmar reserva</NavLink>
               </>
             )}
             {isDoctor && (
               <>
-                <NavLink to="/availabilities" className={navLinkClass}>
-                  Disponibilidades
-                </NavLink>
-                <NavLink to="/scheduler" className={navLinkClass}>
-                  Agenda médica
-                </NavLink>
+                <NavLink to="/availabilities" className={navLinkClass}>Disponibilidades</NavLink>
+                <NavLink to="/scheduler" className={navLinkClass}>Agenda médica</NavLink>
               </>
             )}
           </nav>
 
-          <div
-            className={styles.rightSide}
-            role="toolbar"
-            aria-label="Acciones de usuario"
-          >
+          <div className={styles.rightSide}>
             {isAuthenticated ? (
               <>
-                <Link
-                  to="/notifications"
-                  className={styles.iconButton}
-                  aria-label="Ver notificaciones"
-                >
-                  <Bell size={20} aria-hidden="true" />
-                  <span className={styles.badge} aria-hidden="true" />
+                <Link to="/notifications" className={styles.iconButton}>
+                  <Bell size={20} />
+                  <span className={styles.badge} />
                 </Link>
-                <Link to="/login" className={styles.iconButton} aria-label="Perfil">
-                  <User size={20} aria-hidden="true" />
-                </Link>
+
+                {/* Contenedor relativo para el Dropdown */}
+                <div className={styles.profileMenu} ref={dropdownRef}>
+                  <button
+                    className={styles.iconButton}
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    aria-expanded={isDropdownOpen}
+                  >
+                    <User size={20} />
+                  </button>
+
+                  {/* Menú Desplegable */}
+                  {isDropdownOpen && (
+                    <div className={styles.dropdown}>
+                      <Link
+                        to="/"
+                        className={styles.dropdownItem}
+                        onClick={() => setIsDropdownOpen(false)}
+                      >
+                        Mi Perfil
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className={`${styles.dropdownItem} ${styles.logoutItem}`}
+                      >
+                        <LogOut size={16} />
+                        Cerrar sesión
+                      </button>
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
-              <Button
-                variant="secondary"
-                className={styles.loginButton}
-                onClick={() => navigate("/login")}
-              >
+              <Button variant="secondary" className={styles.loginButton} onClick={() => navigate("/login")}>
                 Iniciar sesión
               </Button>
             )}

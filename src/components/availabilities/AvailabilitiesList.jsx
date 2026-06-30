@@ -3,7 +3,11 @@ import AvailabilityItem from "./AvailabilityItem";
 import { WEEK_DAYS } from "../../mocks/doctorAvailabilities";
 import styles from "./AvailabilitiesList.module.css";
 
-export default function AvailabilitiesList({ availabilityEntries, headquartersById, onEdit, onDelete }) {
+export default function AvailabilitiesList({ availabilityEntries,
+                                               headquartersById,
+                                               onEdit,
+                                               onDelete,
+                                               isLoading}) {
   if (availabilityEntries.length === 0) {
     return (
       <div className={styles.empty} role="status">
@@ -40,6 +44,7 @@ export default function AvailabilitiesList({ availabilityEntries, headquartersBy
                   headquarter={headquartersById[availability.headquarterId]}
                   onEdit={() => onEdit(sourceIndex)}
                   onDelete={() => onDelete(sourceIndex)}
+                  isLoading={isLoading}
                 />
               </li>
             ))}

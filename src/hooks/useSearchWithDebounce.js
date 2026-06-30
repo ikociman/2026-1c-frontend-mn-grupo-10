@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useSearchWithDebounce(items, searchField = "name", delay = 500) {
+export function useSearchWithDebounce(items, searchField = "name", delay = 0) {
   const [searchTerm, setSearchTerm] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const [isSearching, setIsSearching] = useState(false);

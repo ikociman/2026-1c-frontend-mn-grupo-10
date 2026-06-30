@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Home from "./pages/homePage/Home.jsx";
 import NotificationsPage from "./pages/NotificationsPage";
 import ConsultationPage from "./pages/ConsultationPage";
@@ -12,12 +13,17 @@ import LoginPage from "./pages/LoginPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import RoleRoute from "./components/routing/RoleRoute";
 import { useGlobalArrowNavigation } from "./hooks/useGlobalArrowNavigation.js";
+import { ROLES } from "./constants/roles";
+import { Toaster } from 'react-hot-toast';
+
+const queryClient = new QueryClient();
 
 function AppRoutes() {
   useGlobalArrowNavigation();
 
   return (
     <>
+    <Toaster position="top-center" />
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>
@@ -27,7 +33,7 @@ function AppRoutes() {
         <Route
           path="/availabilities"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole={ROLES.Doctor}>
               <AvailabilitiesPage />
             </RoleRoute>
           }
@@ -35,7 +41,7 @@ function AppRoutes() {
         <Route
           path="/scheduler"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole={ROLES.Doctor}>
               <SchedulerPage />
             </RoleRoute>
           }
@@ -44,7 +50,7 @@ function AppRoutes() {
         <Route
           path="/consultation/:id"
           element={
-            <RoleRoute allowedRole="doctor">
+            <RoleRoute allowedRole={ROLES.Doctor}>
               <ConsultationPage />
             </RoleRoute>
           }
@@ -52,7 +58,7 @@ function AppRoutes() {
         <Route
           path="/appointments"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <AppointmentsHistoryPage />
             </RoleRoute>
           }
@@ -60,7 +66,7 @@ function AppRoutes() {
         <Route
           path="/reservar"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <ReservarPage />
             </RoleRoute>
           }
@@ -68,7 +74,7 @@ function AppRoutes() {
         <Route
           path="/confirmar-reserva"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <AppointmentConfirmationPage />
             </RoleRoute>
           }
@@ -76,7 +82,7 @@ function AppRoutes() {
         <Route
           path="/reserva-confirmada"
           element={
-            <RoleRoute allowedRole="patient">
+            <RoleRoute allowedRole={ROLES.Patient}>
               <ReservaConfirmadaPage />
             </RoleRoute>
           }
@@ -88,11 +94,13 @@ function AppRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }
 

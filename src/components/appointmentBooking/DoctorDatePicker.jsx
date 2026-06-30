@@ -4,6 +4,13 @@ import styles from './DoctorDatePicker.module.css';
 
 const WEEK_DAY_MAP = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
+const getTomorrow = () => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0, 0, 0, 0);
+  return tomorrow;
+};
+
 export default function DoctorDatePicker({ value, onChange, availabilities, headquarterId }) {
   const getAvailableWeekDays = () => {
     if (!availabilities || !headquarterId) return [];
@@ -28,7 +35,7 @@ export default function DoctorDatePicker({ value, onChange, availabilities, head
       <Calendar
         onChange={onChange}
         value={value}
-        minDate={new Date()}
+        minDate={getTomorrow()}
         className={styles.calendar}
         tileClassName={tileClassName}
       />

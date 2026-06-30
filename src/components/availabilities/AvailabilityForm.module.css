@@ -69,7 +69,8 @@
   outline-offset: 2px;
 }
 
-.error {
+.error,
+.serverError {
   margin: 0;
   padding: 0.75rem 0.9rem;
   border-radius: var(--radius-sm);
@@ -77,6 +78,10 @@
   color: #be123c;
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+.serverError {
+  border: 1px solid #fecdd3;
 }
 
 .actions {

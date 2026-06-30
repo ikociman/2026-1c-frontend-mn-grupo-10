@@ -11,3 +11,24 @@
   flex-direction: column;
   gap: 1rem;
 }
+
+.deleteDialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.deleteDialog p {
+  margin: 0;
+}
+
+.deleteDetails {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.deleteActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import {useMemo, useState} from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AvailabilitiesControls from "../components/availabilities/AvailabilitiesControls";
 import AvailabilitiesHeader from "../components/availabilities/AvailabilitiesHeader";
 import AvailabilitiesList from "../components/availabilities/AvailabilitiesList";
@@ -6,8 +7,17 @@ import AvailabilityForm from "../components/availabilities/AvailabilityForm";
 import PageLayout from "../components/layout/PageLayout";
 import Modal from "../components/modals/Modal";
 import Container from "../components/ui/Container";
-import { MOCK_DOCTOR, MOCK_HEADQUARTERS, WEEK_DAYS } from "../mocks/doctorAvailabilities";
+import Button from "../components/ui/Button";
+import { WEEK_DAYS } from "../mocks/doctorAvailabilities";
 import styles from "./AvailabilitiesPage.module.css";
+import { useAuth } from "../contexts/useAuth";
+import {
+  createAvailability,
+  updateAvailability,
+  deleteAvailability,
+  getDoctor,
+  getHeadquarters
+} from "../services/availabilitiesService";
 
 const dayOrder = WEEK_DAYS.reduce((acc, day, index) => ({ ...acc, [day.value]: index }), {});
 
@@ -20,19 +30,92 @@ function sortAvailabilities(availabilities) {
 }
 
 export default function AvailabilitiesPage() {
-  const [availabilities, setAvailabilities] = useState(MOCK_DOCTOR.availabilities);
+  const queryClient = useQueryClient();
+  const {user} = useAuth();
+  const doctorId = user?.id;
+
   const [editingIndex, setEditingIndex] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [availabilityToDeleteIndex, setAvailabilityToDeleteIndex] = useState(null);
+  const [pageError, setPageError] = useState(null);
+  const [formError, setFormError] = useState(null);
+
+  const doctorQuery = useQuery({
+    queryKey: ["doctor", doctorId],
+    queryFn: () => getDoctor(doctorId),
+    enabled: Boolean(doctorId),
+  });
+
+  const headquartersQuery = useQuery({
+    queryKey: ["headquarters"],
+    queryFn: getHeadquarters,
+  });
+
+  const doctor = doctorQuery.data ?? null;
+  const allHeadquarters = headquartersQuery.data ?? [];
+  const availabilities = doctor?.availabilities ?? [];
+  const isFetching = doctorQuery.isLoading || headquartersQuery.isLoading;
+  const isRefreshing = doctorQuery.isFetching || headquartersQuery.isFetching;
+
+  const refreshDoctor = () => queryClient.invalidateQueries({ queryKey: ["doctor", doctorId] });
+
+  const createAvailabilityMutation = useMutation({
+    mutationFn: (availability) => createAvailability(doctorId, availability),
+    onSuccess: async () => {
+      await refreshDoctor();
+      setEditingIndex(null);
+      setIsModalOpen(false);
+    },
+    onError: (err) => {
+      console.error("Error al guardar la disponibilidad", err);
+      setFormError(err.response?.data?.message || "Ocurrió un error al guardar la disponibilidad.");
+    },
+  });
+
+  const updateAvailabilityMutation = useMutation({
+    mutationFn: ({ original, availability }) => updateAvailability(
+      doctorId,
+      original.weekDay,
+      original.startTime,
+      availability
+    ),
+    onSuccess: async () => {
+      await refreshDoctor();
+      setEditingIndex(null);
+      setIsModalOpen(false);
+    },
+    onError: (err) => {
+      console.error("Error al guardar la disponibilidad", err);
+      setFormError(err.response?.data?.message || "Ocurrió un error al guardar la disponibilidad.");
+    },
+  });
+
+  const deleteAvailabilityMutation = useMutation({
+    mutationFn: (availability) => deleteAvailability(doctorId, availability.weekDay, availability.startTime),
+    onSuccess: async () => {
+      await refreshDoctor();
+    },
+    onError: (err) => {
+      console.error("Error al eliminar la disponibilidad", err);
+      setPageError(err.response?.data?.message || "No se pudo eliminar la disponibilidad.");
+    },
+  });
+
+  const isLoading = createAvailabilityMutation.isPending || updateAvailabilityMutation.isPending || deleteAvailabilityMutation.isPending;
 
   const doctorHeadquarters = useMemo(() => {
-    return MOCK_HEADQUARTERS.filter((headquarter) =>
-      MOCK_DOCTOR.headquartersIds.includes(headquarter.id),
-    );
-  }, []);
+    if (!doctor || !allHeadquarters.length) return [];
+
+    return allHeadquarters.filter((headquarter) => {
+      const hqId = headquarter._id || headquarter.id;
+      return doctor.headquartersIds.includes(hqId);
+    });
+  }, [doctor, allHeadquarters]);
 
   const headquartersById = useMemo(() => {
     return doctorHeadquarters.reduce((acc, headquarter) => {
-      acc[headquarter.id] = headquarter;
+      const hqId = headquarter._id || headquarter.id;
+      acc[hqId] = headquarter;
       return acc;
     }, {});
   }, [doctorHeadquarters]);
@@ -47,44 +130,92 @@ export default function AvailabilitiesPage() {
   }, [availabilities]);
 
   const editingAvailability = editingIndex === null ? null : availabilities[editingIndex];
+  const availabilityToDelete = availabilityToDeleteIndex === null ? null : availabilities[availabilityToDeleteIndex];
+  const availabilityToDeleteDayLabel = WEEK_DAYS.find((day) => day.value === availabilityToDelete?.weekDay)?.label ?? availabilityToDelete?.weekDay;
 
   const handleAddClick = () => {
     setEditingIndex(null);
     setIsModalOpen(true);
+    setFormError(null);
+    setPageError(null);
   };
 
-  const handleSubmit = (availability) => {
-    if (editingIndex === null) {
-      setAvailabilities((current) => sortAvailabilities([...current, availability]));
-      setIsModalOpen(false);
-      return;
-    }
+  const handleSubmit = async (availability) => {
+    setFormError(null);
 
-    setAvailabilities((current) => {
-      const next = [...current];
-      next[editingIndex] = availability;
-      return sortAvailabilities(next);
-    });
-    setEditingIndex(null);
-    setIsModalOpen(false);
+    if (editingIndex === null) {
+      createAvailabilityMutation.mutate(availability);
+    } else {
+      const original = availabilities[editingIndex];
+      updateAvailabilityMutation.mutate({ original, availability });
+    }
   };
 
   const handleEdit = (sourceIndex) => {
     setEditingIndex(sourceIndex);
     setIsModalOpen(true);
+    setFormError(null);
+    setPageError(null);
   };
 
-  const handleDelete = (sourceIndex) => {
-    setAvailabilities((current) => current.filter((_, index) => index !== sourceIndex));
-    if (editingIndex === sourceIndex) {
-      setEditingIndex(null);
-      setIsModalOpen(false);
-    }
+  const handleDelete = async (sourceIndex) => {
+    setPageError(null);
+    setAvailabilityToDeleteIndex(sourceIndex);
   };
+
+  const handleCancelDelete = () => {
+    if (deleteAvailabilityMutation.isPending) return;
+    setAvailabilityToDeleteIndex(null);
+  };
+
+  const handleConfirmDelete = () => {
+    if (availabilityToDeleteIndex === null) return;
+
+    const targetAvailability = availabilities[availabilityToDeleteIndex];
+    deleteAvailabilityMutation.mutate(targetAvailability, {
+      onSuccess: () => {
+        if (editingIndex === availabilityToDeleteIndex) {
+          setEditingIndex(null);
+          setIsModalOpen(false);
+        }
+        setAvailabilityToDeleteIndex(null);
+      },
+    });
+  };
+
+  const queryError = doctorQuery.error || headquartersQuery.error;
+
+  if (queryError && !doctor && !allHeadquarters.length) {
+    return (
+      <PageLayout>
+        <Container>
+          <p>No se pudieron cargar los datos de disponibilidades.</p>
+          <button type="button" onClick={() => { doctorQuery.refetch(); headquartersQuery.refetch(); }}>
+            Reintentar
+          </button>
+        </Container>
+      </PageLayout>
+    );
+  }
+
+  if (isFetching) {
+    return <PageLayout><Container><p>Cargando disponibilidades...</p></Container></PageLayout>;
+  }
+
+  if (!doctor) {
+    return (
+      <PageLayout>
+        <Container>
+          <p>No se pudo encontrar el perfil del doctor.</p>
+        </Container>
+      </PageLayout>
+    );
+  }
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setEditingIndex(null);
+    setFormError(null);
   };
 
   const validateAvailability = (candidate) => {
@@ -106,38 +237,83 @@ export default function AvailabilitiesPage() {
   };
 
   return (
-    <PageLayout>
-      <Container>
-        <main id="main-content" className={styles.content}>
-          <AvailabilitiesHeader onAdd={handleAddClick} />
+      <PageLayout>
+        <Container>
+          <main id="main-content" className={styles.content}>
+            <AvailabilitiesHeader onAdd={handleAddClick} />
 
-          <AvailabilitiesControls availabilities={availabilities} />
+            {pageError && (
+                <div style={{ color: 'red', margin: '10px 0', padding: '10px', backgroundColor: '#ffe6e6', borderRadius: '4px' }}>
+                  {pageError}
+                </div>
+            )}
 
-          <section className={styles.displaySection} aria-label="Gestion de disponibilidades">
-            <AvailabilitiesList
-              availabilityEntries={availabilityEntries}
-              headquartersById={headquartersById}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          </section>
+            {isRefreshing && !isLoading && (
+                <p aria-live="polite">Actualizando disponibilidades...</p>
+            )}
 
-          <Modal
-            isOpen={isModalOpen}
-            onClose={handleCloseModal}
-            title={editingAvailability ? "Editar Disponibilidad" : "Nueva Disponibilidad"}
-          >
-            <AvailabilityForm
-              key={editingIndex ?? "new"}
-              headquarters={doctorHeadquarters}
-              initialValue={editingAvailability}
-              onSubmit={handleSubmit}
-              onCancel={handleCloseModal}
-              validateAvailability={validateAvailability}
-            />
-          </Modal>
-        </main>
-      </Container>
-    </PageLayout>
+            <AvailabilitiesControls availabilities={availabilities} />
+
+            <section className={styles.displaySection} aria-label="Gestion de disponibilidades">
+              <AvailabilitiesList
+                  availabilityEntries={availabilityEntries}
+                  headquartersById={headquartersById}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  isLoading={isLoading}
+              />
+            </section>
+
+            <Modal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                title={editingAvailability ? "Editar Disponibilidad" : "Nueva Disponibilidad"}
+            >
+              <AvailabilityForm
+                  key={editingIndex ?? "new"}
+                  headquarters={doctorHeadquarters}
+                  initialValue={editingAvailability}
+                  onSubmit={handleSubmit}
+                  onCancel={handleCloseModal}
+                  validateAvailability={validateAvailability}
+                  serverError={formError}
+                  isLoading={isLoading}
+              />
+            </Modal>
+
+            <Modal
+                isOpen={availabilityToDeleteIndex !== null}
+                onClose={handleCancelDelete}
+                title="Eliminar disponibilidad"
+            >
+              <div className={styles.deleteDialog}>
+                <p>¿Estás seguro que querés eliminarla?</p>
+                {availabilityToDelete && (
+                    <p className={styles.deleteDetails}>
+                      {availabilityToDeleteDayLabel} de {availabilityToDelete.startTime.slice(0, 5)} a {availabilityToDelete.endTime.slice(0, 5)}
+                    </p>
+                )}
+                <div className={styles.deleteActions}>
+                  <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={handleCancelDelete}
+                      disabled={deleteAvailabilityMutation.isPending}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                      type="button"
+                      onClick={handleConfirmDelete}
+                      disabled={deleteAvailabilityMutation.isPending}
+                  >
+                    {deleteAvailabilityMutation.isPending ? "Eliminando..." : "Eliminar"}
+                  </Button>
+                </div>
+              </div>
+            </Modal>
+          </main>
+        </Container>
+      </PageLayout>
   );
 }

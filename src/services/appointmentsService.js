@@ -1,8 +1,21 @@
-import axios from "axios";
+import apiClient from "./apiClient";
 
-const API_BASE_URL = import.meta.env.VITE_BASEURL_BACKEND;
+export async function getAppointments(params = {}) {
+  const response = await apiClient.get("/appointments", { params });
+  return response.data;
+}
 
-export async function getAppointments(filters = {}) {
-    const response = await axios.get(`${API_BASE_URL}/appointments`, { params: filters });
-    return response.data;
+export async function confirmAppointmentChange(appointmentId, reason) {
+  const response = await apiClient.patch(`/appointments/${appointmentId}`, {
+    state: "CONFIRMED",
+    reason,
+  });
+
+  return response.data;
+}
+
+export async function cancelAppointment(appointmentId, reason) {
+  await apiClient.delete(`/appointments/${appointmentId}`, {
+    data: { reason },
+  });
 }

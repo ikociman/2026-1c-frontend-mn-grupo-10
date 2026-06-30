@@ -16,7 +16,7 @@ function apiTimeToInputValue(time) {
 }
 
 function inputTimeToApiValue(time) {
-  return `${time}:00.000Z`;
+  return `${time}:00`;
 }
 
 function getMinutes(time) {
@@ -30,6 +30,8 @@ export default function AvailabilityForm({
   onSubmit,
   onCancel,
   validateAvailability,
+  serverError,
+  isLoading
 }) {
   const [form, setForm] = useState(() => {
     if (!initialValue) {
@@ -109,12 +111,19 @@ export default function AvailabilityForm({
             name="startTime"
             value={form.startTime}
             onChange={handleChange}
+            disabled={isLoading}
           />
         </label>
 
         <label className={styles.field}>
           <span>Hora fin</span>
-          <input type="time" name="endTime" value={form.endTime} onChange={handleChange} />
+          <input
+              type="time"
+              name="endTime"
+              value={form.endTime}
+              onChange={handleChange}
+              disabled={isLoading}
+          />
         </label>
 
         <label className={`${styles.field} ${styles.fullField}`}>
@@ -130,14 +139,24 @@ export default function AvailabilityForm({
       </div>
 
       {error && <p className={styles.error}>{error}</p>}
+      {serverError && <p className={styles.serverError}>{serverError}</p>}
 
       <div className={styles.actions}>
         {initialValue && (
-          <Button type="button" variant="secondary" onClick={onCancel}>
+          <Button
+              type="button"
+              variant="secondary"
+              onClick={onCancel}
+              disabled={isLoading}>
             Cancelar
           </Button>
         )}
-        <Button type="submit">{initialValue ? "Guardar cambios" : "Agregar"}</Button>
+        <Button
+            type="submit"
+            disabled={isLoading}
+        >
+          {isLoading ? "Guardar cambios" : "Agregar"}
+        </Button>
       </div>
     </form>
   );
