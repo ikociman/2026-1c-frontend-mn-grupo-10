@@ -11,13 +11,13 @@ describe('Home Page', () => {
   describe('Hero', () => {
     it('muestra el título y el botón de agendar turno para el rol paciente', () => {
       cy.get('h1').should('contain.text', 'Cuidamos de ti');
-      cy.get('a[href="/reservar"]').should('exist').and('contain.text', 'Agendar Turno');
+      cy.get('a[href="/turnos/nuevo"]').should('exist').and('contain.text', 'Agendar Turno');
     });
 
     it('muestra el título y el botón de agenda para el rol médico', () => {
       cy.get('[data-testid="role-toggle"]').click();
       cy.get('h1').should('contain.text', 'Gestiona tu práctica');
-      cy.get('a[href="/scheduler"]').should('exist').and('contain.text', 'Ir a la agenda');
+      cy.get('a[href="/agenda"]').should('exist').and('contain.text', 'Ir a la agenda');
     });
   });
 
@@ -95,8 +95,8 @@ describe('Home Page', () => {
   describe('Cambio de rol (Paciente ↔ Médico)', () => {
     it('al cambiar a médico oculta el dashboard de paciente y muestra el del médico', () => {
       cy.get('[data-testid="role-toggle"]').click();
-      cy.get('a[href="/scheduler"]').should('exist');
-      cy.get('a[href="/availabilities"]').should('exist');
+      cy.get('a[href="/agenda"]').should('exist');
+      cy.get('a[href="/disponibilidades"]').should('exist');
       cy.contains('Próximo Turno').should('not.exist');
     });
 
