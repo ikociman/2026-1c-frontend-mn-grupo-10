@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarIcon } from "../icons/Icons";
 import { Card } from "../ui";
-import { useUserRole } from "../../contexts/useUserRole";
+import { useAuth } from "../../contexts/useAuth";
 import { getAppointments } from "../../services/appointmentsService";
 import {
   formatPatientAppointmentDate,
@@ -20,7 +20,8 @@ function PatientStatusChip({ label }) {
 }
 
 export default function NextAppointmentCard() {
-  const { userId } = useUserRole();
+  const { user } = useAuth();
+  const userId = user?.user_id;
   const [isLoading, setIsLoading] = useState(true);
   const [appointment, setAppointment] = useState(null);
   const [error, setError] = useState(null);

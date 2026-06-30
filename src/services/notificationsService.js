@@ -1,12 +1,12 @@
-import axios from "axios";
+import apiClient from "./apiClient";
 
-const API_BASE_URL = import.meta.env.VITE_BASEURL_BACKEND;
-
-export async function getNotifications(userId, state) {
+export async function getNotifications(state) {
     const params = state ? { state } : {};
-    const response = await axios.get(`${API_BASE_URL}/notifications`, {
-        headers: { "x-user-id": userId },
-        params,
-    });
+    const response = await apiClient.get("/notifications", { params });
+    return response.data;
+}
+
+export async function markNotificationsAsRead(ids) {
+    const response = await apiClient.patch("/notifications", { ids, state: "READ" });
     return response.data;
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CheckCheck } from "lucide-react";
 import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
@@ -7,33 +7,53 @@ import {
   NotificationItemSkeleton,
 } from "../components/NotificationPage";
 import {
-  NOTIFICATIONS_LIST,
-  getUnreadCount,
-} from "../mocks/notifications.js";
+  getNotifications,
+  markNotificationsAsRead,
+} from "../services/notificationsService";
+import { getUnreadCount, mapApiNotification } from "../utils/notifications.js";
 import { getNotificationIcon } from "../utils/notificationIcons";
 import styles from "./NotificationsPage.module.css";
 
 const NotificationsPage = () => {
   const [activeTab, setActiveTab] = useState("unread");
-  const [notifications, setNotifications] = useState(NOTIFICATIONS_LIST);
+  const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchNotificaciones = async () => {
+    let cancelled = false;
+    const fetchNotifications = async () => {
       setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setNotifications(NOTIFICATIONS_LIST);
-      setIsLoading(false);
+      setError(null);
+      try {
+        const data = await getNotifications();
+        if (!cancelled) setNotifications(data.map(mapApiNotification));
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
     };
 
-    fetchNotificaciones();
+    fetchNotifications();
+    return () => { cancelled = true; };
   }, []);
 
-  const handleMarkAllAsRead = () => {
-    setNotifications((current) =>
-      current.map((notif) => ({ ...notif, isUnread: false })),
-    );
-    setActiveTab("read");
+  const handleMarkAllAsRead = async () => {
+    const unreadIds = notifications.filter((notif) => notif.isUnread).map((notif) => notif.id);
+    if (unreadIds.length === 0) return;
+
+    try {
+      await markNotificationsAsRead(unreadIds);
+      setNotifications((current) =>
+        current.map((notif) =>
+          unreadIds.includes(notif.id) ? { ...notif, isUnread: false } : notif,
+        ),
+      );
+      setActiveTab("read");
+    } catch {
+      setError(true);
+    }
   };
 
   const filteredNotifications = notifications.filter((notif) =>
@@ -113,6 +133,10 @@ const NotificationsPage = () => {
                   isLast={index === fakeSkeletons.length - 1}
                 />
               ))
+            ) : error ? (
+              <p className={styles.emptyState} role="alert">
+                No se pudieron cargar las notificaciones.
+              </p>
             ) : filteredNotifications.length > 0 ? (
               filteredNotifications.map((notif, index) => (
                 <NotificationItem

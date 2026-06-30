@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useUserRole } from '../../contexts/useUserRole';
+import { useAuth } from '../../contexts/useAuth';
 import { getNotifications } from '../../services/notificationsService';
 import { getNotificationIcon } from '../../utils/notificationIcons';
 import { getUnreadCount, mapApiNotification } from '../../utils/notifications';
@@ -12,7 +12,8 @@ const PREVIEW_LIMIT = 3;
 const SKELETON_ITEMS = [1, 2, 3];
 
 export default function Notifications() {
-  const { userId } = useUserRole();
+  const { user } = useAuth();
+  const userId = user?.user_id;
   const [isLoading, setIsLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
   const [error, setError] = useState(null);
@@ -23,7 +24,7 @@ export default function Notifications() {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await getNotifications(userId, 'UNREAD');
+        const data = await getNotifications('UNREAD');
         if (!cancelled) setNotifications(data.map(mapApiNotification));
       } catch {
         if (!cancelled) setError(true);
