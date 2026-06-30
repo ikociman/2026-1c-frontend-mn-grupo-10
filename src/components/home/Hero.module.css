@@ -41,6 +41,11 @@
 .cta {
   align-self: flex-start;
   padding-inline: 1.5rem;
+  text-decoration: none;
+}
+
+.cta:hover{
+  text-decoration: none;
 }
 
 .imageWrap {

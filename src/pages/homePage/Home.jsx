@@ -22,6 +22,8 @@ export default function Home() {
           </>
         )}
         {isDoctor && <DoctorHomeSummary />}
+
+        {!isPatient && !isDoctor && (<> <SpecialtiesGrid /> </>)}
       </main>
     </PageLayout>
   );
