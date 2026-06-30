@@ -14,11 +14,6 @@ import {
   PrescriptionsSkeleton,
   StudiesSkeleton,
 } from "./components/ConsultationSkeletons";
-import { APPOINTMENTS } from "@/mocks/appointments.js";
-import {
-  buildConsultationMockFromAppointment,
-  getAppointmentById,
-} from "@/utils/appointments";
 import apiClient from "@/services/apiClient";
 import styles from "./ConsultaPage.module.css";
 
