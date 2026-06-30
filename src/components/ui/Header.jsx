@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Bell, User } from "lucide-react";
+import { Bell, User, LogOut } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import Container from "./Container";
 import Button from "./Button";
@@ -77,6 +77,15 @@ export default function Header() {
                 </Link>
                 <Link to="/login" className={styles.iconButton} aria-label="Perfil">
                   <User size={20} aria-hidden="true" />
+                </Link>
+                <Link 
+                  to="/" 
+                  onClick={() => {
+                    localStorage.removeItem("access_token"); 
+                    setIsAuthenticated(false);
+                  }} 
+                  className={styles.iconButton} aria-label="Cerrar Sesion">
+                  <LogOut size={20} aria-hidden="true" />
                 </Link>
               </>
             ) : (
