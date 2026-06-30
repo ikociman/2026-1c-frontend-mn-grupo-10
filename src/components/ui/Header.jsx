@@ -42,7 +42,7 @@ export default function Header() {
     setIsDropdownOpen(false); 
     logout();
     toast.success("¡Sesión cerrada correctamente!");
-    navigate("/login"); 
+    navigate("/"); 
   };
 
   return (
