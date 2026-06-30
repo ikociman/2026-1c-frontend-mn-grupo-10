@@ -3,7 +3,7 @@ import Modal from "../modals/Modal";
 import Button from "./Button";
 import styles from "./ApiErrorModal.module.css";
 
-export default function ApiErrorModal({ isOpen, onClose, message, onRetry, onUseMock, isRetrying }) {
+export default function ApiErrorModal({ isOpen, onClose, message, onRetry, isRetrying }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Error de conexión">
       <div className={styles.body}>
@@ -20,15 +20,6 @@ export default function ApiErrorModal({ isOpen, onClose, message, onRetry, onUse
           >
             {isRetrying ? "Reintentando..." : "Reintentar"}
           </Button>
-          {onUseMock && (
-            <Button
-              variant="secondary"
-              onClick={onUseMock}
-              className={styles.btn}
-            >
-              Usar datos de prueba
-            </Button>
-          )}
         </div>
       </div>
     </Modal>

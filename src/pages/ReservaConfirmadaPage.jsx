@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageLayout from "../components/layout/PageLayout";
@@ -6,6 +8,12 @@ import buttonStyles from "../components/ui/Button.module.css";
 import styles from "./ReservaConfirmadaPage.module.css";
 
 export default function ReservaConfirmadaPage() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ["appointments"] });
+  }, [queryClient]);
+
   return (
     <PageLayout>
       <Container>
