@@ -14,7 +14,7 @@ export default function Header() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();  
+  const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();  
   // Estados para el dropdown
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -38,7 +38,7 @@ const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-const handleLogout = () => {
+  const handleLogout = () => {
     setIsDropdownOpen(false); 
     logout();
     toast.success("¡Sesión cerrada correctamente!");
