@@ -110,13 +110,6 @@ const handleLogout = () => {
                   {/* Menú Desplegable */}
                   {isDropdownOpen && (
                     <div className={styles.dropdown}>
-                      <Link
-                        to="/"
-                        className={styles.dropdownItem}
-                        onClick={() => setIsDropdownOpen(false)}
-                      >
-                        Mi Perfil
-                      </Link>
                       <button
                         onClick={handleLogout}
                         className={`${styles.dropdownItem} ${styles.logoutItem}`}
