@@ -7,7 +7,7 @@ export default function AppointmentReservationError({ error }) {
     <div className={styles.errorBox} role="alert">
       <p className={styles.errorTitle}>{error.title}</p>
       <p className={styles.errorMessage}>{error.message}</p>
-      {error.details.length > 0 && (
+      {error.details?.length > 0 && (
         <ul className={styles.errorDetails}>
           {error.details.map((detail, index) => (
             <li key={`${detail.label}-${index}`}>

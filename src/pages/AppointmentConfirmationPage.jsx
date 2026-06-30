@@ -46,26 +46,6 @@ function buildAppointmentRequest(appointment) {
   };
 }
 
-function getReservationErrorMessage(error) {
-  const apiMessage = error?.response?.data?.message || error?.response?.data?.error;
-  if (apiMessage) return apiMessage;
-
-  return error?.message || "No se pudo confirmar la reserva. Intentá nuevamente.";
-}
-
-function isUnavailableAppointmentError(error) {
-  const status = error?.response?.status;
-  const message = getReservationErrorMessage(error).toLowerCase();
-
-  return status === 400 && message.includes("not available");
-}
-
-function getAppointmentLabel(appointment) {
-  const doctorName = appointment.doctor?.name || "doctor seleccionado";
-  const procedureName = appointment.procedure?.description || "procedimiento seleccionado";
-  return `${procedureName} con ${doctorName}`;
-}
-
 export default function AppointmentConfirmationPage() {
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -109,31 +89,9 @@ export default function AppointmentConfirmationPage() {
         return;
       }
 
-      if (isUnavailableAppointmentError(error)) {
-        const removedAppointments = appointments;
-
-        localStorage.removeItem(RESERVAS_KEY);
-        setAppointments([]);
-        setReservationError({
-          title: "Uno o más turnos ya fueron reservados.",
-          message: "Los turnos seleccionados ya no están disponibles y fueron eliminados del carrito.",
-          details: removedAppointments.map((appointment) => ({
-            label: getAppointmentLabel(appointment),
-            message: "Este turno ya fue reservado o dejó de estar disponible.",
-          })),
-        });
-
-        setIsConfirming(false);
-        return;
-      }
-
       setReservationError({
-        title: "No pudimos confirmar los turnos.",
-        message: getReservationErrorMessage(error),
-        details: appointments.map((appointment) => ({
-          label: getAppointmentLabel(appointment),
-          message: "Este turno sigue pendiente en el carrito.",
-        })),
+        title: "No se pudieron confirmar las reservas.",
+        message: "Intentá nuevamente más tarde. No vas a perder tu preselección.",
       });
 
       setIsConfirming(false);
