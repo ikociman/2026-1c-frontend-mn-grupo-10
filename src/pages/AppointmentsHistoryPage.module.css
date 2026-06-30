@@ -49,9 +49,33 @@
   text-decoration: underline;
 }
 
+.loadingMessage {
+  margin: 1rem 0;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.pageIndicator {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
 @media (max-width: 640px) {
   .errorMessage,
   .warningMessage {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pagination {
     align-items: stretch;
     flex-direction: column;
   }

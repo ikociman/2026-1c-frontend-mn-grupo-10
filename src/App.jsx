@@ -17,8 +17,6 @@ import { ROLES } from "./constants/roles";
 
 const queryClient = new QueryClient();
 
-const queryClient = new QueryClient();
-
 function AppRoutes() {
   useGlobalArrowNavigation();
 
