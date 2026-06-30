@@ -29,9 +29,15 @@ export default function LoginPage() {
       toast.success("¡Inicio de sesión exitoso!");
       navigate(searchParams.get("redirect") || "/", { replace: true });
     } catch (err) {
-      setError(
-        err.response?.data?.message || "No se pudo iniciar sesión. Revisá tus credenciales.",
-      );
+      if (err?.response?.data.status == 401){
+        setError("No se pudo iniciar sesión. El mail o la contraseña son incorrectos.");
+      } 
+      else {
+        setError("Ocurrio un problema con el servidor.");
+      }
+
+      toast.error("No se pudo inicar sesión");
+
     } finally {
       setIsSubmitting(false);
     }
