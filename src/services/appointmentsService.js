@@ -5,6 +5,11 @@ export async function getAppointments(params = {}) {
   return response.data;
 }
 
+export async function createAppointments(appointments) {
+  const response = await apiClient.post("/appointments", appointments);
+  return response.data;
+}
+
 export async function confirmAppointmentChange(appointmentId, reason) {
   const response = await apiClient.patch(`/appointments/${appointmentId}`, {
     state: "CONFIRMED",

@@ -1,0 +1,27 @@
+.errorBox {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid #fecaca;
+  border-radius: 16px;
+  background: #fff1f2;
+  color: #7f1d1d;
+}
+
+.errorTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.errorMessage {
+  margin: 0.35rem 0 0;
+  color: #991b1b;
+}
+
+.errorDetails {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding-left: 1.15rem;
+  color: #991b1b;
+}
