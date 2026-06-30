@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Calendar, CheckCircle2, MapPin, Stethoscope, UserCircle } from "lucide-react";
 import {
@@ -14,15 +15,22 @@ import {
 import PageLayout from "../components/layout/PageLayout";
 import Container from "../components/ui/Container";
 import { ApiErrorModal } from "../components/ui";
-import { getHeadquarters, getHeadquartersMock } from "../services/headquartersService";
-import { getProcedures, getProceduresMock } from "../services/proceduresService";
-import { getDoctors, getDoctorsMock } from "../services/doctorsService";
-import { getSlots, getSlotsMock } from "../services/slotsService";
+import { getHeadquarters } from "../services/headquartersService";
+import { getProcedures } from "../services/proceduresService";
+import { getDoctors } from "../services/doctorsService";
+import { getSlots } from "../services/slotsService";
 import { useSearchWithDebounce } from "../hooks/useSearchWithDebounce";
 import { bookingReducer, bookingInitialState } from "../hooks/bookingReducer";
 import styles from "./ReservarPage.module.css";
 
 const RESERVAS_KEY = "reservas";
+
+const formatLocalDate = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
 
 function saveReservation(slot) {
   const stored = JSON.parse(localStorage.getItem(RESERVAS_KEY) || "[]");
@@ -38,57 +46,89 @@ export default function ReservarPage() {
   const [apiError, setApiError] = useState(null);
   const [isRetrying, setIsRetrying] = useState(false);
   const [pendingFetch, setPendingFetch] = useState(null);
+  const [slotRequest, setSlotRequest] = useState(null);
 
-  const { mode, sede, procedimiento, doctor, fecha, slot, sedes, procedures, doctors, isModalOpen, timeSlots, isLoadingSlots, isLoadingSedes } = state;
+  const { mode, sede, procedimiento, doctor, fecha, slot, isModalOpen, timeSlots } = state;
 
   const isProcedureMode = mode === "procedure";
+  const shouldFetchProcedures = isProcedureMode ? Boolean(sede) : Boolean(doctor);
+
+  const headquartersQuery = useQuery({
+    queryKey: ["headquarters"],
+    queryFn: getHeadquarters,
+    retry: false,
+  });
+
+  const doctorsQuery = useQuery({
+    queryKey: ["doctors"],
+    queryFn: getDoctors,
+    enabled: mode === "doctor",
+    retry: false,
+  });
+
+  const proceduresQuery = useQuery({
+    queryKey: ["procedures"],
+    queryFn: getProcedures,
+    enabled: shouldFetchProcedures,
+    retry: false,
+  });
+
+  const slotsQuery = useQuery({
+    queryKey: ["scheduleSlots", slotRequest],
+    queryFn: () => getSlots(slotRequest),
+    enabled: Boolean(slotRequest?.procedureCode && slotRequest?.date),
+    retry: false,
+  });
+
+  const sedes = headquartersQuery.data ?? [];
+  const procedures = proceduresQuery.data ?? [];
+  const doctors = doctorsQuery.data ?? [];
+  const isLoadingSedes = headquartersQuery.isLoading;
+  const isLoadingSlots = slotsQuery.isFetching;
   const searchItems = isProcedureMode ? procedures : doctors;
   const searchField = isProcedureMode ? "name" : "name";
 
   const search = useSearchWithDebounce(searchItems, searchField);
 
   useEffect(() => {
-    const fetchHeadquarters = async () => {
-      try {
-        const data = await getHeadquarters();
-        dispatch({ type: "SET_SEDES", payload: data });
-      } catch (err) {
-        setApiError({ type: "headquarters", message: "No se pudieron cargar las sedes." });
-        setPendingFetch({ type: "headquarters" });
-      }
-    };
-    fetchHeadquarters();
-  }, []);
+    if (headquartersQuery.isSuccess) {
+      dispatch({ type: "SET_SEDES", payload: headquartersQuery.data });
+    }
+  }, [headquartersQuery.data, headquartersQuery.isSuccess]);
 
   useEffect(() => {
-    if (mode === "doctor") {
-      const fetchDoctors = async () => {
-        try {
-          const data = await getDoctors();
-          dispatch({ type: "SET_DOCTORS", payload: data });
-        } catch (err) {
-          setApiError({ type: "doctors", message: "No se pudieron cargar los doctores." });
-          setPendingFetch({ type: "doctors" });
-        }
-      };
-      fetchDoctors();
+    if (doctorsQuery.isSuccess) {
+      dispatch({ type: "SET_DOCTORS", payload: doctorsQuery.data });
     }
-  }, [mode]);
+  }, [doctorsQuery.data, doctorsQuery.isSuccess]);
 
   useEffect(() => {
-    if (isProcedureMode ? sede : doctor) {
-      const fetchProcedures = async () => {
-        try {
-          const data = await getProcedures();
-          dispatch({ type: "SET_PROCEDURES", payload: data });
-        } catch (err) {
-          setApiError({ type: "procedures", message: "No se pudieron cargar los procedimientos." });
-          setPendingFetch({ type: "procedures" });
-        }
-      };
-      fetchProcedures();
+    if (proceduresQuery.isSuccess) {
+      dispatch({ type: "SET_PROCEDURES", payload: proceduresQuery.data });
     }
-  }, [isProcedureMode, sede, doctor]);
+  }, [proceduresQuery.data, proceduresQuery.isSuccess]);
+
+  useEffect(() => {
+    if (slotsQuery.isSuccess) {
+      dispatch({ type: "SET_TIME_SLOTS", payload: slotsQuery.data });
+    }
+  }, [slotsQuery.data, slotsQuery.isSuccess]);
+
+  useEffect(() => {
+    if (headquartersQuery.isError) {
+      setApiError({ type: "headquarters", message: "No se pudieron cargar las sedes." });
+      setPendingFetch({ type: "headquarters" });
+    } else if (doctorsQuery.isError) {
+      setApiError({ type: "doctors", message: "No se pudieron cargar los doctores." });
+      setPendingFetch({ type: "doctors" });
+    } else if (proceduresQuery.isError) {
+      setApiError({ type: "procedures", message: "No se pudieron cargar los procedimientos." });
+      setPendingFetch({ type: "procedures" });
+    } else if (slotsQuery.isError) {
+      setApiError({ type: "slots", message: "No se pudieron cargar los horarios disponibles." });
+      setPendingFetch({ type: "slots" });
+    }
+  }, [headquartersQuery.isError, doctorsQuery.isError, proceduresQuery.isError, slotsQuery.isError]);
 
   useEffect(() => {
     if (!sede) return;
@@ -127,15 +167,8 @@ export default function ReservarPage() {
     dispatch({ type: "SET_FECHA", payload: date });
     dispatch({ type: "OPEN_MODAL" });
 
-    const dateStr = date.toISOString().split("T")[0];
-    try {
-      const data = await getSlots({ procedureCode, date: dateStr, headquarterId });
-      const filteredSlots = doctorId ? data.filter((s) => s.doctor.id === doctorId) : data;
-      dispatch({ type: "SET_TIME_SLOTS", payload: filteredSlots });
-    } catch (err) {
-      setApiError({ type: "slots", message: "No se pudieron cargar los horarios disponibles." });
-      setPendingFetch({ type: "slots", procedureCode, date: dateStr, headquarterId, doctorId });
-    }
+    const dateStr = formatLocalDate(date);
+    setSlotRequest({ procedureCode, date: dateStr, headquarterId, doctorId });
   };
 
   const handleDateChange = (date) => {
@@ -165,28 +198,20 @@ export default function ReservarPage() {
     if (!pendingFetch) return;
     setIsRetrying(true);
     try {
+      let result;
       if (pendingFetch.type === "headquarters") {
-        const data = await getHeadquarters();
-        dispatch({ type: "SET_SEDES", payload: data });
+        result = await headquartersQuery.refetch();
       } else if (pendingFetch.type === "doctors") {
-        const data = await getDoctors();
-        dispatch({ type: "SET_DOCTORS", payload: data });
+        result = await doctorsQuery.refetch();
       } else if (pendingFetch.type === "procedures") {
-        const data = await getProcedures();
-        dispatch({ type: "SET_PROCEDURES", payload: data });
+        result = await proceduresQuery.refetch();
       } else if (pendingFetch.type === "slots") {
-        const data = await getSlots({
-          procedureCode: pendingFetch.procedureCode,
-          date: pendingFetch.date,
-          headquarterId: pendingFetch.headquarterId,
-        });
-        const filteredSlots = pendingFetch.doctorId
-          ? data.filter((s) => s.doctor.id === pendingFetch.doctorId)
-          : data;
-        dispatch({ type: "SET_TIME_SLOTS", payload: filteredSlots });
+        result = await slotsQuery.refetch();
       }
-      setApiError(null);
-      setPendingFetch(null);
+      if (!result || result.isSuccess) {
+        setApiError(null);
+        setPendingFetch(null);
+      }
     } catch (err) {
       // El error sigue, el banner permanece visible
     } finally {
@@ -194,23 +219,21 @@ export default function ReservarPage() {
     }
   };
 
-  const handleUseMock = () => {
-    if (!pendingFetch) return;
-    if (pendingFetch.type === "headquarters") {
-      dispatch({ type: "SET_SEDES", payload: getHeadquartersMock() });
-    } else if (pendingFetch.type === "doctors") {
-      dispatch({ type: "SET_DOCTORS", payload: getDoctorsMock() });
-    } else if (pendingFetch.type === "procedures") {
-      dispatch({ type: "SET_PROCEDURES", payload: getProceduresMock() });
-    } else if (pendingFetch.type === "slots") {
-      const mockData = getSlotsMock();
-      const filteredSlots = pendingFetch.doctorId
-        ? mockData.filter((s) => s.doctor.id === pendingFetch.doctorId)
-        : mockData;
-      dispatch({ type: "SET_TIME_SLOTS", payload: filteredSlots });
-    }
+  const handleCloseError = () => {
+    const errorType = apiError?.type;
     setApiError(null);
     setPendingFetch(null);
+
+    if (errorType === "slots") {
+      setSlotRequest(null);
+      dispatch({ type: "CLEAR_TIME_SLOTS" });
+      dispatch({ type: "CLOSE_MODAL" });
+      return;
+    }
+
+    if (errorType === "headquarters") {
+      navigate("/");
+    }
   };
 
   const availableSedes = doctor
@@ -305,7 +328,7 @@ export default function ReservarPage() {
                     searchTerm={search.searchTerm}
                     onSearchChange={search.setSearchTerm}
                     suggestions={search.suggestions}
-                    isLoading={search.isSearching}
+                    isLoading={proceduresQuery.isFetching || search.isSearching}
                     onSelectProcedure={handleSelectProcedure}
                   />
                 </div>
@@ -328,13 +351,13 @@ export default function ReservarPage() {
                   <UserCircle size={18} className={styles.sectionIcon} aria-hidden="true" />
                   <h2 className={styles.sectionTitle}>1. Buscá un doctor</h2>
                 </div>
-                <DoctorSearch
-                  searchTerm={search.searchTerm}
-                  onSearchChange={search.setSearchTerm}
-                  suggestions={search.suggestions}
-                  isLoading={search.isSearching}
-                  onSelectDoctor={handleSelectDoctor}
-                />
+                  <DoctorSearch
+                    searchTerm={search.searchTerm}
+                    onSearchChange={search.setSearchTerm}
+                    suggestions={search.suggestions}
+                    isLoading={doctorsQuery.isFetching || search.isSearching}
+                    onSelectDoctor={handleSelectDoctor}
+                  />
               </div>
 
               {doctor && (
@@ -344,7 +367,7 @@ export default function ReservarPage() {
                     <h2 className={styles.sectionTitle}>2. Seleccioná un procedimiento</h2>
                   </div>
                   <select className={styles.select} value={procedimiento?.code || ""} onChange={handleSelectDoctorProcedimiento}>
-                    <option value="">Elegí un procedimiento...</option>
+                    <option value="">{proceduresQuery.isFetching ? "Cargando procedimientos..." : "Elegí un procedimiento..."}</option>
                     {doctorProcedimientos.map((proc) => (
                       <option key={proc.code} value={proc.code}>{proc.name}</option>
                     ))}
@@ -398,10 +421,9 @@ export default function ReservarPage() {
 
       <ApiErrorModal
         isOpen={!!apiError}
-        onClose={() => { setApiError(null); setPendingFetch(null); }}
+        onClose={handleCloseError}
         message={apiError?.message}
         onRetry={handleRetry}
-        onUseMock={handleUseMock}
         isRetrying={isRetrying}
       />
     </PageLayout>
