@@ -51,7 +51,6 @@ export default function ReservarPage() {
   const { mode, sede, procedimiento, doctor, fecha, slot, isModalOpen, timeSlots } = state;
 
   const isProcedureMode = mode === "procedure";
-  const shouldFetchProcedures = isProcedureMode ? Boolean(sede) : Boolean(doctor);
 
   const headquartersQuery = useQuery({
     queryKey: ["headquarters"],
@@ -69,7 +68,7 @@ export default function ReservarPage() {
   const proceduresQuery = useQuery({
     queryKey: ["procedures"],
     queryFn: getProcedures,
-    enabled: shouldFetchProcedures,
+    enabled: true,
     retry: false,
   });
 
