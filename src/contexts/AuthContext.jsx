@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const jwtPayload = useMemo(() => decodeJwtPayload(token), [token]);
   const user = jwtPayload;
-  const role = jwtPayload?.role.toLowerCase() || null;
+  const role = jwtPayload?.role || null;
 
   const setAccessToken = useCallback((accessToken) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, accessToken);
