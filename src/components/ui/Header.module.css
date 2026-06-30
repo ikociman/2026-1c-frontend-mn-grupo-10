@@ -133,6 +133,18 @@
   color: var(--color-surface) !important;
 }
 
+.loginButton {
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.loginButton:hover {
+  background-color: var(--color-primary) !important;
+  color: var(--color-surface) !important;
+}
+
 @media (min-width: 768px) {
   .inner {
     grid-template-columns: auto 1fr auto;

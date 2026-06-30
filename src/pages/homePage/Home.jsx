@@ -5,11 +5,11 @@ import {
   SpecialtiesGrid,
 } from "../../components/home/index.js";
 import DoctorHomeSummary from "../../components/home/DoctorHomeSummary.jsx";
-import { useUserRole } from "../../contexts/useUserRole";
+import { useAuth } from "../../contexts/useAuth";
 import styles from "./Home.module.css";
 
 export default function Home() {
-  const { isPatient, isDoctor } = useUserRole();
+  const { isPatient, isDoctor } = useAuth();
 
   return (
     <PageLayout>

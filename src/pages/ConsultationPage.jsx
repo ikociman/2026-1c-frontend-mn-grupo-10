@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import axios from "axios";
 import PageLayout from "../components/layout/PageLayout";
 import AppointmentDetailsCard from "../components/ConsultationPage/AppointmentDetailsCard";
 import ClinicalEvolutionCard from "../components/ConsultationPage/ClinicalEvolutionCard";
@@ -20,6 +19,7 @@ import {
   buildConsultationMockFromAppointment,
   getAppointmentById,
 } from "../utils/appointments";
+import apiClient from "../services/apiClient";
 import styles from "./ConsultationPage.module.css";
 
 const ConsultationPage = () => {
@@ -33,7 +33,7 @@ const ConsultationPage = () => {
       setIsLoading(true);
 
       try {
-        const response = await axios.get(`${import.meta.env.VITE_BASEURL_BACKEND}/appointments/${id}`);
+        const response = await apiClient.get(`/appointments/${id}`);
         setConsultationData(response.data);
       } catch (err) {
         console.warn("Backend no disponible o error en la petición. Usando datos Mock.", err);

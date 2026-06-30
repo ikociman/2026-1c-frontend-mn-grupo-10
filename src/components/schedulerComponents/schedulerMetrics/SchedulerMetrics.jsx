@@ -4,7 +4,7 @@ export default function SchedulerMetrics({ totalCount, waitingCount }) {
     return (
         <div className={styles.kpis}>
             <article className={`${styles.kpiCard} ${styles.kpiCardPrimary}`}>
-                <p className={styles.kpiLabel}>HOY</p>
+                <p className={styles.kpiLabel}>TOTAL</p>
                 <p className={styles.kpiValue}>{totalCount}</p>
             </article>
             <article className={styles.kpiCard}>
