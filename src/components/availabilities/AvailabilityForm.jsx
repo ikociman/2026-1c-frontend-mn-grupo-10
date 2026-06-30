@@ -30,7 +30,8 @@ export default function AvailabilityForm({
   onSubmit,
   onCancel,
   validateAvailability,
-    isLoading
+  serverError,
+  isLoading
 }) {
   const [form, setForm] = useState(() => {
     if (!initialValue) {
@@ -138,6 +139,7 @@ export default function AvailabilityForm({
       </div>
 
       {error && <p className={styles.error}>{error}</p>}
+      {serverError && <p className={styles.serverError}>{serverError}</p>}
 
       <div className={styles.actions}>
         {initialValue && (
