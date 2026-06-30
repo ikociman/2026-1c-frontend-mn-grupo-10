@@ -1,0 +1,145 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import PageLayout from "@/components/layout/PageLayout";
+import AppointmentDetailsCard from "./components/AppointmentDetailsCard";
+import ClinicalEvolutionCard from "./components/ClinicalEvolutionCard";
+import PatientProfileCard from "./components/PatientProfileCard";
+import PrescriptionsCard from "./components/PrescriptionsCard";
+import StudiesCard from "./components/StudiesCard";
+import {
+  AppointmentDetailsSkeleton,
+  ClinicalEvolutionSkeleton,
+  PatientProfileSkeleton,
+  PrescriptionsSkeleton,
+  StudiesSkeleton,
+} from "./components/ConsultationSkeletons";
+import { APPOINTMENTS } from "@/mocks/appointments.js";
+import {
+  buildConsultationMockFromAppointment,
+  getAppointmentById,
+} from "@/utils/appointments";
+import apiClient from "@/services/apiClient";
+import styles from "./ConsultaPage.module.css";
+
+const ConsultaPage = () => {
+  const { id } = useParams();
+  const [isLoading, setIsLoading] = useState(true);
+  const [consultationData, setConsultationData] = useState(null);
+
+  useEffect(() => {
+    const fetchConsultationData = async () => {
+      if (!id) return;
+      setIsLoading(true);
+
+      try {
+        const response = await apiClient.get(`/appointments/${id}`);
+        setConsultationData(response.data);
+      } catch (err) {
+        console.error("Error al obtener la consulta.", err);
+        setConsultationData(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchConsultationData();
+  }, [id]);
+
+  const getAppointmentStatusInfo = (state) => {
+    switch (state) {
+      case "CONFIRMED":
+        return {
+          label: "Confirmado",
+          badgeClass: styles.badgeConfirmed,
+          dotClass: styles.dotConfirmed,
+        };
+      case "CANCELED":
+        return {
+          label: "Cancelado",
+          badgeClass: styles.badgeCanceled,
+          dotClass: styles.dotCanceled,
+        };
+      case "DONE":
+        return {
+          label: "Finalizado",
+          badgeClass: styles.badgeDone,
+          dotClass: styles.dotDone,
+        };
+      case "RESERVED":
+        return {
+          label: "Esperando Confirmación",
+          badgeClass: styles.badgeAwaiting,
+          dotClass: styles.dotAwaiting,
+        };
+      default:
+        return {
+          label: state || "Cargando...",
+          badgeClass: styles.badgeDefault,
+          dotClass: styles.dotDefault,
+        };
+    }
+  };
+
+  const statusInfo = getAppointmentStatusInfo(consultationData?.appointment?.state);
+
+  return (
+    <PageLayout>
+      <main id="main-content" className={styles.mainContent}>
+        <div className={styles.topBar}>
+          <Link to="/agenda" className={styles.backBtn}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Volver a Turnos
+          </Link>
+          <div className={styles.statusContainer}>
+            <span className={styles.statusLabel}>ESTADO DEL TURNO</span>
+            <div className={`${styles.statusBadge} ${statusInfo.badgeClass}`}>
+              <span className={`${styles.dot} ${statusInfo.dotClass}`} />
+              {isLoading ? "Cargando..." : statusInfo.label}
+            </div>
+          </div>
+        </div>
+
+        {!isLoading && !consultationData ? (
+          <p className={styles.emptyState} role="status">
+            No se encontró la consulta solicitada.
+          </p>
+        ) : (
+          <div className={styles.gridContainer}>
+            <div className={styles.leftColumn}>
+              {isLoading ? (
+                <PatientProfileSkeleton />
+              ) : (
+                <PatientProfileCard patient={consultationData?.patient} />
+              )}
+              {isLoading ? (
+                <AppointmentDetailsSkeleton />
+              ) : (
+                <AppointmentDetailsCard appointment={consultationData?.appointment} />
+              )}
+            </div>
+
+            <div className={styles.rightColumn}>
+              {isLoading ? (
+                <ClinicalEvolutionSkeleton />
+              ) : (
+                <ClinicalEvolutionCard obs={consultationData?.clinical_obs} />
+              )}
+
+              <div className={styles.bottomGrid}>
+                {isLoading ? <PrescriptionsSkeleton /> : <PrescriptionsCard />}
+                {isLoading ? (
+                  <StudiesSkeleton />
+                ) : (
+                  <StudiesCard initialFiles={consultationData?.studies} />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </PageLayout>
+  );
+};
+
+export default ConsultaPage;

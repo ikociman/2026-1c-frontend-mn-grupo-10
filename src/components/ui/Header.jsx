@@ -61,7 +61,7 @@ const handleLogout = () => {
     setIsDropdownOpen(false);
     logout();
     toast.success("¡Sesión cerrada correctamente!");
-    navigate("/login");
+    navigate("/sesion/nueva");
   };
 
   return (
@@ -76,15 +76,15 @@ const handleLogout = () => {
             <NavLink to="/" end className={navLinkClass}>Home</NavLink>
             {isPatient && (
               <>
-                <NavLink to="/reservar" className={navLinkClass}>Reservar turno</NavLink>
-                <NavLink to="/appointments" className={navLinkClass}>Mis citas</NavLink>
-                <NavLink to="/confirmar-reserva" className={navLinkClass}>Confirmar reserva</NavLink>
+                <NavLink to="/turnos/nuevo" className={navLinkClass}>Reservar turno</NavLink>
+                <NavLink to="/turnos" className={navLinkClass}>Mis citas</NavLink>
+                <NavLink to="/turnos/nuevo/confirmacion" className={navLinkClass}>Confirmar reserva</NavLink>
               </>
             )}
             {isDoctor && (
               <>
-                <NavLink to="/availabilities" className={navLinkClass}>Disponibilidades</NavLink>
-                <NavLink to="/scheduler" className={navLinkClass}>Agenda médica</NavLink>
+                <NavLink to="/disponibilidades" className={navLinkClass}>Disponibilidades</NavLink>
+                <NavLink to="/agenda" className={navLinkClass}>Agenda médica</NavLink>
               </>
             )}
           </nav>
@@ -92,7 +92,7 @@ const handleLogout = () => {
           <div className={styles.rightSide}>
             {isAuthenticated ? (
               <>
-                <Link to="/notifications" className={styles.iconButton}>
+                <Link to="/notificaciones" className={styles.iconButton}>
                   <Bell size={20} />
                   {hasUnreadNotifications && <span className={styles.badge} />}
                 </Link>
@@ -122,7 +122,7 @@ const handleLogout = () => {
                 </div>
               </>
             ) : (
-              <Button variant="secondary" className={styles.loginButton} onClick={() => navigate("/login")}>
+              <Button variant="secondary" className={styles.loginButton} onClick={() => navigate("/sesion/nueva")}>
                 Iniciar sesión
               </Button>
             )}
