@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, User, LogOut } from "lucide-react"; // Importamos LogOut nuevamente
 import { useAuth } from "../../contexts/useAuth";
+import { getNotifications } from "../../services/notificationsService";
 import Container from "./Container";
 import Button from "./Button";
 import styles from "./Header.module.css";
@@ -18,6 +19,7 @@ const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
   // Estados para el dropdown
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
   // Cerrar el dropdown al hacer clic fuera de él
   useEffect(() => {
@@ -31,6 +33,23 @@ const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+
+    let cancelled = false;
+    const fetchUnreadStatus = async () => {
+      try {
+        const data = await getNotifications("UNREAD");
+        if (!cancelled) setHasUnreadNotifications(data.length > 0);
+      } catch {
+        if (!cancelled) setHasUnreadNotifications(false);
+      }
+    };
+
+    fetchUnreadStatus();
+    return () => { cancelled = true; };
+  }, [isAuthenticated]);
 
   const goHome = (event) => {
     event.preventDefault();
@@ -75,7 +94,7 @@ const handleLogout = () => {
               <>
                 <Link to="/notifications" className={styles.iconButton}>
                   <Bell size={20} />
-                  <span className={styles.badge} />
+                  {hasUnreadNotifications && <span className={styles.badge} />}
                 </Link>
 
                 {/* Contenedor relativo para el Dropdown */}

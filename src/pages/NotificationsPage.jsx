@@ -5,6 +5,7 @@ import Container from "../components/ui/Container";
 import {
   NotificationItem,
   NotificationItemSkeleton,
+  NotificationDetailModal,
 } from "../components/NotificationPage";
 import {
   getNotifications,
@@ -19,6 +20,7 @@ const NotificationsPage = () => {
   const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedNotification, setSelectedNotification] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +66,13 @@ const NotificationsPage = () => {
       );
     } catch {
       setError(true);
+    }
+  };
+
+  const handleOpenNotification = (notif) => {
+    setSelectedNotification(notif);
+    if (notif.isUnread) {
+      handleMarkOneAsRead(notif.id);
     }
   };
 
@@ -160,7 +169,7 @@ const NotificationsPage = () => {
                   time={notif.time}
                   isUnread={notif.isUnread}
                   isLast={index === filteredNotifications.length - 1}
-                  onMarkAsRead={() => handleMarkOneAsRead(notif.id)}
+                  onClick={() => handleOpenNotification(notif)}
                 />
               ))
             ) : (
@@ -171,6 +180,11 @@ const NotificationsPage = () => {
           </div>
         </main>
       </Container>
+
+      <NotificationDetailModal
+        notification={selectedNotification}
+        onClose={() => setSelectedNotification(null)}
+      />
     </PageLayout>
   );
 };

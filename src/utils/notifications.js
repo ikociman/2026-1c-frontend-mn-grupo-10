@@ -23,6 +23,14 @@ export function formatRelativeTime(dateStr) {
   return `Hace ${diffD} d`;
 }
 
+export function formatFullDateTime(dateStr) {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  const datePart = date.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timePart = date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return `${datePart} ${timePart}hs`;
+}
+
 export function mapApiNotification(n) {
   const config = TYPE_CONFIG[n.type] ?? TYPE_CONFIG.general;
   return {
@@ -32,6 +40,7 @@ export function mapApiNotification(n) {
     title: config.title,
     description: n.message,
     time: formatRelativeTime(n.createdAt),
+    createdAt: n.createdAt,
     isUnread: n.state === 'UNREAD',
   };
 }
