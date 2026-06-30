@@ -56,6 +56,17 @@ const NotificationsPage = () => {
     }
   };
 
+  const handleMarkOneAsRead = async (id) => {
+    try {
+      await markNotificationsAsRead([id]);
+      setNotifications((current) =>
+        current.map((notif) => (notif.id === id ? { ...notif, isUnread: false } : notif)),
+      );
+    } catch {
+      setError(true);
+    }
+  };
+
   const filteredNotifications = notifications.filter((notif) =>
     activeTab === "unread" ? notif.isUnread === true : notif.isUnread === false,
   );
@@ -149,6 +160,7 @@ const NotificationsPage = () => {
                   time={notif.time}
                   isUnread={notif.isUnread}
                   isLast={index === filteredNotifications.length - 1}
+                  onMarkAsRead={() => handleMarkOneAsRead(notif.id)}
                 />
               ))
             ) : (
