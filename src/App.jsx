@@ -14,6 +14,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import RoleRoute from "./components/routing/RoleRoute";
 import { useGlobalArrowNavigation } from "./hooks/useGlobalArrowNavigation.js";
 import { ROLES } from "./constants/roles";
+import { Toaster } from 'react-hot-toast';
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ function AppRoutes() {
 
   return (
     <>
+    <Toaster position="top-center" />
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>

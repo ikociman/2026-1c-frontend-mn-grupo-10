@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -25,6 +26,7 @@ export default function LoginPage() {
     try {
       const loginData = await login(email, password);
       setAccessToken(loginData.token);
+      toast.success("¡Inicio de sesión exitoso!");
       navigate(searchParams.get("redirect") || "/", { replace: true });
     } catch (err) {
       setError(

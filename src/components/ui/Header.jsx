@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, User, LogOut } from "lucide-react"; // Importamos LogOut nuevamente
@@ -39,7 +40,8 @@ const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
 
 const handleLogout = () => {
     setIsDropdownOpen(false); 
-    logout(); 
+    logout();
+    toast.success("¡Sesión cerrada correctamente!");
     navigate("/login"); 
   };
 
