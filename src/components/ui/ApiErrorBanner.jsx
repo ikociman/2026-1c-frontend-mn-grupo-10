@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react";
 import Button from "./Button";
 import styles from "./ApiErrorBanner.module.css";
 
-export default function ApiErrorBanner({ message, onRetry, onUseMock, isRetrying }) {
+export default function ApiErrorBanner({ message, onRetry, isRetrying }) {
   return (
     <div className={styles.banner} role="alert">
       <div className={styles.iconWrapper}>
@@ -21,15 +21,6 @@ export default function ApiErrorBanner({ message, onRetry, onUseMock, isRetrying
         >
           {isRetrying ? "Reintentando..." : "Reintentar"}
         </Button>
-        {onUseMock && (
-          <Button
-            variant="secondary"
-            onClick={onUseMock}
-            className={styles.btn}
-          >
-            Usar datos de prueba
-          </Button>
-        )}
       </div>
     </div>
   );

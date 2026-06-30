@@ -14,11 +14,6 @@ import {
   PrescriptionsSkeleton,
   StudiesSkeleton,
 } from "../components/ConsultationPage/ConsultationSkeletons";
-import { APPOINTMENTS } from "../mocks/appointments.js";
-import {
-  buildConsultationMockFromAppointment,
-  getAppointmentById,
-} from "../utils/appointments";
 import apiClient from "../services/apiClient";
 import styles from "./ConsultationPage.module.css";
 
@@ -36,10 +31,8 @@ const ConsultationPage = () => {
         const response = await apiClient.get(`/appointments/${id}`);
         setConsultationData(response.data);
       } catch (err) {
-        console.warn("Backend no disponible o error en la petición. Usando datos Mock.", err);
-
-        const appointment = getAppointmentById(APPOINTMENTS, id);
-        setConsultationData(buildConsultationMockFromAppointment(appointment));
+        console.error("Error al obtener la consulta.", err);
+        setConsultationData(null);
       } finally {
         setIsLoading(false);
       }
