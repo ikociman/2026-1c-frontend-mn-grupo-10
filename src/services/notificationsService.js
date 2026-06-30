@@ -10,3 +10,4 @@ export async function markNotificationsAsRead(ids) {
     const response = await apiClient.patch("/notifications", { ids, state: "READ" });
     return response.data;
 }
+
