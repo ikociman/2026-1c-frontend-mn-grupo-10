@@ -86,11 +86,21 @@ export default function SchedulerPage() {
   };
 
   const handleRescheduleConfirm = async (changes) => {
-    setIsRescheduling(true);
     setRescheduleError("");
 
+    const reason = changes.reason.trim();
+    if (!reason) {
+      setRescheduleError("Seleccioná un motivo para reagendar el turno.");
+      return;
+    }
+
+    const dateHour = `${changes.date}T${changes.time}:00.000Z`;
+    const payload = { dateHour, reason };
+
+    setIsRescheduling(true);
+
     try {
-      await updateAppointment(selectedAppointment.id, changes);
+      await updateAppointment(selectedAppointment.id, payload);
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
       setSelectedAppointment(null);
     } catch (err) {
