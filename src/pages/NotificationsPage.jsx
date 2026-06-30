@@ -11,6 +11,8 @@ import {
   getUnreadCount,
 } from "../mocks/notifications.js";
 import { getNotificationIcon } from "../utils/notificationIcons";
+import { getNotifications, patchNotifications } from "../services/notificationsService.js";
+
 import styles from "./NotificationsPage.module.css";
 
 const NotificationsPage = () => {
@@ -22,6 +24,12 @@ const NotificationsPage = () => {
     const fetchNotificaciones = async () => {
       setIsLoading(true);
       await new Promise((resolve) => setTimeout(resolve, 2000));
+
+
+      const resp = await getNotifications();
+
+      console.log(resp)
+
       setNotifications(NOTIFICATIONS_LIST);
       setIsLoading(false);
     };
@@ -29,11 +37,28 @@ const NotificationsPage = () => {
     fetchNotificaciones();
   }, []);
 
-  const handleMarkAllAsRead = () => {
-    setNotifications((current) =>
-      current.map((notif) => ({ ...notif, isUnread: false })),
-    );
-    setActiveTab("read");
+  const handleMarkAllAsRead = async () => {
+    try {
+      const unreadIds = notifications
+        .filter((notif) => notif.isUnread === true)
+        .map((notif) => notif.id);
+
+      if (unreadIds.length === 0) {
+        setActiveTab("read");
+        return; 
+      }
+
+      await patchNotifications(unreadIds);
+
+      setNotifications((current) =>
+        current.map((notif) => ({ ...notif, isUnread: false }))
+      );
+      
+      setActiveTab("read");
+
+    } catch (error) {
+      console.error("Error al marcar las notificaciones como leídas:", error);
+    }
   };
 
   const filteredNotifications = notifications.filter((notif) =>
