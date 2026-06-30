@@ -39,6 +39,20 @@
     color: #7a8497;
 }
 
+.helperText,
+.errorText {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.helperText {
+    color: #536179;
+}
+
+.errorText {
+    color: #8b1d1d;
+}
+
 .filterButtonWrap {
     display: flex;
     flex-direction: column;

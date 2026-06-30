@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import PageLayout from "../../components/layout/PageLayout.jsx";
 import Container from "../../components/ui/Container";
 import Modal from "../../components/modals/Modal";
@@ -8,89 +9,110 @@ import FilterPanel from "../../components/schedulerComponents/filterpanel/Filter
 import AppointmentRow from "../../components/schedulerComponents/appointmentrow/AppointmentRow";
 import RescheduleForm from "../../components/schedulerComponents/rescheduleform/RescheduleForm";
 
-import { APPOINTMENTS } from "../../mocks/appointments.js";
 import styles from "./SchedulerPage.module.css";
+import { getAppointments, updateAppointment } from "../../services/appointmentsServices";
+import { getHeadquarters } from "../../services/headquartersService";
 
-const statusOrder = ["En espera", "En consulta", "Realizado", "Cancelado"];
+const PAGE_SIZE = 10;
+const initialFilters = { search: "", headquarterId: "", state: "", date: "" };
 
-const minuteValueByTime = (time) => {
-  const [hours, minutes] = time.split(":").map(Number);
-  return hours * 60 + minutes;
+const stateLabelByValue = {
+  RESERVED: "En espera",
+  CONFIRMED: "En consulta",
+  DONE: "Realizado",
+  CANCELED: "Cancelado",
 };
 
-const initialFilters = { search: "", sede: "Todas las sedes", status: "Todos", date: "" };
-
 export default function SchedulerPage() {
-  const [appointmentsList, setAppointmentsList] = useState(APPOINTMENTS);
+  const queryClient = useQueryClient();
   const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [isRescheduling, setIsRescheduling] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState("");
 
   const [draftFilters, setDraftFilters] = useState(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
-  const [sortKey, setSortKey] = useState("time");
-  const [sortDirection, setSortDirection] = useState("asc");
+  const [sortDirection, setSortDirection] = useState("desc");
+  const [page, setPage] = useState(1);
 
-  const filteredAppointments = useMemo(() =>
-      appointmentsList.filter((appointment) => {
-        const search = appliedFilters.search.trim().toLowerCase();
-        const patientAndDni = `${appointment.patient} ${appointment.dni}`.toLowerCase();
+  const appointmentsQuery = useQuery({
+    queryKey: ["appointments", appliedFilters, sortDirection, page, PAGE_SIZE],
+    queryFn: () => getAppointments({
+      ...appliedFilters,
+      sortDirection,
+      page,
+      pageSize: PAGE_SIZE,
+    }),
+    placeholderData: keepPreviousData,
+  });
 
-        return (search.length === 0 || patientAndDni.includes(search)) &&
-            (appliedFilters.sede === "Todas las sedes" || appointment.sede === appliedFilters.sede) &&
-            (appliedFilters.status === "Todos" || appointment.status === appliedFilters.status) &&
-            (appliedFilters.date.length === 0 || appointment.date === appliedFilters.date);
-      }), [appliedFilters, appointmentsList]
+  const { data: headquartersList = [] } = useQuery({
+    queryKey: ["headquarters"],
+    queryFn: getHeadquarters,
+  });
+
+  const appointmentsList = appointmentsQuery.data ?? [];
+  const isUpdatingAppointments = appointmentsQuery.isFetching && !appointmentsQuery.isLoading;
+
+  const waitingCount = useMemo(
+    () => appointmentsList.filter((appointment) => appointment.state === "RESERVED").length,
+    [appointmentsList],
   );
 
-  const sortedAppointments = useMemo(() => {
-    const priorityByStatus = statusOrder.reduce((acc, status, idx) => ({ ...acc, [status]: idx }), {});
-
-    return [...filteredAppointments].sort((left, right) => {
-      let comparison = 0;
-      if (sortKey === "time") comparison = minuteValueByTime(left.time) - minuteValueByTime(right.time);
-      else if (sortKey === "patient") comparison = left.patient.localeCompare(right.patient, "es", { sensitivity: "base" });
-      else if (sortKey === "insurance") comparison = left.insurance.localeCompare(right.insurance, "es", { sensitivity: "base" });
-      else if (sortKey === "status") comparison = priorityByStatus[left.status] - priorityByStatus[right.status];
-
-      const normalizedComparison = sortDirection === "asc" ? comparison : -comparison;
-      return normalizedComparison !== 0 ? normalizedComparison : minuteValueByTime(left.time) - minuteValueByTime(right.time);
-    });
-  }, [filteredAppointments, sortDirection, sortKey]);
-
-  const waitingCount = useMemo(() => appointmentsList.filter((a) => a.status === "En espera").length, [appointmentsList]);
+  const selectedHeadquarterName = useMemo(() => {
+    return headquartersList.find((headquarter) => headquarter.id === appliedFilters.headquarterId)?.name;
+  }, [appliedFilters.headquarterId, headquartersList]);
 
   const appliedFiltersSummary = useMemo(() => {
     const items = [];
     if (appliedFilters.search.trim().length > 0) items.push(`Paciente/DNI: ${appliedFilters.search.trim()}`);
-    if (appliedFilters.sede !== "Todas las sedes") items.push(`Sede: ${appliedFilters.sede}`);
+    if (appliedFilters.headquarterId) items.push(`Sede: ${selectedHeadquarterName ?? appliedFilters.headquarterId}`);
     if (appliedFilters.date.length > 0) {
       const [y, m, d] = appliedFilters.date.split("-");
       items.push(`Fecha: ${d}/${m}/${y}`);
     }
-    if (appliedFilters.status !== "Todos") items.push(`Estado: ${appliedFilters.status}`);
+    if (appliedFilters.state) items.push(`Estado: ${stateLabelByValue[appliedFilters.state] ?? appliedFilters.state}`);
     return items.length > 0 ? `Filtros activos: ${items.join(" · ")}` : "Sin filtros aplicados";
-  }, [appliedFilters]);
+  }, [appliedFilters, selectedHeadquarterName]);
 
-  const handleRescheduleConfirm = ({ date, time }) => {
-    setAppointmentsList((prevList) =>
-        prevList.map((app) => app.dni === selectedAppointment.dni && app.time === selectedAppointment.time
-            ? { ...app, date, time, status: "En espera" }
-            : app
-        )
-    );
-    setSelectedAppointment(null);
+  const applyFilters = () => {
+    setPage(1);
+    setAppliedFilters({ ...draftFilters });
   };
 
-  const handleSort = (key) => {
-    if (key === sortKey) {
-      setSortDirection((cur) => (cur === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDirection("asc");
+  const clearFilters = () => {
+    setPage(1);
+    setDraftFilters(initialFilters);
+    setAppliedFilters(initialFilters);
+  };
+
+  const handleRescheduleConfirm = async (changes) => {
+    setIsRescheduling(true);
+    setRescheduleError("");
+
+    try {
+      await updateAppointment(selectedAppointment.id, changes);
+      await queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      setSelectedAppointment(null);
+    } catch (err) {
+      console.warn("Error al reagendar el turno.", err);
+      setRescheduleError(err.response?.data?.message ?? "No se pudo reagendar el turno. Intentá de nuevo.");
+    } finally {
+      setIsRescheduling(false);
     }
   };
 
+  const handleCancelReschedule = () => {
+    setSelectedAppointment(null);
+    setRescheduleError("");
+  };
+
+  const handleTimeSort = () => {
+    setPage(1);
+    setSortDirection((current) => (current === "asc" ? "desc" : "asc"));
+  };
+
   return (
-      <PageLayout>
+    <PageLayout>
       <main id="main-content" className={styles.main}>
         <Container>
           <section className={styles.hero}>
@@ -102,67 +124,99 @@ export default function SchedulerPage() {
           </section>
 
           <FilterPanel
-              draftFilters={draftFilters}
-              setDraftFilters={setDraftFilters}
-              onApply={() => setAppliedFilters({ ...draftFilters })}
-              onClear={() => { setDraftFilters(initialFilters); setAppliedFilters(initialFilters); }}
+            draftFilters={draftFilters}
+            setDraftFilters={setDraftFilters}
+            onApply={applyFilters}
+            onClear={clearFilters}
           />
 
           <section className={styles.filterIndicator} aria-live="polite">
             {appliedFiltersSummary}
           </section>
 
-          <section className={styles.panel}>
+          {isUpdatingAppointments && (
+            <section className={styles.loadingNotice} aria-live="polite">
+              Actualizando turnos desde el servidor...
+            </section>
+          )}
+
+          {appointmentsQuery.isError && (
+            <section className={styles.errorNotice} aria-live="assertive">
+              No se pudieron cargar los turnos.
+            </section>
+          )}
+
+          <section className={styles.panel} aria-busy={appointmentsQuery.isFetching}>
+            {isUpdatingAppointments && <div className={styles.loadingBar} aria-hidden="true" />}
             <div className={styles.tableScroll}>
               <table className={styles.table}>
                 <thead>
-                <tr>
-                  {["time", "patient", "insurance", "status"].map((key) => (
-                      <th key={key} aria-sort={sortKey === key ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}>
-                        <button type="button" className={styles.sortHeaderButton} onClick={() => handleSort(key)}>
-                          {key.toUpperCase()}{sortKey === key ? (sortDirection === "asc" ? " ▲" : " ▼") : ""}
-                        </button>
-                      </th>
-                  ))}
-                  <th>ACCIONES</th>
-                </tr>
+                  <tr>
+                    <th aria-sort={sortDirection === "asc" ? "ascending" : "descending"}>
+                      <button type="button" className={styles.sortHeaderButton} onClick={handleTimeSort} disabled={appointmentsQuery.isFetching}>
+                        FECHA{sortDirection === "asc" ? " ▲" : " ▼"}
+                      </button>
+                    </th>
+                    <th>PACIENTE</th>
+                    <th>SEDE</th>
+                    <th>ESTADO</th>
+                    <th>ACCIONES</th>
+                  </tr>
                 </thead>
                 <tbody>
-                {sortedAppointments.length > 0 ? (
-                    sortedAppointments.map((appointment) => (
-                        <AppointmentRow
-                            key={`${appointment.time}-${appointment.dni}`}
-                            appointment={appointment}
-                            onSelectReschedule={setSelectedAppointment}
-                        />
+                  {appointmentsQuery.isLoading ? (
+                    <tr><td className={styles.emptyState} colSpan={5}>Cargando turnos...</td></tr>
+                  ) : appointmentsList.length > 0 ? (
+                    appointmentsList.map((appointment) => (
+                      <AppointmentRow
+                        key={appointment?.id}
+                        appointment={appointment}
+                        onSelectReschedule={setSelectedAppointment}
+                      />
                     ))
-                ) : (
+                  ) : (
                     <tr><td className={styles.emptyState} colSpan={5}>No hay turnos con los filtros seleccionados.</td></tr>
-                )}
+                  )}
                 </tbody>
               </table>
             </div>
 
             <div className={styles.tableFooter}>
-              <p>Mostrando {sortedAppointments.length} de {appointmentsList.length} turnos hoy</p>
+              <p>Página {page} · Mostrando {appointmentsList.length} turnos</p>
               <div className={styles.pagination}>
-                <button type="button" aria-label="Página anterior" disabled>&lt;</button>
-                <button type="button" aria-label="Página siguiente">&gt;</button>
+                <button
+                  type="button"
+                  aria-label="Página anterior"
+                  disabled={page === 1 || appointmentsQuery.isFetching}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                >
+                  &lt;
+                </button>
+                <button
+                  type="button"
+                  aria-label="Página siguiente"
+                  disabled={appointmentsQuery.isFetching || appointmentsList.length < PAGE_SIZE}
+                  onClick={() => setPage((current) => current + 1)}
+                >
+                  &gt;
+                </button>
               </div>
             </div>
           </section>
         </Container>
 
-        <Modal isOpen={Boolean(selectedAppointment)} onClose={() => setSelectedAppointment(null)} title="Reagendar Turno Médico">
+        <Modal isOpen={Boolean(selectedAppointment)} onClose={handleCancelReschedule} title="Reagendar Turno Médico">
           {selectedAppointment && (
-              <RescheduleForm
-                  appointment={selectedAppointment}
-                  onConfirm={handleRescheduleConfirm}
-                  onCancel={() => setSelectedAppointment(null)}
-              />
+            <RescheduleForm
+              appointment={selectedAppointment}
+              onConfirm={handleRescheduleConfirm}
+              onCancel={handleCancelReschedule}
+              serverError={rescheduleError}
+              isSubmitting={isRescheduling}
+            />
           )}
         </Modal>
       </main>
-      </PageLayout>
+    </PageLayout>
   );
 }
