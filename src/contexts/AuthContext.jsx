@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "./authContextValue";
+import { ROLES } from "../constants/roles";
 
 const TOKEN_STORAGE_KEY = "access_token";
 
@@ -45,8 +46,8 @@ export function AuthProvider({ children }) {
       user,
       role,
       isAuthenticated: Boolean(token),
-      isDoctor: role === "doctor",
-      isPatient: role === "patient",
+      isDoctor: role === ROLES.Doctor,
+      isPatient: role === ROLES.Patient,
       setAccessToken,
       logout,
     }),
