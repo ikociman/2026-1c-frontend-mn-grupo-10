@@ -11,7 +11,7 @@ export default function ReservaConfirmadaPage() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    queryClient.invalidateQueries({ queryKey: ["appointments"] });
+    queryClient.clear();
   }, [queryClient]);
 
   return (

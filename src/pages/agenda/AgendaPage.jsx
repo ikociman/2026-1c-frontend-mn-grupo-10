@@ -158,6 +158,11 @@ export default function AgendaPage() {
 
           <section className={styles.panel} aria-busy={appointmentsQuery.isFetching}>
             {isUpdatingAppointments && <div className={styles.loadingBar} aria-hidden="true" />}
+            <div className={styles.mobileTableActions}>
+              <button type="button" className={styles.sortHeaderButton} onClick={handleTimeSort} disabled={appointmentsQuery.isFetching}>
+                Ordenar por fecha{sortDirection === "asc" ? " ▲" : " ▼"}
+              </button>
+            </div>
             <div className={styles.tableScroll}>
               <table className={styles.table}>
                 <thead>

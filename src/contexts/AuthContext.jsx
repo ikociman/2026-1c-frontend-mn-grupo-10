@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "./authContextValue";
 import { ROLES } from "../constants/roles";
 
@@ -44,7 +44,7 @@ function getStoredAccessToken() {
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(getStoredAccessToken);
-  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const jwtPayload = useMemo(() => decodeJwtPayload(token), [token]);
   const user = jwtPayload;
   const role = jwtPayload?.role || null;
@@ -66,7 +66,8 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken(null);
-  }, [navigate]);
+    queryClient.clear();
+  }, [queryClient]);
 
   useEffect(() => {
     if (!token || !jwtPayload) {

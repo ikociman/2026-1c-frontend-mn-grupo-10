@@ -126,6 +126,10 @@
   border-radius: 0.2rem;
 }
 
+.mobileTableActions {
+  display: none;
+}
+
 .table tbody td {
   padding: 1.15rem 1.2rem;
   border-bottom: 1px solid var(--color-border);
@@ -183,6 +187,96 @@
 @media (max-width: 640px) {
   .main {
     padding-top: 1.2rem;
+  }
+
+  .panel {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .mobileTableActions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+  }
+
+  .mobileTableActions .sortHeaderButton {
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    padding: 0.65rem 0.9rem;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  }
+
+  .tableScroll {
+    overflow: visible;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .table tbody tr {
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.1);
+    overflow: hidden;
+  }
+
+  .table tbody td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(216, 222, 232, 0.72);
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    text-align: right;
+  }
+
+  .table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  .table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .table tbody td:first-child {
+    align-items: center;
+    background: linear-gradient(135deg, rgba(24, 119, 242, 0.1), rgba(24, 119, 242, 0.02));
+  }
+
+  .emptyState {
+    display: block !important;
+    text-align: center !important;
+  }
+
+  .emptyState::before {
+    content: none !important;
   }
 
   .tableFooter {

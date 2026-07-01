@@ -8,19 +8,19 @@ export default function AppointmentRow({ appointment, onSelectReschedule }) {
   const appointmentDate = appointment?.dateHour?.split("T")[0];
 
   return (
-    <tr>
-      <td className={styles.time}>{formatAppointmentTime(appointment?.dateHour)}</td>
-      <td>
+    <tr className={styles.row}>
+      <td className={styles.time} data-label="Hora">{formatAppointmentTime(appointment?.dateHour)}</td>
+      <td className={styles.patientCell} data-label="Paciente">
         <p className={styles.patientName}>{appointment?.patient?.name}</p>
         <p className={styles.patientDni}>
           Fecha: {formatAppointmentDate(appointmentDate)} · DNI {appointment?.patient?.document ?? "-"}
         </p>
       </td>
-      <td>{appointment?.headquarter?.name}</td>
-      <td>
+      <td data-label="Sede">{appointment?.headquarter?.name}</td>
+      <td data-label="Estado">
         <AppointmentStatusChip status={appointment?.state} />
       </td>
-      <td>
+      <td className={styles.actionCell} data-label="Acciones">
         <div className={styles.actionsContainer}>
           {showReschedule && (
             <button
@@ -32,6 +32,7 @@ export default function AppointmentRow({ appointment, onSelectReschedule }) {
               Reagendar
             </button>
           )}
+          {!showReschedule && <span className={styles.noAction}>Sin acciones</span>}
         </div>
       </td>
     </tr>
