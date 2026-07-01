@@ -4,8 +4,8 @@ const AppointmentsHistoryHeader = () => {
   return (
     <div className={styles.pageHeader}>
       <div>
-        <h1>Historial de Citas</h1>
-        <p>Revisa tus citas médicas programadas y el historial de tus visitas anteriores.</p>
+        <h1>Historial de Turnos</h1>
+        <p>Revisa tus turnos médicos programados y el historial de tus visitas anteriores.</p>
       </div>
     </div>
   );

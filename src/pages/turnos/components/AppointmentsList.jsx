@@ -13,7 +13,7 @@ const fakeSkeletons = [1, 2, 3];
 const AppointmentsList = ({ isLoading, appointments, activeTab, onReviewClick }) => {
   if (isLoading) {
     return (
-      <div className={styles.listContainer} role="region" aria-label="Cargando citas" aria-busy={true}>
+      <div className={styles.listContainer} role="region" aria-label="Cargando turnos" aria-busy={true}>
         {fakeSkeletons.map((num, index) => (
           <AppointmentItemSkeleton key={num} isLast={index === fakeSkeletons.length - 1} />
         ))}
@@ -26,7 +26,7 @@ const AppointmentsList = ({ isLoading, appointments, activeTab, onReviewClick })
       <div className={styles.listContainer}>
         <div className={styles.emptyState}>
           <CalendarX size={48} className={styles.emptyIcon} aria-hidden={true} />
-          <p>No tienes citas {activeTab === "upcoming" ? "programadas" : "en tu historial"}.</p>
+          <p>No tienes turnos {activeTab === "upcoming" ? "programados" : "en tu historial"}.</p>
         </div>
       </div>
     );

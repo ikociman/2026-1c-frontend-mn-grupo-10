@@ -10,7 +10,7 @@ const AppointmentsTabs = ({ activeTab, onTabChange }) => {
         className={`${styles.tab} ${activeTab === 'upcoming' ? styles.activeTab : ''}`}
         onClick={() => onTabChange('upcoming')}
       >
-        Próximas
+        Próximos
       </button>
       <button
         type="button"
@@ -19,7 +19,7 @@ const AppointmentsTabs = ({ activeTab, onTabChange }) => {
         className={`${styles.tab} ${activeTab === 'past' ? styles.activeTab : ''}`}
         onClick={() => onTabChange('past')}
       >
-        Pasadas
+        Pasados
       </button>
     </div>
   );

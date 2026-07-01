@@ -91,7 +91,7 @@ const NotificacionesPage = () => {
             <div>
               <h1 className={styles.pageTitle}>Notificaciones</h1>
               <p className={styles.pageDescription}>
-                Gestiona tus recordatorios, confirmaciones de citas y actualizaciones de tu
+                Gestiona tus recordatorios, confirmaciones de turnos y actualizaciones de tu
                 historial médico.
               </p>
             </div>

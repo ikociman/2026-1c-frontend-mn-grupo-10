@@ -14,11 +14,11 @@ const MONTHS_SHORT = [
 ];
 
 const PATIENT_STATUS_LABELS = {
-  CONFIRMED: "Confirmada",
+  CONFIRMED: "Confirmado",
   RESERVED: "Pendiente",
   AWAITING: "Pendiente confirmacion",
-  DONE: "Finalizada",
-  CANCELED: "Cancelada",
+  DONE: "Finalizado",
+  CANCELED: "Cancelado",
 };
 
 export function getPatientAppointmentStatusLabel(state) {

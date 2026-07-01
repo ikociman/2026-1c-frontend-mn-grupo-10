@@ -78,7 +78,7 @@ export default function NextAppointmentCard() {
         </header>
         <p className={styles.emptyState}>No tenés turnos próximos programados.</p>
         <Link to="/turnos" className={styles.link}>
-          Ver mis citas
+          Ver mis turnos
         </Link>
       </Card>
     );
@@ -115,7 +115,7 @@ export default function NextAppointmentCard() {
           </div>
 
           <Link to="/turnos" className={styles.link}>
-            Ver mis citas
+            Ver mis turnos
           </Link>
         </div>
       </div>

@@ -133,7 +133,7 @@ const TurnosPage = () => {
           <div
             role="tabpanel"
             aria-live="polite"
-            aria-label={activeTab === "upcoming" ? "Citas próximas" : "Citas pasadas"}
+            aria-label={activeTab === "upcoming" ? "Turnos próximos" : "Turnos pasados"}
           >
             <AppointmentsList
               isLoading={isLoading}

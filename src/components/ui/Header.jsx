@@ -76,8 +76,8 @@ const handleLogout = () => {
             <NavLink to="/" end className={navLinkClass}>Home</NavLink>
             {isPatient && (
               <>
-                <NavLink to="/turnos/nuevo" className={navLinkClass}>Agendar turno</NavLink>
-                <NavLink to="/turnos" className={navLinkClass}>Mis citas</NavLink>
+                <NavLink to="/turnos/nuevo" end className={navLinkClass}>Agendar turno</NavLink>
+                <NavLink to="/turnos" end className={navLinkClass}>Mis turnos</NavLink>
                 <NavLink to="/turnos/nuevo/confirmacion" className={navLinkClass}>Turnos seleccionados</NavLink>
               </>
             )}

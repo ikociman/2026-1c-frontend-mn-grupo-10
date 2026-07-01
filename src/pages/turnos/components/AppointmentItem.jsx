@@ -20,9 +20,9 @@ export default function AppointmentItem({
   };
 
   const statusLabels = {
-    upcoming: 'Confirmada',
+    upcoming: 'Confirmado',
     completed: 'Asistió',
-    cancelled: 'Cancelada',
+    cancelled: 'Cancelado',
     awaiting: 'Pendiente confirmacion'
   };
 
