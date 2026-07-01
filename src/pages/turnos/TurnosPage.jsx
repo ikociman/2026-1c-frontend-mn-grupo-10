@@ -29,6 +29,7 @@ const TurnosPage = () => {
   const [activeTab, setActiveTab] = useState("upcoming");
   const [actionError, setActionError] = useState(null);
   const [reviewApt, setReviewApt] = useState(null);
+  const [rescheduleAction, setRescheduleAction] = useState(null);
   const appointmentFilters = useMemo(() => {
     const now = new Date().toISOString();
 
@@ -70,9 +71,10 @@ const TurnosPage = () => {
   };
 
   const handleAccept = async () => {
-    if (!reviewApt) return;
+    if (!reviewApt || rescheduleAction) return;
 
     try {
+      setRescheduleAction("accept");
       await confirmAppointmentChange(
         reviewApt.id,
         PATIENT_ACCEPTS_RESCHEDULE_REASON,
@@ -82,19 +84,24 @@ const TurnosPage = () => {
       setReviewApt(null);
     } catch {
       setActionError("No se pudo aceptar la reprogramacion del turno.");
+    } finally {
+      setRescheduleAction(null);
     }
   };
 
   const handleReject = async () => {
-    if (!reviewApt) return;
+    if (!reviewApt || rescheduleAction) return;
 
     try {
+      setRescheduleAction("reject");
       await cancelAppointment(reviewApt.id, PATIENT_REJECTS_RESCHEDULE_REASON);
       await queryClient.invalidateQueries({ queryKey: ["appointments", patientId] });
       setActionError(null);
       setReviewApt(null);
     } catch {
       setActionError("No se pudo rechazar la reprogramacion del turno.");
+    } finally {
+      setRescheduleAction(null);
     }
   };
 
@@ -162,7 +169,10 @@ const TurnosPage = () => {
         appointment={reviewApt}
         onAccept={handleAccept}
         onReject={handleReject}
-        onLater={() => setReviewApt(null)}
+        onLater={() => {
+          if (!rescheduleAction) setReviewApt(null);
+        }}
+        actionInProgress={rescheduleAction}
       />
     </PageLayout>
   );
