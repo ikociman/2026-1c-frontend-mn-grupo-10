@@ -9,7 +9,7 @@ const statusClassByValue = {
 
 const statusLabelByValue = {
   RESERVED: "En espera",
-  CONFIRMED: "En consulta",
+  CONFIRMED: "Confirmado",
   DONE: "Realizado",
   CANCELED: "Cancelado",
 };

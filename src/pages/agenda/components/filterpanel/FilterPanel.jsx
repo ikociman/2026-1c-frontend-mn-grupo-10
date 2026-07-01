@@ -54,7 +54,7 @@ export default function FilterPanel({ draftFilters, setDraftFilters, onApply, on
                     <select name="state" value={draftFilters.state} onChange={handleChange}>
                         <option value="">Todos</option>
                         <option value="RESERVED">En espera</option>
-                        <option value="CONFIRMED">En consulta</option>
+                        <option value="CONFIRMED">Confirmado</option>
                         <option value="DONE">Realizado</option>
                         <option value="CANCELED">Cancelado</option>
                     </select>
