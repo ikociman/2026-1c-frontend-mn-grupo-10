@@ -50,6 +50,7 @@ export function mapApiNotification(n) {
   const config = TYPE_CONFIG[n.type] ?? TYPE_CONFIG.general;
   return {
     id: n.id,
+    type: n.type ?? 'general',
     iconType: config.iconType,
     iconClass: config.iconClass,
     title: config.title,
