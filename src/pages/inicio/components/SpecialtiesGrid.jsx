@@ -7,6 +7,7 @@ import SpecialtyCardSkeleton from './SpecialtyCardSkeleton';
 import styles from './SpecialtiesGrid.module.css';
 
 const SKELETON_ITEMS = [1, 2, 3, 4];
+const ITEMS_PER_PAGE = 3;
 
 function mapProcedureToSpecialty(procedure) {
   return {
@@ -26,9 +27,10 @@ export default function SpecialtiesGrid() {
   const [error, setError] = useState(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activePage, setActivePage] = useState(0);
 
   const itemCount = isLoading ? SKELETON_ITEMS.length : specialties.length;
+  const pageCount = Math.max(Math.ceil(itemCount / ITEMS_PER_PAGE), 1);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,8 +64,9 @@ export default function SpecialtiesGrid() {
     setCanScrollNext(scrollLeft < maxScroll - 4);
 
     const index = Math.round(scrollLeft / (slideWidth + gap));
-    setActiveIndex(Math.min(index, Math.max(itemCount - 1, 0)));
-  }, [itemCount]);
+    const page = Math.floor(index / ITEMS_PER_PAGE);
+    setActivePage(Math.min(page, pageCount - 1));
+  }, [pageCount]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -80,7 +83,7 @@ export default function SpecialtiesGrid() {
     };
   }, [updateScrollState, isLoading, specialties]);
 
-  const scrollBySlide = (direction) => {
+  const scrollByPage = (direction) => {
     const track = trackRef.current;
     if (!track || isLoading) return;
 
@@ -88,12 +91,12 @@ export default function SpecialtiesGrid() {
     if (!slide) return;
 
     const gap = parseFloat(getComputedStyle(track).gap) || 0;
-    const distance = (slide.clientWidth + gap) * direction;
+    const distance = (slide.clientWidth + gap) * ITEMS_PER_PAGE * direction;
 
     track.scrollBy({ left: distance, behavior: 'smooth' });
   };
 
-  const scrollToIndex = (index) => {
+  const scrollToPage = (page) => {
     const track = trackRef.current;
     if (!track || isLoading) return;
 
@@ -101,7 +104,7 @@ export default function SpecialtiesGrid() {
     if (!slide) return;
 
     const gap = parseFloat(getComputedStyle(track).gap) || 0;
-    const distance = (slide.clientWidth + gap) * index;
+    const distance = (slide.clientWidth + gap) * page * ITEMS_PER_PAGE;
 
     track.scrollTo({ left: distance, behavior: 'smooth' });
   };
@@ -127,18 +130,18 @@ export default function SpecialtiesGrid() {
             <button
               type="button"
               className={styles.controlBtn}
-              onClick={() => scrollBySlide(-1)}
+              onClick={() => scrollByPage(-1)}
               disabled={isLoading || !canScrollPrev}
-              aria-label="Especialidad anterior"
+              aria-label="Página anterior"
             >
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
             <button
               type="button"
               className={styles.controlBtn}
-              onClick={() => scrollBySlide(1)}
+              onClick={() => scrollByPage(1)}
               disabled={isLoading || !canScrollNext}
-              aria-label="Especialidad siguiente"
+              aria-label="Página siguiente"
             >
               <ChevronRight size={20} aria-hidden="true" />
             </button>
@@ -178,18 +181,18 @@ export default function SpecialtiesGrid() {
           aria-label={isLoading ? 'Cargando indicadores' : 'Indicadores del carrusel'}
         >
           {isLoading
-            ? SKELETON_ITEMS.map((num) => (
+            ? Array.from({ length: Math.ceil(SKELETON_ITEMS.length / ITEMS_PER_PAGE) }).map((_, num) => (
                 <span key={num} className={`${styles.dotSkeleton} ${styles.pulse}`} aria-hidden="true" />
               ))
-            : specialties.map((specialty, index) => (
+            : Array.from({ length: pageCount }).map((_, page) => (
                 <button
-                  key={specialty.id}
+                  key={page}
                   type="button"
                   role="tab"
-                  className={`${styles.dot} ${activeIndex === index ? styles.dotActive : ''}`}
-                  aria-label={`Ir a ${specialty.name}`}
-                  aria-selected={activeIndex === index}
-                  onClick={() => scrollToIndex(index)}
+                  className={`${styles.dot} ${activePage === page ? styles.dotActive : ''}`}
+                  aria-label={`Ir a la página ${page + 1}`}
+                  aria-selected={activePage === page}
+                  onClick={() => scrollToPage(page)}
                 />
               ))}
         </div>
