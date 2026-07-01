@@ -4,10 +4,25 @@ const TYPE_CONFIG = {
     iconClass: 'bg-blue',
     title: 'Recordatorio de turno',
   },
+  appointment_booked: {
+    iconType: 'briefcase',
+    iconClass: 'bg-brown',
+    title: 'Nuevo turno reservado',
+  },
+  reschedule_proposed: {
+    iconType: 'calendar',
+    iconClass: 'bg-blue',
+    title: 'Propuesta de reprogramación',
+  },
+  appointment_cancelled: {
+    iconType: 'calendar',
+    iconClass: 'bg-yellow',
+    title: 'Turno cancelado',
+  },
   general: {
     iconType: 'bell',
     iconClass: 'bg-yellow',
-    title: 'Notificación',
+    title: 'Aviso',
   },
 };
 
