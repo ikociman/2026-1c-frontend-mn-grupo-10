@@ -110,6 +110,11 @@ export default function SpecialtiesGrid() {
     return (
       <section className={styles.section} aria-labelledby="specialties-heading">
         <Container>
+          <div className={styles.header}>
+            <h2 id="specialties-heading" className={styles.heading}>
+              Especialidades Médicas
+            </h2>
+          </div>
           <p role="alert" className={styles.error}>{error}</p>
         </Container>
       </section>
