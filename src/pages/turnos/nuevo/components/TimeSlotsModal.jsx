@@ -1,4 +1,6 @@
+import { useId } from 'react';
 import { X, Check } from 'lucide-react';
+import useFocusTrap from '@/hooks/useFocusTrap';
 import DoctorSlotsList from './DoctorSlotsList';
 import TimeSlotsSkeleton from './TimeSlotsSkeleton';
 import styles from './TimeSlotsModal.module.css';
@@ -17,6 +19,9 @@ export default function TimeSlotsModal({
   onReset,
   onContinue
 }) {
+  const modalRef = useFocusTrap(isOpen, onClose);
+  const titleId = useId();
+
   if (!isOpen) return null;
 
   const fechaFormateada = fecha?.toLocaleDateString('es-AR', {
@@ -49,9 +54,17 @@ export default function TimeSlotsModal({
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={modalRef}
+        className={styles.modal}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <div className={styles.header}>
-          <h2 className={styles.title}>
+          <h2 id={titleId} className={styles.title}>
             {showSummary ? 'Resumen del turno' : 'Horarios disponibles'}
           </h2>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
