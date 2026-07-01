@@ -5,7 +5,8 @@ export default function RoleRoute({ allowedRole, children }) {
   const { isAuthenticated, role } = useAuth();
 
   if (!isAuthenticated) {
-    return <Navigate to={'/'} replace />;
+    const redirectTo = `${location.pathname}${location.search}`;
+    return <Navigate to={`/sesion/nueva?redirect=${encodeURIComponent(redirectTo)}`} replace />;
   }
 
   if (role !== allowedRole) {
