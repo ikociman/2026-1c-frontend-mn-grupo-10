@@ -12,6 +12,12 @@
   gap: 1rem;
 }
 
+.loadingState {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
 .deleteDialog {
   display: flex;
   flex-direction: column;
