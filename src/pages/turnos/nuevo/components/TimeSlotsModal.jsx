@@ -67,8 +67,8 @@ export default function TimeSlotsModal({
           <h2 id={titleId} className={styles.title}>
             {showSummary ? 'Resumen del turno' : 'Horarios disponibles'}
           </h2>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
-            <X size={20} />
+          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -101,11 +101,11 @@ export default function TimeSlotsModal({
               </div>
             </div>
             <div className={styles.actions}>
-              <button className={styles.btnSecondary} onClick={onReset}>
+              <button type="button" className={styles.btnSecondary} onClick={onReset}>
                 Agendar otro turno
               </button>
-              <button className={styles.btnPrimary} onClick={onContinue}>
-                <Check size={18} />
+              <button type="button" className={styles.btnPrimary} onClick={onContinue}>
+                <Check size={18} aria-hidden="true" />
                 Confirmar
               </button>
             </div>
@@ -113,7 +113,7 @@ export default function TimeSlotsModal({
         ) : (
           <>
             <p className={styles.fecha}>{fechaCapitalizada}</p>
-            <div className={styles.content}>
+            <div className={styles.content} aria-live="polite" aria-busy={isLoading}>
               {isLoading ? (
                 <TimeSlotsSkeleton />
               ) : doctorsList.length > 0 ? (

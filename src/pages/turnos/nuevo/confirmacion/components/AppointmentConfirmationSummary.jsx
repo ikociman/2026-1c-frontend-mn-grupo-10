@@ -73,10 +73,11 @@ const AppointmentConfirmationSummary = ({
         className={styles.confirmBtn}
         onClick={onConfirm}
         disabled={isEmpty || isConfirming}
+        aria-live="polite"
       >
         {isConfirming ? (
           <>
-            <LoaderCircle size={18} className={styles.spinner} />
+            <LoaderCircle size={18} className={styles.spinner} aria-hidden="true" />
             Confirmando…
           </>
         ) : (

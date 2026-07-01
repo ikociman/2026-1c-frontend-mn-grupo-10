@@ -6,6 +6,8 @@ function formatTime(time) {
 }
 
 export default function AvailabilityItem({ availability, headquarter, onEdit, onDelete }) {
+  const scheduleLabel = `${formatTime(availability.startTime)} a ${formatTime(availability.endTime)} en ${headquarter?.name ?? "sede no encontrada"}`;
+
   return (
     <article className={styles.item}>
       <div className={styles.left}>
@@ -25,10 +27,10 @@ export default function AvailabilityItem({ availability, headquarter, onEdit, on
       </div>
 
       <div className={styles.actions}>
-        <button type="button" className={styles.editBtn} onClick={onEdit} aria-label="Editar franja">
+        <button type="button" className={styles.editBtn} onClick={onEdit} aria-label={`Editar franja de ${scheduleLabel}`}>
           <Edit3 size={16} aria-hidden={true} />
         </button>
-        <button type="button" className={styles.deleteBtn} onClick={onDelete} aria-label="Eliminar franja">
+        <button type="button" className={styles.deleteBtn} onClick={onDelete} aria-label={`Eliminar franja de ${scheduleLabel}`}>
           <Trash2 size={16} aria-hidden={true} />
         </button>
       </div>

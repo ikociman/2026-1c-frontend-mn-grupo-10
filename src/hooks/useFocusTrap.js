@@ -9,6 +9,41 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(", ");
 
+function hideElementsOutsideContainer(container) {
+  const hiddenElements = [];
+  let currentElement = container;
+
+  while (currentElement?.parentElement && currentElement.parentElement !== document.body) {
+    Array.from(currentElement.parentElement.children).forEach((sibling) => {
+      if (sibling === currentElement || sibling.contains(container)) return;
+
+      hiddenElements.push({
+        element: sibling,
+        ariaHidden: sibling.getAttribute("aria-hidden"),
+        hadAriaHidden: sibling.hasAttribute("aria-hidden"),
+        inert: sibling.inert,
+      });
+
+      sibling.setAttribute("aria-hidden", "true");
+      sibling.inert = true;
+    });
+
+    currentElement = currentElement.parentElement;
+  }
+
+  return () => {
+    hiddenElements.forEach(({ element, ariaHidden, hadAriaHidden, inert }) => {
+      if (hadAriaHidden) {
+        element.setAttribute("aria-hidden", ariaHidden);
+      } else {
+        element.removeAttribute("aria-hidden");
+      }
+
+      element.inert = inert;
+    });
+  };
+}
+
 export default function useFocusTrap(isOpen, onClose) {
   const containerRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -23,6 +58,7 @@ export default function useFocusTrap(isOpen, onClose) {
 
     previousActiveElementRef.current = document.activeElement;
     const container = containerRef.current;
+    const restoreOutsideElements = container ? hideElementsOutsideContainer(container) : undefined;
 
     const getFocusableElements = () => {
       if (!container) return [];
@@ -72,6 +108,7 @@ export default function useFocusTrap(isOpen, onClose) {
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      restoreOutsideElements?.();
       previousActiveElementRef.current?.focus?.();
     };
   }, [isOpen]);

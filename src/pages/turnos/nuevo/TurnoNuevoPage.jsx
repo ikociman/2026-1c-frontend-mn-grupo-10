@@ -114,19 +114,24 @@ export default function TurnoNuevoPage() {
   }, [slotsQuery.data, slotsQuery.isSuccess]);
 
   useEffect(() => {
+    let nextError = null;
+
     if (headquartersQuery.isError) {
-      setApiError({ type: "headquarters", message: "No se pudieron cargar las sedes." });
-      setPendingFetch({ type: "headquarters" });
+      nextError = { type: "headquarters", message: "No se pudieron cargar las sedes." };
     } else if (doctorsQuery.isError) {
-      setApiError({ type: "doctors", message: "No se pudieron cargar los doctores." });
-      setPendingFetch({ type: "doctors" });
+      nextError = { type: "doctors", message: "No se pudieron cargar los doctores." };
     } else if (proceduresQuery.isError) {
-      setApiError({ type: "procedures", message: "No se pudieron cargar los procedimientos." });
-      setPendingFetch({ type: "procedures" });
+      nextError = { type: "procedures", message: "No se pudieron cargar los procedimientos." };
     } else if (slotsQuery.isError) {
-      setApiError({ type: "slots", message: "No se pudieron cargar los horarios disponibles." });
-      setPendingFetch({ type: "slots" });
+      nextError = { type: "slots", message: "No se pudieron cargar los horarios disponibles." };
     }
+
+    if (!nextError) return;
+
+    queueMicrotask(() => {
+      setApiError(nextError);
+      setPendingFetch({ type: nextError.type });
+    });
   }, [headquartersQuery.isError, doctorsQuery.isError, proceduresQuery.isError, slotsQuery.isError]);
 
   useEffect(() => {
@@ -211,7 +216,7 @@ export default function TurnoNuevoPage() {
         setApiError(null);
         setPendingFetch(null);
       }
-    } catch (err) {
+    } catch {
       // El error sigue, el banner permanece visible
     } finally {
       setIsRetrying(false);
@@ -245,7 +250,6 @@ export default function TurnoNuevoPage() {
 
   const sedeNombre = sede === "any" ? "Cualquier Sede" : sedes.find((s) => s.id === sede)?.name || "";
   const procedimientoNombre = procedimiento?.name || "";
-  const doctorId = doctor?.id;
 
   const getPasoActivo = () => {
     if (isProcedureMode) {
@@ -295,11 +299,11 @@ export default function TurnoNuevoPage() {
                 <div key={step.label} className={styles.stepWrapper}>
                   <div className={`${styles.step} ${pasoActivo >= stepNum ? styles.stepActive : ""}`}>
                     <div className={styles.stepIcon}>
-                      {pasoActivo > stepNum ? <CheckCircle2 size={18} /> : <Icon size={18} />}
+                      {pasoActivo > stepNum ? <CheckCircle2 size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
                     </div>
                     <span className={styles.stepLabel}>{step.label}</span>
                   </div>
-                  {index < stepConfig.length - 1 && <div className={styles.stepLine} />}
+                  {index < stepConfig.length - 1 && <div className={styles.stepLine} aria-hidden="true" />}
                 </div>
               );
             })}
@@ -314,7 +318,7 @@ export default function TurnoNuevoPage() {
                   <MapPin size={18} className={styles.sectionIcon} aria-hidden="true" />
                   <h2 className={styles.sectionTitle}>1. Seleccioná una sede</h2>
                 </div>
-                <SedeList sedes={sedes} value={sede} onChange={(e) => handleSelectSede(e.target.value)} />
+                <SedeList sedes={sedes} value={sede} onChange={(e) => handleSelectSede(e.target.value)} label="Seleccioná una sede" />
               </div>
 
               {sede && (
@@ -365,12 +369,15 @@ export default function TurnoNuevoPage() {
                     <Stethoscope size={18} className={styles.sectionIcon} aria-hidden="true" />
                     <h2 className={styles.sectionTitle}>2. Seleccioná un procedimiento</h2>
                   </div>
-                  <select className={styles.select} value={procedimiento?.code || ""} onChange={handleSelectDoctorProcedimiento}>
-                    <option value="">{proceduresQuery.isFetching ? "Cargando procedimientos..." : "Elegí un procedimiento..."}</option>
-                    {doctorProcedimientos.map((proc) => (
-                      <option key={proc.code} value={proc.code}>{proc.name}</option>
-                    ))}
-                  </select>
+                  <label>
+                    <span className="sr-only">Seleccioná un procedimiento</span>
+                    <select className={styles.select} value={procedimiento?.code || ""} onChange={handleSelectDoctorProcedimiento}>
+                      <option value="">{proceduresQuery.isFetching ? "Cargando procedimientos..." : "Elegí un procedimiento..."}</option>
+                      {doctorProcedimientos.map((proc) => (
+                        <option key={proc.code} value={proc.code}>{proc.name}</option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
               )}
 
@@ -380,7 +387,7 @@ export default function TurnoNuevoPage() {
                     <MapPin size={18} className={styles.sectionIcon} aria-hidden="true" />
                     <h2 className={styles.sectionTitle}>3. Seleccioná una sede</h2>
                   </div>
-                  <SedeList sedes={availableSedes} value={sede} onChange={(e) => handleSelectDoctorSede(e.target.value)} />
+                  <SedeList sedes={availableSedes} value={sede} onChange={(e) => handleSelectDoctorSede(e.target.value)} label="Seleccioná una sede" />
                 </div>
               )}
 

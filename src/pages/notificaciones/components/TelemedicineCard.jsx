@@ -4,7 +4,7 @@ export default function TelemedicineCard() {
   return (
     <div className={styles.card}>
       {/* Este div es la decoración oscura inclinada de fondo */}
-      <div className={styles.decoration}></div>
+      <div className={styles.decoration} aria-hidden="true"></div>
       
       <div className={styles.content}>
         <h3 className={styles.title}>Telemedicina 24/7</h3>

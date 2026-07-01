@@ -189,10 +189,12 @@ export default function DisponibilidadesPage() {
     return (
       <PageLayout>
         <Container>
-          <p>No se pudieron cargar los datos de disponibilidades.</p>
-          <button type="button" onClick={() => { doctorQuery.refetch(); headquartersQuery.refetch(); }}>
-            Reintentar
-          </button>
+          <main id="main-content" className={styles.content}>
+            <p role="alert">No se pudieron cargar los datos de disponibilidades.</p>
+            <button type="button" onClick={() => { doctorQuery.refetch(); headquartersQuery.refetch(); }}>
+              Reintentar
+            </button>
+          </main>
         </Container>
       </PageLayout>
     );
@@ -239,7 +241,7 @@ export default function DisponibilidadesPage() {
             )}
 
             {shouldShowAvailabilityContent && pageError && (
-                <div style={{ color: 'red', margin: '10px 0', padding: '10px', backgroundColor: '#ffe6e6', borderRadius: '4px' }}>
+                <div role="alert" style={{ color: 'red', margin: '10px 0', padding: '10px', backgroundColor: '#ffe6e6', borderRadius: '4px' }}>
                   {pageError}
                 </div>
             )}
@@ -252,7 +254,7 @@ export default function DisponibilidadesPage() {
                 <>
                   <AvailabilitiesControls availabilities={availabilities} />
 
-                  <section className={styles.displaySection} aria-label="Gestion de disponibilidades">
+                  <section className={styles.displaySection} aria-label="Gestión de disponibilidades">
                     <AvailabilitiesList
                         availabilityEntries={availabilityEntries}
                         headquartersById={headquartersById}

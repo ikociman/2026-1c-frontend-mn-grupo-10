@@ -1,46 +1,37 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
-export function useSearchWithDebounce(items, searchField = "name", delay = 0) {
+export function useSearchWithDebounce(items, searchField = "name") {
   const [searchTerm, setSearchTerm] = useState("");
-  const [suggestions, setSuggestions] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const isManualSelectionRef = useRef(false);
+  const [selectedSearchTerm, setSelectedSearchTerm] = useState("");
 
-  useEffect(() => {
-    if (isManualSelectionRef.current) {
-      isManualSelectionRef.current = false;
-      return;
+  const suggestions = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    if (normalizedSearch.length < 2 || searchTerm === selectedSearchTerm) {
+      return [];
     }
 
-    if (searchTerm.trim().length < 2) {
-      setSuggestions([]);
-      return;
-    }
+    return items.filter((item) =>
+      item[searchField].toLowerCase().includes(normalizedSearch),
+    );
+  }, [items, searchField, searchTerm, selectedSearchTerm]);
 
-    setIsSearching(true);
-
-    const timer = setTimeout(() => {
-      const filtered = items.filter((item) =>
-        item[searchField].toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-      setSuggestions(filtered);
-      setIsSearching(false);
-    }, delay);
-
-    return () => clearTimeout(timer);
-  }, [searchTerm, items, searchField, delay]);
+  const handleSearchTermChange = (value) => {
+    setSelectedSearchTerm("");
+    setSearchTerm(value);
+  };
 
   const selectItem = (item) => {
-    isManualSelectionRef.current = true;
-    setSearchTerm(item[searchField]);
-    setSuggestions([]);
+    const nextSearchTerm = item[searchField];
+    setSelectedSearchTerm(nextSearchTerm);
+    setSearchTerm(nextSearchTerm);
     return item;
   };
 
   const reset = () => {
+    setSelectedSearchTerm("");
     setSearchTerm("");
-    setSuggestions([]);
   };
 
-  return { searchTerm, setSearchTerm, suggestions, isSearching, selectItem, reset };
+  return { searchTerm, setSearchTerm: handleSearchTermChange, suggestions, isSearching: false, selectItem, reset };
 }

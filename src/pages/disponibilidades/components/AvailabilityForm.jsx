@@ -46,6 +46,7 @@ export default function AvailabilityForm({
     };
   });
   const [error, setError] = useState("");
+  const displayError = error || serverError;
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -86,7 +87,7 @@ export default function AvailabilityForm({
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form className={styles.form} onSubmit={handleSubmit} noValidate aria-describedby={displayError ? "availability-form-error" : undefined}>
       <div className={styles.formHeader}>
         <h2>{initialValue ? "Editar disponibilidad" : "Nueva disponibilidad"}</h2>
         <p>Elegí una sede disponible para el doctor. El id se guarda internamente.</p>
@@ -94,7 +95,7 @@ export default function AvailabilityForm({
 
       <div className={styles.grid}>
         <label className={styles.field}>
-          <span>Dia</span>
+          <span>Día</span>
           <select name="weekDay" value={form.weekDay} onChange={handleChange}>
             {WEEK_DAYS.map((day) => (
               <option key={day.value} value={day.value}>
@@ -138,8 +139,11 @@ export default function AvailabilityForm({
         </label>
       </div>
 
-      {error && <p className={styles.error}>{error}</p>}
-      {serverError && <p className={styles.serverError}>{serverError}</p>}
+      {displayError && (
+        <p id="availability-form-error" className={error ? styles.error : styles.serverError} role="alert">
+          {displayError}
+        </p>
+      )}
 
       <div className={styles.actions}>
         {initialValue && (

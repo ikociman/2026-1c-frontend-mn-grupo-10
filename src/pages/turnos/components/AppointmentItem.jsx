@@ -27,7 +27,7 @@ export default function AppointmentItem({
   };
 
   return (
-    <div className={`${styles.item} ${isLast ? styles.lastItem : ''}`}>
+    <article className={`${styles.item} ${isLast ? styles.lastItem : ''}`} aria-label={`Turno con ${doctor}, ${specialty}, ${day} de ${month} de ${year} a las ${time}`}>
       <div className={styles.dateBox}>
         <span className={styles.dateFull}>{day} {month}, {year}</span>
         <span className={styles.dateTime}>{time}</span>
@@ -42,15 +42,15 @@ export default function AppointmentItem({
       </div>
 
       <div className={styles.statusWrapper}>
-        <span className={`${styles.statusBadge} ${getStatusClass(status)}`}>
+        <span className={`${styles.statusBadge} ${getStatusClass(status)}`} aria-label={`Estado: ${statusLabels[status] || status}`}>
           {statusLabels[status] || status}
         </span>
         {status === 'awaiting' && (
-          <button className={styles.reviewBtn} onClick={onReviewClick}>
+          <button type="button" className={styles.reviewBtn} onClick={onReviewClick} aria-label={`Revisar reprogramación del turno con ${doctor}`}>
             Revisar reprogramacion de turno
           </button>
         )}
       </div>
-    </div>
+    </article>
   );
 }

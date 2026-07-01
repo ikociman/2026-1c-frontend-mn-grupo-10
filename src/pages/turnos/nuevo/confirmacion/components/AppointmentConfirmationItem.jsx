@@ -61,7 +61,7 @@ export default function AppointmentConfirmationItem({ appointment, onRemove, dis
   };
 
   return (
-    <div className={styles.item}>
+    <article className={styles.item} aria-label={`Turno con ${doctor.name}, ${procedure.description}`}>
       <div className={styles.left}>
         <div className={styles.avatar}>
           <img
@@ -119,6 +119,6 @@ export default function AppointmentConfirmationItem({ appointment, onRemove, dis
           Quitar
         </button>
       </div>
-    </div>
+    </article>
   );
 }

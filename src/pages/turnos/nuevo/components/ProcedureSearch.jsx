@@ -26,6 +26,7 @@ export default function ProcedureSearch({ searchTerm, onSearchChange, suggestion
           onChange={(e) => onSearchChange(e.target.value)}
           onKeyDown={handleInputKeyDown}
           role="combobox"
+          aria-label="Buscar procedimiento"
           aria-autocomplete="list"
           aria-expanded={suggestions.length > 0}
           aria-controls={suggestions.length > 0 ? suggestionsId : undefined}

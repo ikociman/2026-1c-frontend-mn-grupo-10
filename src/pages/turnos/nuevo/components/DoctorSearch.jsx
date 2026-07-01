@@ -26,6 +26,7 @@ export default function DoctorSearch({ searchTerm, onSearchChange, suggestions, 
           onChange={(e) => onSearchChange(e.target.value)}
           onKeyDown={handleInputKeyDown}
           role="combobox"
+          aria-label="Buscar doctor"
           aria-autocomplete="list"
           aria-expanded={suggestions.length > 0}
           aria-controls={suggestions.length > 0 ? suggestionsId : undefined}
