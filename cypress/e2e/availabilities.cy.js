@@ -52,7 +52,7 @@ describe("Disponibilidades del doctor", () => {
       },
     ).as("updateAvailability");
 
-    cy.visit("/availabilities", { onBeforeLoad: setDoctorSession });
+    cy.visit("/disponibilidades", { onBeforeLoad: setDoctorSession });
 
     cy.wait("@getDoctor");
     cy.wait("@getHeadquarters");
@@ -67,7 +67,7 @@ describe("Disponibilidades del doctor", () => {
     cy.get('input[name="endTime"]').should("have.value", "13:00");
     cy.get('select[name="headquarterId"]').should("have.value", headquarterId);
 
-    cy.contains("button", "Agregar").click();
+    cy.get('[role="dialog"]').contains("button", /^Agregar$/).click();
 
     cy.wait("@updateAvailability");
   });
