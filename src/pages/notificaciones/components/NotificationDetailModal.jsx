@@ -22,7 +22,7 @@ export default function NotificationDetailModal({ notification, onClose }) {
       >
         {getNotificationIcon(notification.iconType)}
       </span>
-      {notification.title}
+      <span className={styles.titleText}>{notification.title}</span>
     </div>
   );
 
