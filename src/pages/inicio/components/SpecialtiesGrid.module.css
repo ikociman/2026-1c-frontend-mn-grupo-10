@@ -76,7 +76,6 @@
 .slide {
   flex: 0 0 calc(100% - 2.5rem);
   scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 
 .dots {
