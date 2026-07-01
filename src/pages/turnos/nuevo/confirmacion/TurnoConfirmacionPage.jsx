@@ -35,7 +35,7 @@ function buildAppointmentRequest(appointment) {
   const dateHour = appointment.dateHour ? new Date(appointment.dateHour).toISOString() : null;
 
   if (!doctorId || !headquarterId || !procedureCode || !dateHour) {
-    throw new Error("El turno no tiene todos los datos necesarios para reservarlo.");
+    throw new Error("El turno no tiene todos los datos necesarios para agendarlo.");
   }
 
   return {
@@ -90,7 +90,7 @@ export default function TurnoConfirmacionPage() {
       }
 
       setReservationError({
-        title: "No se pudieron confirmar las reservas.",
+        title: "No se pudieron agendar los turnos.",
         message: "Intentá nuevamente más tarde. No vas a perder tu preselección.",
       });
 

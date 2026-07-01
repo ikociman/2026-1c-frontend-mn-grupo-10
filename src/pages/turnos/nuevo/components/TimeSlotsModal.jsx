@@ -52,7 +52,7 @@ export default function TimeSlotsModal({
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.title}>
-            {showSummary ? 'Resumen de reserva' : 'Horarios disponibles'}
+            {showSummary ? 'Resumen del turno' : 'Horarios disponibles'}
           </h2>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
             <X size={20} />
@@ -89,7 +89,7 @@ export default function TimeSlotsModal({
             </div>
             <div className={styles.actions}>
               <button className={styles.btnSecondary} onClick={onReset}>
-                Realizar otra reserva
+                Agendar otro turno
               </button>
               <button className={styles.btnPrimary} onClick={onContinue}>
                 <Check size={18} />

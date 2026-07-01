@@ -7,13 +7,13 @@ export default function BookingModeSwitch({ mode, onModeChange }) {
         className={`${styles.switchButton} ${mode === 'procedure' ? styles.active : ''}`}
         onClick={() => onModeChange('procedure')}
       >
-        Reservar por procedimiento
+        Agendar por procedimiento
       </button>
       <button
         className={`${styles.switchButton} ${mode === 'doctor' ? styles.active : ''}`}
         onClick={() => onModeChange('doctor')}
       >
-        Reservar por doctor
+        Agendar por doctor
       </button>
     </div>
   );

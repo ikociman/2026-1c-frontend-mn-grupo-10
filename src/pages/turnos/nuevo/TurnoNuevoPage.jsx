@@ -287,7 +287,7 @@ export default function TurnoNuevoPage() {
 
           <BookingModeSwitch mode={mode} onModeChange={handleModeChange} />
 
-          <div className={styles.stepper} aria-label="Pasos de reserva">
+          <div className={styles.stepper} aria-label="Pasos para agendar">
             {stepConfig.map((step, index) => {
               const stepNum = index + 1;
               const Icon = step.icon;

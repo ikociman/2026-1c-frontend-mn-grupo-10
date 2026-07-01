@@ -23,8 +23,8 @@ export default function ReservaConfirmadaPage() {
           </div>
           <h1 className={styles.title}>Turnos confirmados</h1>
           <p className={styles.message}>
-            Tus turnos se han reservado correctamente. Pronto recibirás una notificación
-            con los detalles de tu reserva. ¡Gracias por confiar en nosotros!
+            Tus turnos se han agendado correctamente. Pronto recibirás una notificación
+            con los detalles de tu turno. ¡Gracias por confiar en nosotros!
           </p>
           <Link
             to="/"
