@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import { useState, useRef, useEffect } from "react";
+import { useId, useState, useRef, useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, User, LogOut } from "lucide-react"; // Importamos LogOut nuevamente
 import { useAuth } from "../../contexts/useAuth";
@@ -19,6 +19,7 @@ const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
   // Estados para el dropdown
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const userMenuId = useId();
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
   // Cerrar el dropdown al hacer clic fuera de él
@@ -33,6 +34,17 @@ const { isAuthenticated, isDoctor, isPatient, logout } = useAuth();
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isDropdownOpen) return undefined;
+
+    function handleEscape(event) {
+      if (event.key === "Escape") setIsDropdownOpen(false);
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isDropdownOpen]);
 
   useEffect(() => {
     if (!isAuthenticated) return undefined;
@@ -72,7 +84,7 @@ const handleLogout = () => {
             Sweet Medical
           </Link>
 
-          <nav className={styles.nav}>
+            <nav className={styles.nav} aria-label="Navegación principal">
             <NavLink to="/" end className={navLinkClass}>Home</NavLink>
             {isPatient && (
               <>
@@ -92,29 +104,39 @@ const handleLogout = () => {
           <div className={styles.rightSide}>
             {isAuthenticated ? (
               <>
-                <Link to="/notificaciones" className={styles.iconButton}>
-                  <Bell size={20} />
-                  {hasUnreadNotifications && <span className={styles.badge} />}
+                <Link
+                  to="/notificaciones"
+                  className={styles.iconButton}
+                  aria-label={hasUnreadNotifications ? "Notificaciones, hay notificaciones sin leer" : "Notificaciones"}
+                >
+                  <Bell size={20} aria-hidden="true" />
+                  {hasUnreadNotifications && <span className={styles.badge} aria-hidden="true" />}
                 </Link>
 
                 {/* Contenedor relativo para el Dropdown */}
                 <div className={styles.profileMenu} ref={dropdownRef}>
                   <button
+                    type="button"
                     className={styles.iconButton}
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     aria-expanded={isDropdownOpen}
+                    aria-haspopup="menu"
+                    aria-controls={isDropdownOpen ? userMenuId : undefined}
+                    aria-label="Abrir menú de usuario"
                   >
-                    <User size={20} />
+                    <User size={20} aria-hidden="true" />
                   </button>
 
                   {/* Menú Desplegable */}
                   {isDropdownOpen && (
-                    <div className={styles.dropdown}>
+                    <div id={userMenuId} className={styles.dropdown} role="menu" aria-label="Menú de usuario">
                       <button
+                        type="button"
                         onClick={handleLogout}
                         className={`${styles.dropdownItem} ${styles.logoutItem}`}
+                        role="menuitem"
                       >
-                        <LogOut size={16} />
+                        <LogOut size={16} aria-hidden="true" />
                         Cerrar sesión
                       </button>
                     </div>

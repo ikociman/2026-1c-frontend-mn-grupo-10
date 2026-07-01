@@ -31,17 +31,21 @@ export default function DoctorDatePicker({ value, onChange, availabilities, head
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} aria-label="Elegí fecha disponible">
       <Calendar
         onChange={onChange}
         value={value}
         minDate={getTomorrow()}
         className={styles.calendar}
         tileClassName={tileClassName}
+        prevAriaLabel="Mes anterior"
+        nextAriaLabel="Mes siguiente"
+        prev2AriaLabel="Año anterior"
+        next2AriaLabel="Año siguiente"
       />
       {availableWeekDays.length > 0 && (
         <div className={styles.legend}>
-          <span className={styles.legendDot} />
+          <span className={styles.legendDot} aria-hidden="true" />
           <span className={styles.legendText}>Días disponibles</span>
         </div>
       )}

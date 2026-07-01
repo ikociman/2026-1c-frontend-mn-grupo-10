@@ -35,7 +35,7 @@ export default function RescheduleForm({
     const displayError = validationError || serverError;
 
     return (
-        <form onSubmit={handleSubmit} className={styles.formContainer}>
+        <form onSubmit={handleSubmit} className={styles.formContainer} aria-describedby={displayError ? "reschedule-error" : undefined}>
             <p className={styles.infoText}>
                 {/* 2. Corrección principal: acceder a .name */}
                 Reagendando turno para: <strong>{appointment?.patient?.name}</strong>
@@ -82,7 +82,7 @@ export default function RescheduleForm({
                 </select>
             </label>
 
-            {displayError && <p className={styles.errorMessage}>{displayError}</p>}
+            {displayError && <p id="reschedule-error" className={styles.errorMessage} role="alert">{displayError}</p>}
 
             <div className={styles.actionsWrapper}>
                 <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>

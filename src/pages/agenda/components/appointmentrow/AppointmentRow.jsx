@@ -27,6 +27,7 @@ export default function AppointmentRow({ appointment, onSelectReschedule }) {
               type="button"
               className={styles.rowLinkAction}
               onClick={() => onSelectReschedule(appointment)}
+              aria-label={`Reagendar turno de ${appointment?.patient?.name ?? 'paciente'} a las ${formatAppointmentTime(appointment?.dateHour)}`}
             >
               Reagendar
             </button>

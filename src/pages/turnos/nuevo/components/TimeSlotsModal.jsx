@@ -1,4 +1,6 @@
+import { useId } from 'react';
 import { X, Check } from 'lucide-react';
+import useFocusTrap from '@/hooks/useFocusTrap';
 import DoctorSlotsList from './DoctorSlotsList';
 import TimeSlotsSkeleton from './TimeSlotsSkeleton';
 import styles from './TimeSlotsModal.module.css';
@@ -17,6 +19,9 @@ export default function TimeSlotsModal({
   onReset,
   onContinue
 }) {
+  const modalRef = useFocusTrap(isOpen, onClose);
+  const titleId = useId();
+
   if (!isOpen) return null;
 
   const fechaFormateada = fecha?.toLocaleDateString('es-AR', {
@@ -49,13 +54,21 @@ export default function TimeSlotsModal({
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={modalRef}
+        className={styles.modal}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <div className={styles.header}>
-          <h2 className={styles.title}>
+          <h2 id={titleId} className={styles.title}>
             {showSummary ? 'Resumen del turno' : 'Horarios disponibles'}
           </h2>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
-            <X size={20} />
+          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -88,11 +101,11 @@ export default function TimeSlotsModal({
               </div>
             </div>
             <div className={styles.actions}>
-              <button className={styles.btnSecondary} onClick={onReset}>
+              <button type="button" className={styles.btnSecondary} onClick={onReset}>
                 Agendar otro turno
               </button>
-              <button className={styles.btnPrimary} onClick={onContinue}>
-                <Check size={18} />
+              <button type="button" className={styles.btnPrimary} onClick={onContinue}>
+                <Check size={18} aria-hidden="true" />
                 Confirmar
               </button>
             </div>
@@ -100,7 +113,7 @@ export default function TimeSlotsModal({
         ) : (
           <>
             <p className={styles.fecha}>{fechaCapitalizada}</p>
-            <div className={styles.content}>
+            <div className={styles.content} aria-live="polite" aria-busy={isLoading}>
               {isLoading ? (
                 <TimeSlotsSkeleton />
               ) : doctorsList.length > 0 ? (

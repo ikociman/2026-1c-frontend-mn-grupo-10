@@ -28,7 +28,7 @@ export default function DoctorSlotsList({ doctors, onSelect }) {
             {headquartersList.map(({ headquarter, slots: hqSlots }) => (
               <div key={headquarter?.id || 'unknown'} className={styles.headquarterSection}>
                 <div className={styles.headquarterLabel}>
-                  <MapPin size={14} className={styles.headquarterIcon} />
+                  <MapPin size={14} className={styles.headquarterIcon} aria-hidden="true" />
                   <span>{headquarter?.name || 'Sede desconocida'}</span>
                 </div>
                 <div className={styles.slotsGrid}>
@@ -39,6 +39,10 @@ export default function DoctorSlotsList({ doctors, onSelect }) {
                         key={`${slot.doctor.id}-${slot.headquarter?.id}-${slot.dateHour}`}
                         className={styles.slot}
                         onClick={() => onSelect(slot)}
+                        aria-label={`Seleccionar horario ${new Date(slot.dateHour).toLocaleTimeString('es-AR', {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })} con ${doctor.name} en ${headquarter?.name || 'sede desconocida'}`}
                       >
                         {new Date(slot.dateHour).toLocaleTimeString('es-AR', {
                           hour: '2-digit',

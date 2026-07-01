@@ -26,6 +26,24 @@ function getFocusableElements() {
   );
 }
 
+function getActiveModal() {
+  const modalDialogs = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'));
+
+  for (let index = modalDialogs.length - 1; index >= 0; index -= 1) {
+    if (isVisible(modalDialogs[index])) return modalDialogs[index];
+  }
+
+  return null;
+}
+
+function getScopedFocusableElements(container) {
+  if (!container) return getFocusableElements();
+
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    isNavigable,
+  );
+}
+
 function shouldIgnoreTarget(target) {
   if (!(target instanceof HTMLElement)) return true;
   if (target.isContentEditable) return true;
@@ -49,11 +67,17 @@ export function useGlobalArrowNavigation() {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (shouldIgnoreTarget(event.target)) return;
 
-      const focusable = getFocusableElements();
+      const activeModal = getActiveModal();
+      const focusable = getScopedFocusableElements(activeModal);
       const currentIndex = focusable.indexOf(document.activeElement);
       const isForward = event.key === 'ArrowRight';
 
       event.preventDefault();
+
+      if (focusable.length === 0) {
+        activeModal?.focus();
+        return;
+      }
 
       if (currentIndex === -1) {
         focusable[isForward ? 0 : focusable.length - 1]?.focus();

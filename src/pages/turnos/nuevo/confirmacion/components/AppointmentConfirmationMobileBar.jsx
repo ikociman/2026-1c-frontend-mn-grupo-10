@@ -3,7 +3,7 @@ import styles from './AppointmentConfirmationMobileBar.module.css';
 
 const AppointmentConfirmationMobileBar = ({ total, onConfirm, isEmpty, isConfirming }) => {
   return (
-    <div className={styles.mobileBar} aria-hidden={true}>
+    <div className={styles.mobileBar} aria-label="Confirmación de turnos">
       <div className={styles.mobileTotal}>
         <span>Total</span>
         <span>{total}</span>
@@ -16,7 +16,7 @@ const AppointmentConfirmationMobileBar = ({ total, onConfirm, isEmpty, isConfirm
       >
         {isConfirming ? (
           <>
-            <LoaderCircle size={18} className={styles.spinner} />
+            <LoaderCircle size={18} className={styles.spinner} aria-hidden="true" />
             Confirmando…
           </>
         ) : (

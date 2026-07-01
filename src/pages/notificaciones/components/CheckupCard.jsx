@@ -5,7 +5,7 @@ export default function CheckupCard() {
   return (
     <div className={styles.card}>
       <div>
-        <div className={styles.iconWrapper}>
+        <div className={styles.iconWrapper} aria-hidden="true">
           <Shield size={20} />
         </div>
         <h3 className={styles.title}>Check-up Preventivo</h3>

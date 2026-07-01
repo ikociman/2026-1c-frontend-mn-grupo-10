@@ -11,12 +11,16 @@ const getTomorrow = () => {
 
 export default function DatePicker({ value, onChange }) {
   return (
-    <div className={styles.container}>
+    <div className={styles.container} aria-label="Elegí fecha y horario">
       <Calendar
         onChange={onChange}
         value={value}
         minDate={getTomorrow()}
         className={styles.calendar}
+        prevAriaLabel="Mes anterior"
+        nextAriaLabel="Mes siguiente"
+        prev2AriaLabel="Año anterior"
+        next2AriaLabel="Año siguiente"
       />
     </div>
   );

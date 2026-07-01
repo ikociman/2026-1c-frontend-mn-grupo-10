@@ -21,6 +21,7 @@ export default function NotificationItem({
           : '';
 
   const titleId = `notification-title-${id}`;
+  const descriptionId = `notification-description-${id}`;
 
   const handleKeyDown = (event) => {
     if (!onClick) return;
@@ -34,7 +35,8 @@ export default function NotificationItem({
     <article
       className={`${styles.item} ${isUnread ? styles.unread : ''} ${isLast ? styles.lastItem : ''} ${onClick ? styles.clickable : ''}`}
       aria-labelledby={titleId}
-      tabIndex={0}
+      aria-describedby={descriptionId}
+      tabIndex={onClick ? 0 : undefined}
       role={onClick ? 'button' : undefined}
       onClick={onClick}
       onKeyDown={handleKeyDown}
@@ -57,7 +59,7 @@ export default function NotificationItem({
             {isUnread && <span className="sr-only">No leída</span>}
           </div>
         </div>
-        <p className={styles.description}>{description}</p>
+        <p id={descriptionId} className={styles.description}>{description}</p>
       </div>
     </article>
   );
