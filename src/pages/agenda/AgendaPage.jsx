@@ -105,7 +105,7 @@ export default function AgendaPage() {
       setSelectedAppointment(null);
     } catch (err) {
       console.warn("Error al reagendar el turno.", err);
-      setRescheduleError(err.response?.data?.message ?? "No se pudo reagendar el turno. Intentá de nuevo.");
+      setRescheduleError("No se pudo reagendar el turno. Intentá de nuevo.");
     } finally {
       setIsRescheduling(false);
     }
