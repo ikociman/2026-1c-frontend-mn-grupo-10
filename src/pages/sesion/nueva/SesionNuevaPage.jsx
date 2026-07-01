@@ -36,7 +36,7 @@ export default function SesionNuevaPage() {
         setError("Ocurrio un problema con el servidor.");
       }
 
-      toast.error("No se pudo inicar sesión");
+      toast.error("No se pudo iniciar sesión");
 
     } finally {
       setIsSubmitting(false);

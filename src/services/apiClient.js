@@ -4,7 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_BASEURL_BACKEND;
 const TOKEN_STORAGE_KEY = "access_token";
 
 if (!API_BASE_URL) {
-  throw new Error("Missing VITE_BASEURL_BACKEND environment variable");
+  throw new Error("Falta la variable de entorno VITE_BASEURL_BACKEND");
 }
 
 const apiClient = axios.create({

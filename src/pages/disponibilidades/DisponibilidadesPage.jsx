@@ -68,7 +68,7 @@ export default function DisponibilidadesPage() {
     },
     onError: (err) => {
       console.error("Error al guardar la disponibilidad", err);
-      setFormError(err.response?.data?.message || "Ocurrió un error al guardar la disponibilidad.");
+      setFormError("Ocurrió un error al guardar la disponibilidad.");
     },
   });
 
@@ -86,7 +86,7 @@ export default function DisponibilidadesPage() {
     },
     onError: (err) => {
       console.error("Error al guardar la disponibilidad", err);
-      setFormError(err.response?.data?.message || "Ocurrió un error al guardar la disponibilidad.");
+      setFormError("Ocurrió un error al guardar la disponibilidad.");
     },
   });
 
@@ -97,7 +97,7 @@ export default function DisponibilidadesPage() {
     },
     onError: (err) => {
       console.error("Error al eliminar la disponibilidad", err);
-      setPageError(err.response?.data?.message || "No se pudo eliminar la disponibilidad.");
+      setPageError("No se pudo eliminar la disponibilidad.");
     },
   });
 
