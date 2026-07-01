@@ -1,3 +1,23 @@
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.iconBadge {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bgBlue { background-color: #1d4ed8; }
+.bgBrown { background-color: #b45309; }
+.bgYellow { background-color: #facc15; }
+
 .body {
   display: flex;
   flex-direction: column;
@@ -14,4 +34,32 @@
 .date {
   font-size: 0.875rem;
   color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .titleRow {
+    gap: 0.5rem;
+  }
+
+  .iconBadge {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .titleText {
+    font-size: 1rem;
+  }
+
+  .message {
+    font-size: 0.9375rem;
+  }
+
+  .date {
+    font-size: 0.8125rem;
+  }
 }
