@@ -2,7 +2,6 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import InicioPage from "./pages/inicio/InicioPage.jsx";
 import NotificacionesPage from "./pages/notificaciones/NotificacionesPage.jsx";
-import ConsultaPage from "./pages/consultas/ConsultaPage.jsx";
 import DisponibilidadesPage from "./pages/disponibilidades/DisponibilidadesPage.jsx";
 import AgendaPage from "./pages/agenda/AgendaPage.jsx";
 import TurnosPage from "./pages/turnos/TurnosPage.jsx";
@@ -47,14 +46,6 @@ function AppRoutes() {
           }
         />
         <Route path="/notificaciones" element={<NotificacionesPage />} />
-        <Route
-          path="/consultas/:id"
-          element={
-            <RoleRoute allowedRole={ROLES.Doctor}>
-              <ConsultaPage />
-            </RoleRoute>
-          }
-        />
         <Route
           path="/turnos"
           element={

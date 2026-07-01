@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import styles from "./AvailabilitiesHeader.module.css";
 
-export default function AvailabilitiesHeader({ onAdd }) {
+export default function AvailabilitiesHeader({ onAdd, disabled = false }) {
   return (
     <section className={styles.header} aria-labelledby="availabilities-title">
       <div className={styles.copy}>
@@ -14,7 +14,7 @@ export default function AvailabilitiesHeader({ onAdd }) {
         </p>
       </div>
 
-      <Button className={styles.addButton} onClick={onAdd}>
+      <Button className={styles.addButton} onClick={onAdd} disabled={disabled}>
         <Plus size={18} aria-hidden={true} />
         Agregar Disponibilidad
       </Button>

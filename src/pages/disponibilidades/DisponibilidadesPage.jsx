@@ -198,20 +198,6 @@ export default function DisponibilidadesPage() {
     );
   }
 
-  if (isFetching) {
-    return <PageLayout><Container><p>Cargando disponibilidades...</p></Container></PageLayout>;
-  }
-
-  if (!doctor) {
-    return (
-      <PageLayout>
-        <Container>
-          <p>No se pudo encontrar el perfil del doctor.</p>
-        </Container>
-      </PageLayout>
-    );
-  }
-
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setEditingIndex(null);
@@ -236,35 +222,49 @@ export default function DisponibilidadesPage() {
       : "";
   };
 
+  const shouldShowAvailabilityContent = !isFetching && Boolean(doctor);
+
   return (
       <PageLayout>
         <Container>
           <main id="main-content" className={styles.content}>
-            <AvailabilitiesHeader onAdd={handleAddClick} />
+            <AvailabilitiesHeader onAdd={handleAddClick} disabled={isFetching || isLoading || !doctor} />
 
-            {pageError && (
+            {isFetching && (
+                <p className={styles.loadingState} aria-live="polite">Cargando disponibilidades...</p>
+            )}
+
+            {!isFetching && !doctor && (
+                <p>No se pudo encontrar el perfil del doctor.</p>
+            )}
+
+            {shouldShowAvailabilityContent && pageError && (
                 <div style={{ color: 'red', margin: '10px 0', padding: '10px', backgroundColor: '#ffe6e6', borderRadius: '4px' }}>
                   {pageError}
                 </div>
             )}
 
-            {isRefreshing && !isLoading && (
+            {shouldShowAvailabilityContent && isRefreshing && !isLoading && (
                 <p aria-live="polite">Actualizando disponibilidades...</p>
             )}
 
-            <AvailabilitiesControls availabilities={availabilities} />
+            {shouldShowAvailabilityContent && (
+                <>
+                  <AvailabilitiesControls availabilities={availabilities} />
 
-            <section className={styles.displaySection} aria-label="Gestion de disponibilidades">
-              <AvailabilitiesList
-                  availabilityEntries={availabilityEntries}
-                  headquartersById={headquartersById}
-                  onEdit={handleEdit}
-                  onDelete={handleDelete}
-                  isLoading={isLoading}
-              />
-            </section>
+                  <section className={styles.displaySection} aria-label="Gestion de disponibilidades">
+                    <AvailabilitiesList
+                        availabilityEntries={availabilityEntries}
+                        headquartersById={headquartersById}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
+                        isLoading={isLoading}
+                    />
+                  </section>
+                </>
+            )}
 
-            <Modal
+            {shouldShowAvailabilityContent && <Modal
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 title={editingAvailability ? "Editar Disponibilidad" : "Nueva Disponibilidad"}
@@ -279,9 +279,9 @@ export default function DisponibilidadesPage() {
                   serverError={formError}
                   isLoading={isLoading}
               />
-            </Modal>
+            </Modal>}
 
-            <Modal
+            {shouldShowAvailabilityContent && <Modal
                 isOpen={availabilityToDeleteIndex !== null}
                 onClose={handleCancelDelete}
                 title="Eliminar disponibilidad"
@@ -311,7 +311,7 @@ export default function DisponibilidadesPage() {
                   </Button>
                 </div>
               </div>
-            </Modal>
+            </Modal>}
           </main>
         </Container>
       </PageLayout>

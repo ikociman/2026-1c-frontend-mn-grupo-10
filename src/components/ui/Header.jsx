@@ -61,7 +61,7 @@ const handleLogout = () => {
     setIsDropdownOpen(false);
     logout();
     toast.success("¡Sesión cerrada correctamente!");
-    navigate("/sesion/nueva");
+    navigate("/");
   };
 
   return (

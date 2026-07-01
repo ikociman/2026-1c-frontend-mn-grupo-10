@@ -1,13 +1,10 @@
-import { Link } from "react-router-dom";
 import { formatAppointmentDate, formatAppointmentTime } from "@/utils/appointments";
 import AppointmentStatusChip from "../appointmentStatus/AppointmentStatusChip";
 import styles from "./AppointmentRow.module.css";
 
 export default function AppointmentRow({ appointment, onSelectReschedule }) {
-  const consultationPath = appointment?.id ? `/consultas/${appointment.id}` : "/agenda";
   const state = appointment?.state;
   const showReschedule = state !== "CANCELED" && state !== "DONE";
-  const showSummary = state === "DONE";
   const appointmentDate = appointment?.dateHour?.split("T")[0];
 
   return (
@@ -33,11 +30,6 @@ export default function AppointmentRow({ appointment, onSelectReschedule }) {
             >
               Reagendar
             </button>
-          )}
-          {showSummary && (
-            <Link to={consultationPath} className={styles.rowLinkAction}>
-              Ver Resumen
-            </Link>
           )}
         </div>
       </td>
